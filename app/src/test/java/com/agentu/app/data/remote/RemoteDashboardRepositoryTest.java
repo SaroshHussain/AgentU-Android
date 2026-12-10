@@ -1,0 +1,85 @@
+package com.agentu.app.data.remote;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
+
+import com.agentu.app.data.model.DashboardSnapshot;
+
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import okhttp3.MediaType;
+import okhttp3.OkHttpClient;
+import okhttp3.Protocol;
+import okhttp3.Request;
+import okhttp3.Response;
+import okhttp3.ResponseBody;
+import okio.Buffer;
+
+public class RemoteDashboardRepositoryTest {
+    private static final String NOTE =
+            "{\"id\":\"n\",\"title\":\"Stored note\",\"courseId\":\"c\",\"sourceFile\":\"lecture.pdf\","
+            + "\"createdAt\":\"2026-12-11T09:00:00Z\",\"driveStatus\":\"SAVED\",\"content\":{"
+            + "\"overview\":\"Overview\",\"concepts\":\"Concepts\",\"definitions\":\"Definitions\","
+            + "\"example\":\"Example\",\"summary\":\"Summary\"}}";
+    private static final String DASHBOARD = "{\"refreshedAt\":null,\"jobs\":[],"
+            + "\"courses\":[{\"id\":\"c\",\"name\":\"Networks\"}],\"assignments\":["
+            + "{\"id\":\"a\",\"courseId\":\"c\",\"title\":\"Routing worksheet\",\"submitted\":false}],"
+            + "\"materials\":[{\"id\":\"m\",\"courseId\":\"c\",\"title\":\"Routing\",\"fileName\":\"lecture.pdf\","
+            + "\"mimeType\":\"application/pdf\"}],\"notes\":[]}";
+
+    @Test
+    public void configuredTransportMapsLiveDataAndKeepsLastSnapshotAfterAFailedRefresh() {
+        List<String> requests = new ArrayList<>();
+        OkHttpClient transport = new OkHttpClient.Builder().addInterceptor(chain -> {
+            Request request = chain.request();
+            requests.add(request.method() + " " + request.url().encodedPath());
+            assertEquals("Bearer test-session", request.header("Authorization"));
+            if (requests.size() == 1) {
+                return response(request, 200, DASHBOARD);
+            }
+            if (requests.size() == 2) {
+                Buffer body = new Buffer();
+                request.body().writeTo(body);
+                assertEquals("{\"materialId\":\"m\"}", body.readUtf8());
+                return response(request, 200, "{\"status\":\"SUCCEEDED\",\"note\":" + NOTE + "}");
+            }
+            return response(request, 503, "{}");
+        }).build();
+        RemoteDashboardRepository repository = repository(transport);
+
+        DashboardSnapshot first = repository.load();
+        assertTrue(first.jobs.isEmpty());
+        assertNull(first.assignments.get(0).dueAt);
+        assertEquals(Arrays.asList("Networks"), repository.courses());
+        assertTrue(repository.materials().get(0).isSupported());
+        assertEquals("n", repository.generateNote("m"));
+        assertEquals(DashboardSnapshot.Note.DriveState.SAVED, repository.load().notes.get(0).driveState);
+        assertFalse(assertThrows(BackendFailure.class, repository::refresh).requiresSignIn());
+        assertEquals("n", repository.load().notes.get(0).id);
+        assertEquals(Arrays.asList("GET /api/dashboard", "POST /api/generate_notes", "GET /api/dashboard"), requests);
+    }
+
+    @Test
+    public void expiredSessionIsDistinguishableFromAnUnavailableBackend() {
+        OkHttpClient transport = new OkHttpClient.Builder()
+                .addInterceptor(chain -> response(chain.request(), 401, "{}")).build();
+        assertTrue(assertThrows(BackendFailure.class, () -> repository(transport).load()).requiresSignIn());
+    }
+
+    private static RemoteDashboardRepository repository(OkHttpClient transport) {
+        BackendConfig config = BackendConfig.parse("https://agentu.test/api/", BackendConfigTest.routes(), "", "");
+        return new RemoteDashboardRepository(new BackendClient(config, transport), () -> "Bearer test-session");
+    }
+
+    private static Response response(Request request, int status, String json) {
+        return new Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(status)
+                .message("Test response").body(ResponseBody.create(MediaType.get("application/json"), json)).build();
+    }
+}

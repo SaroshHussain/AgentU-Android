@@ -1,0 +1,46 @@
+package com.agentu.app.data.remote;
+
+import java.util.List;
+
+import okhttp3.HttpUrl;
+import retrofit2.Call;
+import retrofit2.http.Body;
+import retrofit2.http.GET;
+import retrofit2.http.Header;
+import retrofit2.http.POST;
+import retrofit2.http.Query;
+import retrofit2.http.Url;
+
+interface AgentApi {
+    @POST Call<ApiDtos.SessionResponse> exchange(@Url HttpUrl url, @Body ApiDtos.GoogleCodeRequest body);
+
+    @GET Call<ApiDtos.SessionResponse> session(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @POST Call<Void> signOut(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @GET Call<ApiDtos.DashboardResponse> dashboard(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @GET Call<List<ApiDtos.Job>> jobs(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @POST Call<Void> refreshJobs(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @GET Call<List<ApiDtos.Course>> courses(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @GET Call<List<ApiDtos.Assignment>> assignments(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @GET Call<List<ApiDtos.Material>> materials(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @GET Call<List<ApiDtos.Note>> notes(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @POST Call<ApiDtos.GenerationResponse> generate(@Url HttpUrl url, @Header("Authorization") String auth,
+            @Body ApiDtos.GenerateNotesRequest body);
+
+    @GET Call<ApiDtos.GenerationResponse> generation(@Url HttpUrl url, @Header("Authorization") String auth,
+            @Query("operationId") String operationId);
+
+    @POST Call<ApiDtos.Note> retryDrive(@Url HttpUrl url, @Header("Authorization") String auth,
+            @Body ApiDtos.DriveRetryRequest body);
+
+    @POST Call<Void> registerDevice(@Url HttpUrl url, @Header("Authorization") String auth,
+            @Body ApiDtos.DeviceRegistrationRequest body);
+}

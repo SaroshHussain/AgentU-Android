@@ -1,0 +1,20 @@
+<resources>
+    <string name="backend_login_privacy">Google authorization grants the configured access to AgentU. Demo mode uses sample data.</string>
+    <string name="opening_google">Connecting to AgentU…</string>
+    <string name="google_login_error">Couldn’t connect your Google account. Try again or use demo mode.</string>
+    <string name="live_workspace">Student workspace</string>
+    <string name="live_workspace_caption">Your saved opportunities, deadlines and notes.</string>
+    <string name="live_student">Student</string>
+    <string name="live_sync_never">No sync time reported</string>
+    <string name="live_sync_status">Last synced %1$s</string>
+    <string name="refreshing_backend">Syncing with AgentU…</string>
+    <string name="backend_error_retry">Couldn’t sync with AgentU. Tap to retry.</string>
+    <string name="ai_summary_live">AI summary</string>
+    <string name="original_email_live">Original email</string>
+    <string name="drive_saved_live">Saved to Google Drive</string>
+    <string name="drive_failed_live">Google Drive save failed</string>
+    <string name="drive_local_live">Drive save pending</string>
+    <string name="generating_notes_live">Generating study notes…</string>
+    <string name="generation_success_live">Your study notes are ready.</string>
+    <string name="offline_backend">Offline. Showing the last synced results.</string>
+</resources>

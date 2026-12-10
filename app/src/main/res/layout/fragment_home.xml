@@ -1,0 +1,65 @@
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/homeScroll" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/screen_padding" app:layout_constraintWidth_max="@dimen/content_max" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
+                    <TextView android:id="@+id/today" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Label" />
+                    <TextView android:id="@+id/greeting" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Headline" />
+                </LinearLayout>
+                <com.google.android.material.button.MaterialButton android:id="@+id/notifications" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target" style="@style/Widget.Material3.Button.IconButton" android:contentDescription="@string/notifications" app:icon="@drawable/ic_bell" />
+                <TextView android:id="@+id/profile" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target" android:layout_marginStart="@dimen/space_small" android:background="@drawable/bg_avatar" android:foreground="?attr/selectableItemBackgroundBorderless" android:gravity="center" android:contentDescription="@string/profile" android:textAppearance="@style/AgentU.Text.Title" android:textColor="@color/white" android:text="@string/avatar_initials" android:focusable="true" android:clickable="true" />
+            </LinearLayout>
+            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_large" style="@style/AgentU.Card" app:cardBackgroundColor="@color/primary_soft" app:strokeWidth="0dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space_large">
+                    <TextView android:id="@+id/syncHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Title" android:text="@string/sync_title" app:drawableStartCompat="@drawable/ic_spark" android:drawablePadding="@dimen/space_small" />
+                    <TextView android:id="@+id/syncSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Body" android:text="@string/sync_ready" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_small" android:orientation="horizontal"
+                        android:gravity="center_vertical">
+                        <TextView android:id="@+id/lastSync" android:layout_width="0dp"
+                            android:layout_height="wrap_content" android:layout_weight="1"
+                            android:textAppearance="@style/AgentU.Text.Label" android:text="@string/sync_never"
+                            android:accessibilityLiveRegion="polite" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/refresh"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            style="@style/Widget.Material3.Button.TextButton" android:minHeight="@dimen/touch_target"
+                            android:text="@string/sync_now" app:icon="@drawable/ic_refresh" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:layout_marginTop="@dimen/space_medium">
+                <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" style="@style/AgentU.Card" app:cardBackgroundColor="@color/primary_soft" app:strokeWidth="0dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="@dimen/space_medium" android:paddingHorizontal="@dimen/space_small">
+                        <ImageView android:layout_width="@dimen/icon_size" android:layout_height="@dimen/icon_size" android:importantForAccessibility="no" android:src="@drawable/ic_jobs" />
+                        <TextView android:id="@+id/jobsCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Section" android:layout_marginTop="@dimen/space_small" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Label" android:text="@string/jobs_counter" android:letterSpacing="0" android:textColor="@color/primary_deep" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <Space android:layout_width="@dimen/space_small" android:layout_height="1dp" />
+                <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" style="@style/AgentU.Card" app:cardBackgroundColor="@color/amber_soft" app:strokeWidth="0dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="@dimen/space_medium" android:paddingHorizontal="@dimen/space_small">
+                        <ImageView android:layout_width="@dimen/icon_size" android:layout_height="@dimen/icon_size" android:importantForAccessibility="no" android:src="@drawable/ic_assignments" />
+                        <TextView android:id="@+id/assignmentsCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Section" android:layout_marginTop="@dimen/space_small" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Label" android:text="@string/assignments_counter" android:letterSpacing="0" android:textColor="@color/amber_ink" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <Space android:layout_width="@dimen/space_small" android:layout_height="1dp" />
+                <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" style="@style/AgentU.Card" app:cardBackgroundColor="@color/green_soft" app:strokeWidth="0dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="@dimen/space_medium" android:paddingHorizontal="@dimen/space_small">
+                        <ImageView android:layout_width="@dimen/icon_size" android:layout_height="@dimen/icon_size" android:importantForAccessibility="no" android:src="@drawable/ic_notes" />
+                        <TextView android:id="@+id/notesCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Section" android:layout_marginTop="@dimen/space_small" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Label" android:text="@string/notes_counter" android:letterSpacing="0" android:textColor="@color/green_ink" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+            <TextView android:id="@+id/yourAgents" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Section" android:text="@string/your_agents" android:layout_marginTop="@dimen/section_gap" />
+            <include android:id="@+id/jobs" layout="@layout/row_agent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
+            <include android:id="@+id/assignments" layout="@layout/row_agent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
+            <include android:id="@+id/notes" layout="@layout/row_agent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
+            <TextView android:id="@+id/recentActivity" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Section" android:text="@string/recent_activity" android:layout_marginTop="@dimen/section_gap" />
+            <include android:id="@+id/upcoming" layout="@layout/row_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
+            <include android:id="@+id/recent_job" layout="@layout/row_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
+            <include android:id="@+id/recent_note" layout="@layout/row_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

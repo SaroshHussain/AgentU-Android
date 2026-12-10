@@ -1,0 +1,121 @@
+package com.agentu.app.data.remote;
+
+import com.google.gson.annotations.SerializedName;
+
+import java.util.List;
+
+/** Wire models for the proposed contract, kept separate from Room and UI models. */
+public final class ApiDtos {
+    private ApiDtos() {
+    }
+
+    public static final class GoogleCodeRequest {
+        @SerializedName("serverAuthCode") public final String serverAuthCode;
+
+        public GoogleCodeRequest(String serverAuthCode) {
+            this.serverAuthCode = serverAuthCode;
+        }
+    }
+
+    public static final class SessionResponse {
+        @SerializedName("accessToken") public String accessToken;
+        @SerializedName("expiresAt") public String expiresAt;
+        @SerializedName("userId") public String userId;
+    }
+
+    public static final class DashboardResponse {
+        @SerializedName("refreshedAt") public String refreshedAt;
+        @SerializedName("jobs") public List<Job> jobs;
+        @SerializedName("courses") public List<Course> courses;
+        @SerializedName("assignments") public List<Assignment> assignments;
+        @SerializedName("materials") public List<Material> materials;
+        @SerializedName("notes") public List<Note> notes;
+    }
+
+    public static final class Job {
+        @SerializedName("id") public String id;
+        @SerializedName("title") public String title;
+        @SerializedName("company") public String company;
+        @SerializedName("location") public String location;
+        @SerializedName("type") public String type;
+        @SerializedName("receivedAt") public String receivedAt;
+        @SerializedName("summary") public String summary;
+        @SerializedName("skills") public String skills;
+        @SerializedName("originalEmail") public String originalEmail;
+        @SerializedName("applyUrl") public String applyUrl;
+    }
+
+    public static final class Course {
+        @SerializedName("id") public String id;
+        @SerializedName("name") public String name;
+    }
+
+    public static final class Assignment {
+        @SerializedName("id") public String id;
+        @SerializedName("title") public String title;
+        @SerializedName("courseId") public String courseId;
+        @SerializedName("dueAt") public String dueAt;
+        @SerializedName("submitted") public Boolean submitted;
+    }
+
+    public static final class Material {
+        @SerializedName("id") public String id;
+        @SerializedName("courseId") public String courseId;
+        @SerializedName("fileName") public String fileName;
+        @SerializedName("mimeType") public String mimeType;
+        @SerializedName("title") public String title;
+    }
+
+    public static final class Note {
+        @SerializedName("id") public String id;
+        @SerializedName("title") public String title;
+        @SerializedName("courseId") public String courseId;
+        @SerializedName("sourceFile") public String sourceFile;
+        @SerializedName("createdAt") public String createdAt;
+        @SerializedName("content") public NoteSections content;
+        @SerializedName("driveStatus") public String driveStatus;
+        @SerializedName("driveUrl") public String driveUrl;
+    }
+
+    public static final class NoteSections {
+        @SerializedName("overview") public String overview;
+        @SerializedName("concepts") public String concepts;
+        @SerializedName("definitions") public String definitions;
+        @SerializedName("example") public String example;
+        @SerializedName("summary") public String summary;
+    }
+
+    public static final class GenerateNotesRequest {
+        @SerializedName("materialId") public final String materialId;
+
+        public GenerateNotesRequest(String materialId) {
+            this.materialId = materialId;
+        }
+    }
+
+    public static final class GenerationResponse {
+        @SerializedName("operationId") public String operationId;
+        @SerializedName("status") public String status;
+        @SerializedName("note") public Note note;
+    }
+
+    public static final class DriveRetryRequest {
+        @SerializedName("noteId") public final String noteId;
+
+        public DriveRetryRequest(String noteId) {
+            this.noteId = noteId;
+        }
+    }
+
+    public static final class DeviceRegistrationRequest {
+        @SerializedName("token") public final String token;
+        @SerializedName("platform") public final String platform;
+        @SerializedName("enabled") public final boolean enabled;
+
+        public DeviceRegistrationRequest(String token, boolean enabled) {
+            this.token = token;
+            this.platform = "ANDROID";
+            this.enabled = enabled;
+        }
+    }
+}

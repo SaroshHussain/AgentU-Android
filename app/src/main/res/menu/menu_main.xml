@@ -1,0 +1,6 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item android:id="@+id/tab_home" android:icon="@drawable/ic_home" android:title="@string/home" />
+    <item android:id="@+id/tab_jobs" android:icon="@drawable/ic_jobs" android:title="@string/jobs" />
+    <item android:id="@+id/tab_assignments" android:icon="@drawable/ic_assignments" android:title="@string/assignments" />
+    <item android:id="@+id/tab_notes" android:icon="@drawable/ic_notes" android:title="@string/notes" />
+</menu>

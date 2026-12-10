@@ -1,0 +1,49 @@
+<resources>
+    <style name="Theme.AgentU" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/workspace</item>
+        <item name="android:colorBackground">@color/workspace</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorPrimaryContainer">@color/primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/primary_deep</item>
+        <item name="colorSecondaryContainer">@color/primary_soft</item>
+        <item name="colorOnSecondaryContainer">@color/primary_deep</item>
+        <item name="colorSurface">@color/surface</item>
+        <item name="colorOnSurface">@color/ink</item>
+        <item name="colorOnSurfaceVariant">@color/muted</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="android:windowLightStatusBar">true</item>
+
+    </style>
+
+    <style name="Base.Theme.AgentU.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/workspace</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_agentu</item>
+        <item name="postSplashScreenTheme">@style/Theme.AgentU</item>
+    </style>
+    <style name="Theme.AgentU.Starting" parent="Base.Theme.AgentU.Starting" />
+
+    <style name="AgentU.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">@color/surface</item>
+        <item name="cardCornerRadius">@dimen/card_radius</item>
+        <item name="strokeColor">@color/outline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="AgentU.Text.Headline" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textColor">@color/ink</item>
+    </style>
+    <style name="AgentU.Text.Section" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textColor">@color/ink</item>
+    </style>
+    <style name="AgentU.Text.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textColor">@color/ink</item>
+    </style>
+    <style name="AgentU.Text.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/muted</item>
+    </style>
+    <style name="AgentU.Text.Label" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textColor">@color/primary_deep</item>
+    </style>
+</resources>

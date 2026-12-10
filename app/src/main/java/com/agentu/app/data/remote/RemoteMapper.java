@@ -1,0 +1,120 @@
+package com.agentu.app.data.remote;
+
+import com.agentu.app.data.model.DashboardSnapshot;
+import com.agentu.app.data.model.DashboardSnapshot.Assignment;
+import com.agentu.app.data.model.DashboardSnapshot.Job;
+import com.agentu.app.data.model.DashboardSnapshot.Note;
+import com.agentu.app.data.model.LectureMaterial;
+import com.agentu.app.data.model.NoteContent;
+
+import java.time.Instant;
+import java.time.format.DateTimeParseException;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+final class RemoteMapper {
+    private RemoteMapper() {
+    }
+
+    static Map<String, String> courses(List<ApiDtos.Course> courses) {
+        Map<String, String> result = new LinkedHashMap<>();
+        for (ApiDtos.Course course : requiredList(courses)) {
+            if (result.put(required(course.id), required(course.name)) != null) {
+                throw malformed();
+            }
+        }
+        return Collections.unmodifiableMap(result);
+    }
+
+    static DashboardSnapshot dashboard(ApiDtos.DashboardResponse wire, Map<String, String> courses) {
+        return new DashboardSnapshot(
+                requiredList(wire.jobs).stream().map(RemoteMapper::job).collect(Collectors.toList()),
+                requiredList(wire.assignments).stream().map(item -> assignment(item, courses)).collect(Collectors.toList()),
+                requiredList(wire.notes).stream().map(item -> note(item, courses)).collect(Collectors.toList()),
+                instantOrNull(wire.refreshedAt));
+    }
+
+    static List<LectureMaterial> materials(List<ApiDtos.Material> wire, Map<String, String> courses) {
+        return requiredList(wire).stream().map(item -> {
+            String type = "application/pdf".equals(item.mimeType) ? "PDF"
+                    : "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                            .equals(item.mimeType) ? "PPTX" : "Other";
+            return new LectureMaterial(required(item.id), course(courses, item.courseId),
+                    required(item.fileName), type, required(item.title), null);
+        }).collect(Collectors.toList());
+    }
+
+    private static Job job(ApiDtos.Job item) {
+        return new Job(required(item.id), required(item.title), required(item.company), optional(item.location),
+                required(item.type), instant(item.receivedAt), optional(item.summary), optional(item.skills),
+                optional(item.originalEmail), item.applyUrl);
+    }
+
+    private static Assignment assignment(ApiDtos.Assignment item, Map<String, String> courses) {
+        if (item.submitted == null) {
+            throw malformed();
+        }
+        return new Assignment(required(item.id), required(item.title), course(courses, item.courseId),
+                instantOrNull(item.dueAt), item.submitted);
+    }
+
+    static Note note(ApiDtos.Note item, Map<String, String> courses) {
+        if (item == null || item.content == null) {
+            throw malformed();
+        }
+        Note.DriveState status;
+        switch (required(item.driveStatus)) {
+            case "SAVED": status = Note.DriveState.SAVED; break;
+            case "FAILED": status = Note.DriveState.FAILED; break;
+            case "LOCAL": status = Note.DriveState.LOCAL; break;
+            default: throw malformed();
+        }
+        ApiDtos.NoteSections sections = item.content;
+        return new Note(required(item.id), required(item.title), course(courses, item.courseId),
+                required(item.sourceFile), instant(item.createdAt),
+                new NoteContent(required(sections.overview), required(sections.concepts), required(sections.definitions),
+                        required(sections.example), required(sections.summary)), status, item.driveUrl);
+    }
+
+    private static String course(Map<String, String> courses, String id) {
+        return required(courses.get(id));
+    }
+
+    private static <T> List<T> requiredList(List<T> values) {
+        if (values == null || values.stream().anyMatch(Objects::isNull)) {
+            throw malformed();
+        }
+        return values;
+    }
+
+    static String required(String value) {
+        if (value == null || value.trim().isEmpty()) {
+            throw malformed();
+        }
+        return value;
+    }
+
+    private static String optional(String value) {
+        return value == null ? "" : value;
+    }
+
+    private static Instant instantOrNull(String value) {
+        return value == null ? null : instant(value);
+    }
+
+    static Instant instant(String value) {
+        try {
+            return Instant.parse(required(value));
+        } catch (DateTimeParseException exception) {
+            throw malformed();
+        }
+    }
+
+    static BackendFailure malformed() {
+        return new BackendFailure("The backend returned data that does not match the contract", 0);
+    }
+}

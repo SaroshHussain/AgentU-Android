@@ -1,0 +1,15 @@
+<resources>
+    <color name="white">#FFFFFF</color>
+    <color name="primary">#6755D9</color>
+    <color name="primary_deep">#4C38B4</color>
+    <color name="primary_soft">#EDE9FE</color>
+    <color name="workspace">#F6F7FB</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="ink">#1F2937</color>
+    <color name="muted">#546071</color>
+    <color name="outline">#E1E4EF</color>
+    <color name="amber_soft">#FFF3D9</color>
+    <color name="amber_ink">#854708</color>
+    <color name="green_soft">#E0F6E9</color>
+    <color name="green_ink">#176742</color>
+</resources>

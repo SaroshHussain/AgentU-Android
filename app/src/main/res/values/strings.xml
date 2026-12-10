@@ -1,0 +1,47 @@
+<resources>
+    <string name="app_name">AgentU</string>
+    <string name="tagline">AI Classmate Who Does Boring Work</string>
+    <string name="login_title">Meet your AI classmate.</string>
+    <string name="login_intro">Focus on learning. Let AgentU handle the repetitive work.</string>
+    <string name="demo_login">Continue in demo mode</string>
+    <string name="google_login">Continue with Google</string>
+    <string name="privacy">Demo mode uses sample data. Google sign-in and account access are currently unavailable.</string>
+    <string name="opening_demo">Opening demo…</string>
+    <string name="session_error">Unable to save your demo session. Please try again.</string>
+    <string name="demo_student">Ayesha</string>
+    <string name="avatar_initials">AS</string>
+    <string name="hello">Hello, %1$s</string>
+    <string name="profile">Profile and sign out</string>
+    <string name="notifications">Notifications</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sign_out_error">Unable to sign out. Please try again.</string>
+    <string name="home">Home</string>
+    <string name="jobs">Jobs</string>
+    <string name="assignments">Assignments</string>
+    <string name="notes">Notes</string>
+    <string name="study_notes">Study Notes</string>
+    <string name="jobs_agent">Job Discovery</string>
+    <string name="jobs_description">Find internships and junior roles from Gmail.</string>
+    <string name="assignments_agent">Assignment Deadlines</string>
+    <string name="assignments_description">Keep track of Google Classroom due dates.</string>
+    <string name="notes_description">Turn lecture materials into structured notes.</string>
+    <string name="sync_title">Demo workspace</string>
+    <string name="sync_ready">Sample data is ready to explore.</string>
+    <string name="sync_now">Refresh</string>
+    <string name="sync_last">Last refreshed %1$s</string>
+    <string name="sync_never">Ready for your first refresh</string>
+    <string name="jobs_counter">Jobs found</string>
+    <string name="assignments_counter">Pending assignments</string>
+    <string name="notes_counter">Generated notes</string>
+    <string name="your_agents">Your AI agents</string>
+    <string name="recent_activity">Recent activity</string>
+    <string name="upcoming_assignment">Upcoming assignment</string>
+    <string name="recent_job">Recent opportunity</string>
+    <string name="recent_note">Recent study notes</string>
+    <string name="no_preview">Nothing to show yet</string>
+    <string name="assignment_due">Due %1$s</string>
+
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="preview_detail">%1$s · %2$s</string>
+</resources>

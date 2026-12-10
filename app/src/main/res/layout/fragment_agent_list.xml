@@ -1,0 +1,37 @@
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent">
+    <LinearLayout android:layout_width="0dp" android:layout_height="0dp" android:orientation="vertical" app:layout_constraintWidth_max="@dimen/content_max" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" android:paddingStart="@dimen/screen_padding" android:paddingEnd="@dimen/screen_padding" android:paddingTop="@dimen/screen_padding">
+        <com.agentu.app.ui.main.AgentListHeader
+            android:id="@+id/controls"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+                <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Headline" />
+                <TextView android:id="@+id/intro" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Body" android:layout_marginTop="@dimen/space_small" />
+                <com.google.android.material.button.MaterialButton android:id="@+id/action" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/touch_target" android:text="@string/refresh_data" style="@style/Widget.Material3.Button.TonalButton" android:layout_marginTop="@dimen/space_small" />
+                <LinearLayout android:id="@+id/summaries" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" android:orientation="horizontal" android:baselineAligned="false">
+                    <TextView android:id="@+id/overdueCount" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:padding="@dimen/space_small" android:textAppearance="@style/AgentU.Text.Label" android:background="@drawable/bg_icon_tile" />
+                    <Space android:layout_width="@dimen/space_small" android:layout_height="1dp" />
+                    <TextView android:id="@+id/soonCount" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:padding="@dimen/space_small" android:textAppearance="@style/AgentU.Text.Label" android:background="@drawable/bg_icon_tile" />
+                    <Space android:layout_width="@dimen/space_small" android:layout_height="1dp" />
+                    <TextView android:id="@+id/submittedCount" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:padding="@dimen/space_small" android:textAppearance="@style/AgentU.Text.Label" android:background="@drawable/bg_icon_tile" />
+                </LinearLayout>
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/searchField" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Material3.TextInputLayout.OutlinedBox" app:endIconMode="clear_text" android:layout_marginTop="@dimen/space_small">
+                    <com.google.android.material.textfield.TextInputEditText android:id="@+id/search" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="text" android:singleLine="true" android:saveEnabled="false" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/courseField" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu" android:hint="@string/course_filter" android:layout_marginTop="@dimen/space_small">
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/course" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="none" android:saveEnabled="false" />
+                </com.google.android.material.textfield.TextInputLayout>
+                <com.google.android.material.textfield.TextInputLayout android:id="@+id/statusField" android:layout_width="match_parent" android:layout_height="wrap_content" style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu" android:hint="@string/status_filter" android:layout_marginTop="@dimen/space_small">
+                    <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/status" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="none" android:saveEnabled="false" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+        </com.agentu.app.ui.main.AgentListHeader>
+
+        <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Body" android:layout_marginTop="@dimen/space_large" android:accessibilityLiveRegion="polite" android:visibility="gone" />
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/results" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="@dimen/space_small" android:clipToPadding="false" android:paddingBottom="@dimen/space_large" />
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

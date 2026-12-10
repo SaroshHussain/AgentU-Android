@@ -1,0 +1,13 @@
+<resources>
+    <string name="reminder_channel">Assignment reminders</string>
+    <string name="enable_reminders">Enable assignment reminders</string>
+    <string name="send_test_reminder">Send test reminder</string>
+    <string name="enable_reminders_first">Enable reminders to send a test.</string>
+    <string name="demo_reminder_title">AgentU demo reminder</string>
+    <string name="demo_reminder_body">This is a test of AgentU assignment reminders.</string>
+    <string name="assignment_reminder_body">Open AgentU to review your assignment deadlines.</string>
+    <string name="notification_permission_explanation">Android needs permission to show AgentU reminders.</string>
+    <string name="notification_blocked">Allow AgentU notifications in Android settings to receive reminders.</string>
+    <string name="open_settings">Open settings</string>
+    <string name="test_reminder_sent">Test reminder sent</string>
+</resources>

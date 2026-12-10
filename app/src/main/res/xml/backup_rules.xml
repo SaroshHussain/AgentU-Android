@@ -1,0 +1,3 @@
+<full-backup-content>
+    <exclude domain="sharedpref" path="agentu_demo.xml" />
+</full-backup-content>
