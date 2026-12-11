@@ -1,0 +1,45 @@
+<resources>
+    <dimen name="assignment_course_width">132dp</dimen>
+    <color name="assignment_overdue_border">#EFC6C3</color>
+    <color name="assignment_today_border">#E8D6AA</color>
+    <string name="assignment_screen_title">Your assignments.</string>
+    <string name="assignment_classroom_subtitle">Google Classroom · %1$s</string>
+    <string name="assignment_sample_subtitle">Sample coursework</string>
+    <string name="assignment_week_completion">Week %d Completion</string>
+    <string name="assignment_completion_value">%1$d%% (%2$d/%3$d)</string>
+    <string name="assignment_filter_all">All</string>
+    <string name="assignment_group_count">%1$s · %2$d</string>
+    <string name="assignment_today">Today</string>
+    <string name="assignment_upcoming">Upcoming</string>
+    <string name="assignment_missing">Missing</string>
+    <string name="assignment_assigned">Assigned</string>
+    <string name="assignment_today_due">Today, %1$s</string>
+    <string name="assignment_tomorrow_due">Tomorrow, %1$s</string>
+    <string name="assignment_no_due">No deadline</string>
+    <string name="assignment_offline_cache">Offline cache active · %1$s</string>
+    <string name="assignment_cached">Saved assignments available</string>
+    <string name="assignment_offline_empty">Offline · No saved assignments</string>
+    <string name="assignment_sync_time">Last synced %1$s</string>
+    <string name="assignment_sync_not_reported">No sync time reported</string>
+    <plurals name="assignment_days_late"><item quantity="one">%d day late</item><item quantity="other">%d days late</item></plurals>
+    <plurals name="assignment_hours_left"><item quantity="one">Due in %d hour</item><item quantity="other">Due in %d hours</item></plurals>
+    <string name="assignment_under_hour">Due in under an hour</string>
+    <style name="AgentU.Assignments.Count" parent="AgentU.Home.Count">
+        <item name="android:textSize">16sp</item>
+    </style>
+    <style name="AgentU.Assignments.Sync" parent="AgentU.Home.Link">
+        <item name="backgroundTint">@color/home_pale</item>
+        <item name="strokeColor">@color/home_border</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">14dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:paddingHorizontal">@dimen/home_inset</item>
+        <item name="icon">@drawable/ic_assignment_cache</item>
+        <item name="iconPadding">@dimen/home_gap</item>
+    </style>
+    <style name="AgentU.Assignments.Group" parent="AgentU.Home.Badge">
+        <item name="android:textAllCaps">true</item>
+        <item name="android:paddingTop">@dimen/home_gap</item>
+        <item name="android:paddingBottom">6dp</item>
+    </style>
+</resources>

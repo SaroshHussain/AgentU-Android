@@ -1,0 +1,33 @@
+<resources>
+ <string name="jobs_matches_title">Discover opportunities.</string>
+ <string name="jobs_filter_all">All</string>
+ <string name="jobs_filter_intern">Internships</string>
+ <string name="jobs_filter_full">Full-time</string>
+ <string name="jobs_filter_part">Part-time</string>
+ <string name="jobs_filter_remote">Remote</string>
+ <string name="jobs_demo_email">Sample email</string>
+ <string name="jobs_gmail">Gmail</string>
+ <plurals name="jobs_discovered"><item quantity="one">%d opportunity found</item><item quantity="other">%d opportunities found</item></plurals>
+ <string name="jobs_search_location">Search roles, companies, or locations…</string>
+ <string name="jobs_newest">Sorted by newest</string>
+ <string name="jobs_today">Today</string>
+ <string name="jobs_yesterday">Yesterday</string>
+ <string name="jobs_received">Received %1$s</string>
+ <string name="jobs_gmail_inbox">Gmail inbox</string>
+ <string name="jobs_demo_inbox">Demo inbox</string>
+ <string name="jobs_sync_ready">%1$s · Refreshed %2$s</string>
+ <string name="jobs_sync_no_time">%1$s · No refresh reported</string>
+ <string name="jobs_sync_action">%1$s. Refresh opportunities.</string>
+
+ <style name="AgentU.Jobs.Title" parent="AgentU.Home.Title">
+     <item name="android:textSize">14sp</item>
+ </style>
+ <style name="AgentU.Jobs.Sync" parent="AgentU.Home.Link">
+     <item name="android:minHeight">32dp</item>
+     <item name="android:insetTop">0dp</item>
+     <item name="android:insetBottom">0dp</item>
+     <item name="android:paddingHorizontal">0dp</item>
+     <item name="icon">@drawable/ic_job_source</item>
+     <item name="iconSize">14dp</item>
+ </style>
+</resources>

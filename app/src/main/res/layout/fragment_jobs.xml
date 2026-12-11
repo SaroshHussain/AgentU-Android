@@ -1,0 +1,61 @@
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/jobsScroll"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/home_ivory" android:fillViewport="true">
+    <com.agentu.app.ui.home.HomeScrollContent android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal" android:orientation="vertical"
+        android:paddingHorizontal="@dimen/home_margin" android:paddingBottom="@dimen/home_section_gap"
+        android:focusableInTouchMode="true" android:descendantFocusability="beforeDescendants">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_home_brand" android:importantForAccessibility="no"  />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/home_gap" android:text="@string/welcome_wordmark"
+                android:textAppearance="@style/AgentU.Home.Section" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/notifications"
+                style="@style/AgentU.Home.Notification" android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target" android:contentDescription="@string/notifications"/>
+            <TextView android:id="@+id/profile" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+                android:layout_marginStart="@dimen/home_gap" android:background="@drawable/bg_home_avatar"
+                android:foreground="?attr/selectableItemBackgroundBorderless" android:gravity="center"
+                android:contentDescription="@string/profile" android:textAppearance="@style/AgentU.Home.Section"
+                android:clickable="true" android:focusable="true" />
+        </LinearLayout>
+        <com.google.android.material.button.MaterialButton android:id="@+id/refreshJobs"
+            style="@style/AgentU.Jobs.Sync" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_gap" android:gravity="start|center_vertical"
+            android:accessibilityLiveRegion="polite"/>
+        <TextView android:id="@+id/matchesTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Headline"
+            android:text="@string/jobs_matches_title"/>
+        <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_section_gap"
+            app:hintEnabled="false" app:startIconDrawable="@drawable/ic_job_search"
+            app:startIconTint="@color/home_forest" app:endIconMode="clear_text"
+            app:boxBackgroundColor="@color/white" app:boxStrokeColor="@color/home_border"
+            app:boxCornerRadiusTopStart="24dp" app:boxCornerRadiusTopEnd="24dp"
+            app:boxCornerRadiusBottomStart="24dp" app:boxCornerRadiusBottomEnd="24dp">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/search"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/touch_target" android:inputType="text"
+                android:imeOptions="flagNoExtractUi" android:singleLine="true" android:saveEnabled="false"
+                android:hint="@string/jobs_search_location" android:textAppearance="@style/AgentU.Home.Body"/>
+        </com.google.android.material.textfield.TextInputLayout>
+        <HorizontalScrollView android:id="@+id/jobFilterScroll" android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none"
+            android:layout_marginTop="@dimen/home_gap">
+            <com.google.android.material.chip.ChipGroup android:id="@+id/categories"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                app:singleLine="true" app:singleSelection="true" app:selectionRequired="true" app:chipSpacingHorizontal="6dp"/>
+        </HorizontalScrollView>
+        <LinearLayout android:id="@+id/jobsOrderRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+            android:layout_marginTop="@dimen/home_section_gap" android:layout_marginBottom="@dimen/home_gap"
+            android:gravity="center_vertical" android:baselineAligned="false">
+            <TextView android:id="@+id/matchCount" android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:layout_marginEnd="@dimen/home_gap"
+                android:textAppearance="@style/AgentU.Home.Meta" android:accessibilityLiveRegion="polite"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:gravity="end" android:text="@string/jobs_newest" android:textAppearance="@style/AgentU.Home.Badge"/>
+        </LinearLayout>
+        <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Body"
+            android:visibility="gone" android:text="@string/no_jobs" android:paddingVertical="@dimen/home_inset"
+            android:accessibilityLiveRegion="polite"/>
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/results" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:nestedScrollingEnabled="false" android:overScrollMode="never"/>
+    </com.agentu.app.ui.home.HomeScrollContent>
+</androidx.core.widget.NestedScrollView>

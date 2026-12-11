@@ -1,0 +1,67 @@
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/notesScroll"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/home_ivory" android:fillViewport="true">
+    <com.agentu.app.ui.home.HomeScrollContent android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal" android:orientation="vertical"
+        android:paddingHorizontal="@dimen/home_margin" android:paddingBottom="@dimen/home_section_gap"
+        android:focusableInTouchMode="true" android:descendantFocusability="beforeDescendants">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_home_brand" android:importantForAccessibility="no"  />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/home_gap" android:text="@string/welcome_wordmark"
+                android:textAppearance="@style/AgentU.Home.Section" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/notifications"
+                style="@style/AgentU.Home.Notification" android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target" android:contentDescription="@string/notifications"/>
+            <TextView android:id="@+id/profile" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+                android:layout_marginStart="@dimen/home_gap" android:background="@drawable/bg_home_avatar"
+                android:foreground="?attr/selectableItemBackgroundBorderless" android:gravity="center"
+                android:contentDescription="@string/profile" android:textAppearance="@style/AgentU.Home.Section"
+                android:clickable="true" android:focusable="true" />
+        </LinearLayout>
+        <TextView android:id="@+id/libraryHeading" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_section_gap" android:text="@string/library_heading"
+            android:textAppearance="@style/AgentU.Home.Headline"/>
+        <TextView android:id="@+id/librarySummary" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="2dp" android:textAppearance="@style/AgentU.Home.Meta"/>
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/createNote"
+            style="@style/AgentU.Library.Create" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_section_gap" android:text="@string/library_create"/>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_section_gap"
+            app:hintEnabled="false" app:startIconDrawable="@drawable/ic_job_search"
+            app:startIconTint="@color/home_forest" app:endIconMode="clear_text"
+            app:boxBackgroundColor="@color/white" app:boxStrokeColor="@color/home_border"
+            app:boxCornerRadiusTopStart="24dp" app:boxCornerRadiusTopEnd="24dp"
+            app:boxCornerRadiusBottomStart="24dp" app:boxCornerRadiusBottomEnd="24dp">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/search"
+                android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/touch_target"
+                android:inputType="text" android:singleLine="true" android:imeOptions="flagNoExtractUi"
+                android:hint="@string/library_search" android:saveEnabled="false"
+                android:textAppearance="@style/AgentU.Home.Body"/>
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <HorizontalScrollView android:id="@+id/courseScroll" android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none"
+            android:layout_marginTop="@dimen/home_gap">
+            <com.google.android.material.chip.ChipGroup android:id="@+id/courseChips"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                app:singleLine="true" app:singleSelection="true" app:selectionRequired="true"
+                app:chipSpacingHorizontal="6dp"/>
+        </HorizontalScrollView>
+
+        <TextView android:id="@+id/recentHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+            android:text="@string/library_recent" android:textAppearance="@style/AgentU.Library.Section"
+            android:layout_marginTop="@dimen/home_section_gap" android:layout_marginBottom="@dimen/home_gap"/>
+        <LinearLayout android:id="@+id/latestNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+        <TextView android:id="@+id/allNotesHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+            android:text="@string/library_all_notes" android:textAppearance="@style/AgentU.Library.Section"
+            android:layout_marginTop="@dimen/home_section_gap" android:layout_marginBottom="@dimen/home_gap"/>
+        <LinearLayout android:id="@+id/noteRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
+        <TextView android:id="@+id/libraryEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+            android:layout_marginTop="@dimen/home_section_gap" android:accessibilityLiveRegion="polite"
+            android:text="@string/no_notes" android:textAppearance="@style/AgentU.Home.Body"/>
+    </com.agentu.app.ui.home.HomeScrollContent>
+</androidx.core.widget.NestedScrollView>

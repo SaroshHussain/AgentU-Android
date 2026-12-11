@@ -1,10 +1,6 @@
-<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:width="72dp" android:height="72dp"
-    android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="@color/primary_soft" android:pathData="M6,0H18Q24,0 24,6V18Q24,24 18,24H6Q0,24 0,18V6Q0,0 6,0Z" />
-    <group android:scaleX="0.64" android:scaleY="0.64" android:pivotX="12" android:pivotY="12">
-    <path android:strokeColor="@color/primary_deep" android:strokeWidth="1.65"
-        android:strokeLineCap="round" android:strokeLineJoin="round"
-        android:pathData="M2,10L12,5L22,10L12,15Z M6,12V17C9,20 15,20 18,17V12 M22,10V16" />
-    </group>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+ <path android:pathData="M29,28 L42,28 L42,59 C42,67 47,72 54,72 C61,72 66,67 66,59 L66,28 L79,28 L79,59 C79,75 69,85 54,85 C39,85 29,75 29,59 Z">
+  <aapt:attr name="android:fillColor"><gradient android:startX="29" android:startY="28" android:endX="79" android:endY="85" android:startColor="@color/gradient_blue" android:endColor="@color/gradient_purple" android:type="linear"/></aapt:attr>
+ </path>
+ <path android:fillColor="@color/gradient_purple" android:pathData="M54,19 L57,26 L64,29 L57,32 L54,39 L51,32 L44,29 L51,26 Z"/>
 </vector>

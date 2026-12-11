@@ -1,0 +1,169 @@
+<resources>
+    <color name="home_forest">#193B32</color>
+    <color name="home_lime">#D5F478</color>
+    <color name="home_ivory">#F7F8F3</color>
+    <color name="home_sage">#DCE8DF</color>
+    <color name="home_pale">#EFF4ED</color>
+    <color name="home_ink">#152C25</color>
+    <color name="home_muted">#52665C</color>
+    <color name="home_border">#E0E9E1</color>
+    <color name="home_lime_border">#C7E768</color>
+    <color name="home_amber">#FBF0D8</color>
+    <color name="home_amber_ink">#785515</color>
+    <color name="home_red">#FAE9E6</color>
+    <color name="home_red_ink">#8D3D32</color>
+    <color name="home_urgent_secondary">#305346</color>
+    <dimen name="home_margin">17dp</dimen>
+    <dimen name="home_gap">8dp</dimen>
+    <dimen name="home_inset">12dp</dimen>
+    <dimen name="home_section_gap">14dp</dimen>
+    <dimen name="home_urgent_inset">17dp</dimen>
+    <string name="home_headline">You’re on top of things.</string>
+    <string name="home_greeting">%1$s · Good %2$s, %3$s</string>
+    <string name="home_morning">morning</string>
+    <string name="home_afternoon">afternoon</string>
+    <string name="home_evening">evening</string>
+    <string name="home_pending">Pending Tasks</string>
+    <string name="home_new_jobs">New Jobs</string>
+    <string name="home_study_notes">Study Notes</string>
+    <string name="home_urgent">Most Urgent · %1$s</string>
+    <string name="home_view_assignment">View Assignment</string>
+    <string name="home_open_notes">Open Notes</string>
+    <string name="home_generate">Generate Study Notes</string>
+    <string name="home_generate_caption">Turn Classroom PDFs into Drive guides</string>
+    <string name="home_deadlines">Upcoming deadlines</string>
+    <string name="home_see_all">See all</string>
+    <string name="home_inbox">From your inbox</string>
+    <string name="home_explore">Explore</string>
+    <string name="home_recent_notes">Recent study notes</string>
+    <string name="home_library">Library</string>
+    <string name="home_demo_email_source">Sample email</string>
+    <string name="home_gmail_source">Gmail</string>
+    <string name="home_no_deadlines">No pending deadlines.</string>
+    <string name="home_no_jobs">No opportunities yet.</string>
+    <string name="home_no_notes">No study notes yet.</string>
+    <string name="home_sync_live">Synced %1$s</string>
+    <plurals name="home_due_today"><item quantity="one">%d due today</item><item quantity="other">%d due today</item></plurals>
+    <plurals name="home_hours_left"><item quantity="one">%d hour left</item><item quantity="other">%d hours left</item></plurals>
+    <plurals name="home_days_left"><item quantity="one">%d day left</item><item quantity="other">%d days left</item></plurals>
+    <plurals name="home_explore_jobs"><item quantity="one">Explore %d</item><item quantity="other">Explore %d</item></plurals>
+    <string name="home_under_hour">Under an hour left</string>
+    <style name="AgentU.Home.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textColor">@color/home_muted</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/instrument_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 400&quot;</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="AgentU.Home.Meta" parent="AgentU.Home.Body">
+        <item name="android:textColor">@color/home_muted</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">@font/instrument_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 400&quot;</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="AgentU.Home.Badge" parent="AgentU.Home.Meta">
+        <item name="android:textColor">@color/home_forest</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:fontFamily">@font/instrument_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 600&quot;</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="AgentU.Home.Title" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textColor">@color/home_ink</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 700&quot;</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="AgentU.Home.Section" parent="AgentU.Home.Title">
+        <item name="android:textColor">@color/home_ink</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 700&quot;</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="AgentU.Home.Headline" parent="AgentU.Home.Title">
+        <item name="android:textColor">@color/home_ink</item>
+        <item name="android:textSize">25sp</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="AgentU.Home.Count" parent="AgentU.Home.Title">
+        <item name="android:textColor">@color/home_ink</item>
+        <item name="android:textSize">19sp</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="AgentU.Home.BigCount" parent="AgentU.Home.Count">
+        <item name="android:textColor">@color/home_ink</item>
+        <item name="android:textSize">29sp</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="AgentU.Home.UrgentTitle" parent="AgentU.Home.Title">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="AgentU.Home.UrgentLabel" parent="AgentU.Home.Meta">
+        <item name="android:textColor">@color/home_lime</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:fontFamily">@font/instrument_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 700&quot;</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="AgentU.Home.UrgentBody" parent="AgentU.Home.Body">
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:fontFamily">@font/instrument_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 400&quot;</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="AgentU.Home.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardBackgroundColor">@color/white</item>
+        <item name="strokeColor">@color/home_border</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardElevation">0dp</item>
+        <item name="rippleColor">@color/connect_ripple</item>
+    </style>
+    <style name="AgentU.Home.Link" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:fontFamily">@font/instrument_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 650&quot;</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/home_forest</item>
+        <item name="android:paddingHorizontal">6dp</item>
+        <item name="iconTint">@color/home_forest</item>
+        <item name="iconSize">15dp</item>
+        <item name="iconPadding">4dp</item>
+        <item name="rippleColor">@color/connect_ripple</item>
+    </style>
+    <style name="AgentU.Home.Primary" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:fontFamily">@font/instrument_sans</item>
+        <item name="android:fontVariationSettings">&quot;'wght' 650&quot;</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/home_forest</item>
+        <item name="backgroundTint">@color/home_lime</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:insetTop">7dp</item>
+        <item name="android:insetBottom">7dp</item>
+        <item name="android:paddingHorizontal">12dp</item>
+        <item name="rippleColor">@color/connect_ripple</item>
+    </style>
+    <style name="AgentU.Home.Secondary" parent="AgentU.Home.Primary">
+        <item name="backgroundTint">@color/home_urgent_secondary</item>
+        <item name="android:textColor">@color/white</item>
+    </style>
+    <style name="AgentU.Home.Notification" parent="AgentU.Connect.Back">
+        <item name="icon">@drawable/ic_bell</item>
+        <item name="iconTint">@color/home_forest</item>
+    </style>
+</resources>

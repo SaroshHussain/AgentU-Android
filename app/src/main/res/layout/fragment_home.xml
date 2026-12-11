@@ -1,65 +1,124 @@
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/homeScroll" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
-    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/screen_padding" app:layout_constraintWidth_max="@dimen/content_max" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
-                    <TextView android:id="@+id/today" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Label" />
-                    <TextView android:id="@+id/greeting" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Headline" />
-                </LinearLayout>
-                <com.google.android.material.button.MaterialButton android:id="@+id/notifications" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target" style="@style/Widget.Material3.Button.IconButton" android:contentDescription="@string/notifications" app:icon="@drawable/ic_bell" />
-                <TextView android:id="@+id/profile" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target" android:layout_marginStart="@dimen/space_small" android:background="@drawable/bg_avatar" android:foreground="?attr/selectableItemBackgroundBorderless" android:gravity="center" android:contentDescription="@string/profile" android:textAppearance="@style/AgentU.Text.Title" android:textColor="@color/white" android:text="@string/avatar_initials" android:focusable="true" android:clickable="true" />
-            </LinearLayout>
-            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_large" style="@style/AgentU.Card" app:cardBackgroundColor="@color/primary_soft" app:strokeWidth="0dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/space_large">
-                    <TextView android:id="@+id/syncHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Title" android:text="@string/sync_title" app:drawableStartCompat="@drawable/ic_spark" android:drawablePadding="@dimen/space_small" />
-                    <TextView android:id="@+id/syncSubtitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Body" android:text="@string/sync_ready" />
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/space_small" android:orientation="horizontal"
-                        android:gravity="center_vertical">
-                        <TextView android:id="@+id/lastSync" android:layout_width="0dp"
-                            android:layout_height="wrap_content" android:layout_weight="1"
-                            android:textAppearance="@style/AgentU.Text.Label" android:text="@string/sync_never"
-                            android:accessibilityLiveRegion="polite" />
-                        <com.google.android.material.button.MaterialButton android:id="@+id/refresh"
-                            android:layout_width="wrap_content" android:layout_height="wrap_content"
-                            style="@style/Widget.Material3.Button.TextButton" android:minHeight="@dimen/touch_target"
-                            android:text="@string/sync_now" app:icon="@drawable/ic_refresh" />
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/homeScroll"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/home_ivory" android:fillViewport="true">
+    <com.agentu.app.ui.home.HomeScrollContent
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/home_margin"
+        android:paddingBottom="@dimen/home_section_gap">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+            <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_home_brand" android:importantForAccessibility="no"  />
+            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/home_gap" android:text="@string/welcome_wordmark"
+                android:textAppearance="@style/AgentU.Home.Section" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/notifications"
+                style="@style/AgentU.Home.Notification" android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target" android:contentDescription="@string/notifications"/>
+            <TextView android:id="@+id/profile" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+                android:layout_marginStart="@dimen/home_gap" android:background="@drawable/bg_home_avatar"
+                android:foreground="?attr/selectableItemBackgroundBorderless" android:gravity="center"
+                android:contentDescription="@string/profile" android:textAppearance="@style/AgentU.Home.Section"
+                android:clickable="true" android:focusable="true" />
+        </LinearLayout>
+        <TextView android:id="@+id/greeting" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta" android:layout_marginTop="@dimen/home_gap" />
+        <TextView android:id="@+id/homeHeadline" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Headline" android:text="@string/home_headline" android:layout_marginTop="3dp" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false" android:layout_marginTop="@dimen/home_section_gap">
+            <com.google.android.material.card.MaterialCardView android:id="@+id/pendingCard" style="@style/AgentU.Home.Card" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginEnd="@dimen/home_gap">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="132dp" android:orientation="vertical" android:padding="@dimen/home_inset">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                            android:textAppearance="@style/AgentU.Home.Meta" android:text="@string/home_pending"/>
+                        <ImageView android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_assignments" android:importantForAccessibility="no" app:tint="@color/home_amber_ink" />
                     </LinearLayout>
+                    <Space android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1" />
+                    <TextView android:id="@+id/assignmentsCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.BigCount" android:layout_marginTop="@dimen/home_gap" />
+                    <TextView android:id="@+id/todayCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta"  />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false" android:layout_marginTop="@dimen/space_medium">
-                <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" style="@style/AgentU.Card" app:cardBackgroundColor="@color/primary_soft" app:strokeWidth="0dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="@dimen/space_medium" android:paddingHorizontal="@dimen/space_small">
-                        <ImageView android:layout_width="@dimen/icon_size" android:layout_height="@dimen/icon_size" android:importantForAccessibility="no" android:src="@drawable/ic_jobs" />
-                        <TextView android:id="@+id/jobsCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Section" android:layout_marginTop="@dimen/space_small" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Label" android:text="@string/jobs_counter" android:letterSpacing="0" android:textColor="@color/primary_deep" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-                <Space android:layout_width="@dimen/space_small" android:layout_height="1dp" />
-                <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" style="@style/AgentU.Card" app:cardBackgroundColor="@color/amber_soft" app:strokeWidth="0dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="@dimen/space_medium" android:paddingHorizontal="@dimen/space_small">
-                        <ImageView android:layout_width="@dimen/icon_size" android:layout_height="@dimen/icon_size" android:importantForAccessibility="no" android:src="@drawable/ic_assignments" />
-                        <TextView android:id="@+id/assignmentsCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Section" android:layout_marginTop="@dimen/space_small" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Label" android:text="@string/assignments_counter" android:letterSpacing="0" android:textColor="@color/amber_ink" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
-                <Space android:layout_width="@dimen/space_small" android:layout_height="1dp" />
-                <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" style="@style/AgentU.Card" app:cardBackgroundColor="@color/green_soft" app:strokeWidth="0dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingVertical="@dimen/space_medium" android:paddingHorizontal="@dimen/space_small">
-                        <ImageView android:layout_width="@dimen/icon_size" android:layout_height="@dimen/icon_size" android:importantForAccessibility="no" android:src="@drawable/ic_notes" />
-                        <TextView android:id="@+id/notesCount" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Section" android:layout_marginTop="@dimen/space_small" />
-                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Label" android:text="@string/notes_counter" android:letterSpacing="0" android:textColor="@color/green_ink" />
-                    </LinearLayout>
-                </com.google.android.material.card.MaterialCardView>
+            <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+                <com.google.android.material.card.MaterialCardView android:id="@+id/jobsCard" style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/home_sage" android:layout_marginBottom="@dimen/home_gap">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:minHeight="62dp" android:padding="@dimen/home_inset">
+                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                                <TextView android:id="@+id/jobsCount" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Count" />
+                                <ImageView android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_jobs" android:importantForAccessibility="no" app:tint="@color/home_forest" />
+                            </LinearLayout>
+                            <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta" android:text="@string/home_new_jobs" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.card.MaterialCardView android:id="@+id/notesCard" style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/home_pale">
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:minHeight="62dp" android:padding="@dimen/home_inset">
+                            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                                <TextView android:id="@+id/notesCount" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Count" />
+                                <ImageView android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_notes" android:importantForAccessibility="no" app:tint="@color/home_forest" />
+                            </LinearLayout>
+                            <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta" android:text="@string/home_study_notes" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
-            <TextView android:id="@+id/yourAgents" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Section" android:text="@string/your_agents" android:layout_marginTop="@dimen/section_gap" />
-            <include android:id="@+id/jobs" layout="@layout/row_agent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
-            <include android:id="@+id/assignments" layout="@layout/row_agent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
-            <include android:id="@+id/notes" layout="@layout/row_agent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
-            <TextView android:id="@+id/recentActivity" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Section" android:text="@string/recent_activity" android:layout_marginTop="@dimen/section_gap" />
-            <include android:id="@+id/upcoming" layout="@layout/row_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
-            <include android:id="@+id/recent_job" layout="@layout/row_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
-            <include android:id="@+id/recent_note" layout="@layout/row_preview" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
         </LinearLayout>
-    </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <com.google.android.material.card.MaterialCardView android:id="@+id/urgentCard" style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_gap" android:visibility="gone" app:cardBackgroundColor="@color/home_forest" app:cardCornerRadius="22dp" app:strokeWidth="0dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/home_urgent_inset">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <TextView android:id="@+id/urgentLabel" android:layout_width="0dp" android:layout_weight="1"
+                        android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.UrgentLabel"/>
+                    <TextView android:id="@+id/urgentTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                        android:maxWidth="124dp" android:gravity="end" android:textAppearance="@style/AgentU.Home.UrgentLabel"/>
+                </LinearLayout>
+                <TextView android:id="@+id/urgentTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.UrgentTitle" android:layout_marginTop="@dimen/home_gap" />
+                <TextView android:id="@+id/urgentDetails" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.UrgentBody" android:layout_marginTop="@dimen/home_gap" />
+                <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_gap">
+                    <com.google.android.material.button.MaterialButton android:id="@+id/viewUrgent" style="@style/AgentU.Home.Primary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/home_view_assignment" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/openUrgentNotes" style="@style/AgentU.Home.Secondary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/home_open_notes" />
+                    <androidx.constraintlayout.helper.widget.Flow android:id="@+id/urgentActions"
+                        android:layout_width="0dp" android:layout_height="wrap_content"
+                        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"
+                        app:constraint_referenced_ids="viewUrgent,openUrgentNotes"
+                        app:flow_wrapMode="chain" app:flow_horizontalStyle="packed"
+                        app:flow_horizontalBias="0" app:flow_horizontalGap="@dimen/home_gap" />
+                </androidx.constraintlayout.widget.ConstraintLayout>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView android:id="@+id/generateFromHome" style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_section_gap" app:cardBackgroundColor="@color/home_lime" app:strokeColor="@color/home_lime_border">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="@dimen/home_inset" android:minHeight="58dp">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_notes" android:importantForAccessibility="no" app:tint="@color/home_forest" />
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:orientation="vertical" android:layout_marginHorizontal="@dimen/home_inset">
+                    <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Title" android:text="@string/home_generate" />
+                    <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta" android:text="@string/home_generate_caption" />
+                </LinearLayout>
+                <ImageView android:layout_width="17dp" android:layout_height="17dp" android:src="@drawable/ic_connection_forward" android:importantForAccessibility="no" app:tint="@color/home_forest" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_section_gap" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_deadlines" android:textAppearance="@style/AgentU.Home.Section" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/seeAssignments" style="@style/AgentU.Home.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/home_see_all" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/deadlineRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_section_gap" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_inbox" android:textAppearance="@style/AgentU.Home.Section" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/seeJobs" style="@style/AgentU.Home.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/home_explore" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/inboxRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_section_gap" android:gravity="center_vertical">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/home_recent_notes" android:textAppearance="@style/AgentU.Home.Section" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/seeNotes" style="@style/AgentU.Home.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/home_library" />
+        </LinearLayout>
+        <LinearLayout android:id="@+id/noteRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_section_gap" android:gravity="center_vertical">
+            <TextView android:id="@+id/lastSync" android:layout_width="0dp" android:layout_weight="1"
+                android:layout_height="wrap_content" android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/AgentU.Home.Meta" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/refresh" style="@style/AgentU.Home.Link"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="@string/sync_now" app:icon="@drawable/ic_refresh" />
+        </LinearLayout>
+    </com.agentu.app.ui.home.HomeScrollContent>
 </androidx.core.widget.NestedScrollView>

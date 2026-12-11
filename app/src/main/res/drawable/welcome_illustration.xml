@@ -1,0 +1,22 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp" android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="@color/welcome_sage" android:pathData="M22,0 H298 Q320,0 320,22 V158 Q320,180 298,180 H22 Q0,180 0,158 V22 Q0,0 22,0 Z" />
+    <path android:strokeColor="@color/welcome_sage_line" android:strokeWidth="13" android:strokeLineCap="round"
+        android:pathData="M69,40 V97 C69,130 90,146 120,146 H200 C232,146 252,129 252,97 V40" />
+    <path android:fillColor="@color/white" android:strokeColor="@color/welcome_forest" android:strokeWidth="1.7"
+        android:pathData="M71,47 H111 Q122,47 122,59 V114 Q122,126 110,126 H71 Q59,126 59,114 V59 Q59,47 71,47 Z" />
+    <path android:strokeColor="@color/welcome_forest" android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M72,67 H109" />
+    <path android:strokeColor="@color/welcome_muted" android:strokeWidth="2.4" android:strokeLineCap="round" android:pathData="M72,80 H103 M72,92 H96" />
+    <path android:fillColor="@color/welcome_lime" android:pathData="M106,102 a6.5,6.5 0,1 1,0 13 a6.5,6.5 0,1 1,0 -13" />
+    <path android:fillColor="@color/welcome_forest" android:pathData="M143,37 H185 Q198,37 198,51 V100 Q198,113 185,113 H143 Q129,113 129,100 V51 Q129,37 143,37 Z" />
+    <path android:strokeColor="@color/welcome_lime" android:strokeWidth="8" android:strokeLineCap="round" android:pathData="M146,56 H181" />
+    <path android:fillColor="@color/welcome_sage" android:pathData="M149,72 a4.2,4.2 0,1 1,0 8.4 a4.2,4.2 0,1 1,0 -8.4 M164,72 a4.2,4.2 0,1 1,0 8.4 a4.2,4.2 0,1 1,0 -8.4" />
+    <path android:fillColor="@color/welcome_lime" android:pathData="M179,72 a4.2,4.2 0,1 1,0 8.4 a4.2,4.2 0,1 1,0 -8.4" />
+    <path android:fillColor="#80988D" android:pathData="M149,87 a4.2,4.2 0,1 1,0 8.4 a4.2,4.2 0,1 1,0 -8.4 M164,87 a4.2,4.2 0,1 1,0 8.4 a4.2,4.2 0,1 1,0 -8.4 M179,87 a4.2,4.2 0,1 1,0 8.4 a4.2,4.2 0,1 1,0 -8.4" />
+    <path android:strokeColor="@color/welcome_forest" android:strokeWidth="2"
+        android:pathData="M223,64 V57 Q223,50 230,50 H238 Q245,50 245,57 V64" />
+    <path android:fillColor="@color/white" android:strokeColor="@color/welcome_forest" android:strokeWidth="1.7"
+        android:pathData="M218,63 H251 Q263,63 263,75 V99 Q263,111 251,111 H218 Q205,111 205,99 V75 Q205,63 218,63 Z" />
+    <path android:fillColor="@color/welcome_lime" android:strokeColor="@color/welcome_forest" android:strokeWidth="1"
+        android:pathData="M230,80 H238 Q240,80 240,82 V86 Q240,88 238,88 H230 Q228,88 228,86 V82 Q228,80 230,80 Z" />
+</vector>

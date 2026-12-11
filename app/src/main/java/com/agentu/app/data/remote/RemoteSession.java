@@ -1,6 +1,11 @@
 package com.agentu.app.data.remote;
 
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.UUID;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /** Process-scoped session. Google credentials and backend bearer tokens are kept off disk. */
 public final class RemoteSession {
@@ -9,11 +14,18 @@ public final class RemoteSession {
     private final String bearer;
     private final String userId;
     private final Instant expiresAt;
+    private final List<String> grantedScopes;
+    private final String displayName;
+    private final String email;
     private final RemoteDashboardRepository repository;
     private volatile boolean closed;
 
-    private RemoteSession(BackendClient client, ApiDtos.SessionResponse response) {
+    private RemoteSession(BackendClient client, ApiDtos.SessionResponse response,
+            List<String> grantedScopes, String displayName, String email) {
         this.client = client;
+        this.grantedScopes = Collections.unmodifiableList(new ArrayList<>(grantedScopes));
+        this.displayName = displayName;
+        this.email = email;
         String token = RemoteMapper.required(response.accessToken);
         if (token.chars().anyMatch(character -> character < 33 || character > 126)) {
             throw RemoteMapper.malformed();
@@ -24,9 +36,18 @@ public final class RemoteSession {
         repository = new RemoteDashboardRepository(client, this::authorization);
     }
 
-    public static RemoteSession start(BackendConfig config, String code) {
+    public static RemoteSession exchange(BackendConfig config, String code) {
+        return exchange(config, code, Collections.emptyList(), null, null);
+    }
+
+    public static RemoteSession exchange(BackendConfig config, String code, List<String> scopes,
+            String displayName, String email) {
         BackendClient client = new BackendClient(config);
-        RemoteSession session = new RemoteSession(client, client.exchange(code));
+        return new RemoteSession(client, client.exchange(code), scopes, displayName, email);
+    }
+
+    public static RemoteSession start(BackendConfig config, String code) {
+        RemoteSession session = exchange(config, code);
         try {
             session.repository.load();
             return session;
@@ -54,8 +75,28 @@ public final class RemoteSession {
         return previous;
     }
 
+    public List<String> grantedScopes() {
+        return !closed && expiresAt.isAfter(Instant.now()) ? grantedScopes : Collections.emptyList();
+    }
+
+    public String displayName() {
+        return displayName;
+    }
+
+    public String email() {
+        return email;
+    }
+
     public RemoteDashboardRepository repository() {
         return repository;
+    }
+
+    public boolean sameAccount(RemoteSession other) {
+        return userId.equals(other.userId);
+    }
+
+    public String notificationStorageKey() {
+        return UUID.nameUUIDFromBytes(userId.getBytes(StandardCharsets.UTF_8)).toString();
     }
 
     public boolean matchesUser(String id) {

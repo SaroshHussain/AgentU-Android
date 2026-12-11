@@ -1,15 +1,19 @@
 <resources>
     <color name="white">#FFFFFF</color>
-    <color name="primary">#6755D9</color>
-    <color name="primary_deep">#4C38B4</color>
+    <color name="primary">#6738CA</color>
+    <color name="primary_deep">#5026A8</color>
     <color name="primary_soft">#EDE9FE</color>
-    <color name="workspace">#F6F7FB</color>
+    <color name="workspace">#F8F7FC</color>
     <color name="surface">#FFFFFF</color>
-    <color name="ink">#1F2937</color>
+    <color name="ink">#191731</color>
     <color name="muted">#546071</color>
-    <color name="outline">#E1E4EF</color>
+    <color name="outline">#E8E4F3</color>
     <color name="amber_soft">#FFF3D9</color>
     <color name="amber_ink">#854708</color>
     <color name="green_soft">#E0F6E9</color>
     <color name="green_ink">#176742</color>
+    <color name="gradient_blue">#2196F3</color>
+    <color name="gradient_purple">#7C3AED</color>
+    <color name="action_blue">#1458AE</color>
+    <color name="action_purple">#642BC5</color>
 </resources>

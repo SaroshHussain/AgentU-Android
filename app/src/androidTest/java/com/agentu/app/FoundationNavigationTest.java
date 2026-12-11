@@ -60,10 +60,15 @@ public class FoundationNavigationTest {
         try (ActivityScenario<MainActivity> scenario = ActivityScenario.launch(MainActivity.class)) {
             checkDestination(scenario, R.id.tab_home, HomeFragment.class);
             awaitLabel(scenario, R.id.jobsCount, "3");
+            awaitLaidOut(scenario, R.id.jobsCount);
+            awaitLaidOut(scenario, R.id.assignmentsCount);
+            awaitLaidOut(scenario, R.id.notesCount);
             scenario.onActivity(activity -> {
                 TextView jobs = activity.findViewById(R.id.jobsCount);
                 assertEquals("3", jobs.getText().toString());
                 assertTrue(jobs.getHeight() > 0);
+                assertTrue(activity.findViewById(R.id.assignmentsCount).getHeight() > 0);
+                assertTrue(activity.findViewById(R.id.notesCount).getHeight() > 0);
                 assertTrue(activity.findViewById(R.id.refresh).performClick());
             });
             awaitLabel(scenario, R.id.lastSync, "Last refreshed");
@@ -83,6 +88,22 @@ public class FoundationNavigationTest {
             SystemClock.sleep(50);
         }
         throw new AssertionError("Expected label starting with " + prefix);
+    }
+
+    /** The first frame can arrive after the data observer sets the label text. */
+    private void awaitLaidOut(ActivityScenario<MainActivity> scenario, int id) {
+        for (int attempt = 0; attempt < 80; attempt++) {
+            boolean[] ready = {false};
+            scenario.onActivity(activity -> {
+                android.view.View view = activity.findViewById(id);
+                ready[0] = view != null && view.getHeight() > 0;
+            });
+            if (ready[0]) {
+                return;
+            }
+            SystemClock.sleep(50);
+        }
+        throw new AssertionError("Expected a laid-out view for " + id);
     }
 
     private void select(ActivityScenario<MainActivity> scenario, int tab) {

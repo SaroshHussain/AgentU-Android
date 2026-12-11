@@ -1,0 +1,25 @@
+<resources>
+    <string name="generator_header">Generate Study Notes</string>
+    <string name="generator_step_course">1. Course</string>
+    <string name="generator_step_material">2. Material</string>
+    <string name="generator_step_generate">3. Generate</string>
+    <string name="generator_choose_course">1. Choose a course</string>
+    <string name="generator_choose_material">2. Select lecture material</string>
+    <string name="generator_from_classroom">From Classroom</string>
+    <string name="generator_from_demo">Demo materials</string>
+    <string name="generator_pick_course">Choose a course to see its lecture materials.</string>
+    <string name="generator_no_materials">No lecture materials are available for this course.</string>
+    <string name="generator_preview">Selected Preview</string>
+    <string name="generator_ready">Ready to structure</string>
+    <string name="generator_unsupported">Unsupported file</string>
+    <string name="generator_preview_explanation">Extracts an overview, key concepts, definitions, practical explanations, and a summary.</string>
+    <style name="AgentU.Generator.Action" parent="AgentU.Home.Primary">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="icon">@drawable/ic_connection_forward</item>
+        <item name="iconTint">@color/home_forest</item>
+        <item name="iconSize">16dp</item>
+        <item name="iconGravity">textEnd</item>
+    </style>
+</resources>

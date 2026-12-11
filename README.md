@@ -7,8 +7,9 @@ AgentU is a native Android student productivity app. It organizes job opportunit
 1. Open the project root in Android Studio and let Gradle sync. Install Android SDK 37 if prompted. The app supports Android 8.0 (API 26) and later.
 2. Select the `app` run configuration and launch it on a device or an emulator.
 3. Select **Continue in demo mode**. No Google account, Firebase configuration or backend URL is required.
-4. Search Jobs by title or company, combine course and status filters in Assignments, and generate Study Notes from a sample PDF or PowerPoint file. Select the sample ZIP to see file validation. The Home bell lets you opt in to reminders and send a local test reminder.
-5. Turn off connectivity and reopen the app to see the offline banner and cached demo data. Your demo session, demo notes and reminder preference persist across restarts.
+4. Select **Connect accounts** to review the Gmail, Classroom and Drive permissions. Demo mode keeps those services disconnected.
+5. Search Jobs by title or company, filter jobs by opportunity type, open an assignment for its course materials, combine course and status filters in Assignments, and generate Study Notes from a sample PDF or PowerPoint file. Select the sample ZIP to see file validation. The Home bell lets you opt in to reminders and send a local test reminder.
+6. Turn off connectivity and reopen the app to see the offline banner and cached demo data. Your demo session, demo notes and reminder preference persist across restarts.
 
 ## Build and test
 

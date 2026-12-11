@@ -1,0 +1,33 @@
+<resources>
+    <string name="library_heading">Your knowledge space.</string>
+    <string name="library_create">Create Notes</string>
+    <string name="library_search">Search notes, topics, or PDFs…</string>
+    <string name="library_all_courses">All Courses</string>
+    <string name="library_recent">Recently generated</string>
+    <string name="library_all_notes">All notes</string>
+    <string name="library_source">Source: %1$s</string>
+    <string name="library_source_unavailable">Source unavailable</string>
+    <string name="library_synced">Synced to Google Drive</string>
+    <string name="library_saved_count">%1$d saved to Drive</string>
+    <string name="library_no_drive_sync">No notes synced to Drive</string>
+    <string name="library_demo_status">Demo library</string>
+    <string name="library_drive">Drive</string>
+    <string name="library_saved">Saved</string>
+    <string name="library_local">Local</string>
+    <string name="library_sync_failed">Save failed</string>
+    <plurals name="library_guide_count"><item quantity="one">%d structured guide</item><item quantity="other">%d structured guides</item></plurals>
+
+    <style name="AgentU.Library.Section" parent="AgentU.Home.Meta">
+        <item name="android:textAllCaps">true</item>
+        <item name="android:letterSpacing">0.035</item>
+    </style>
+    <style name="AgentU.Library.Create" parent="AgentU.Home.Primary">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="icon">@drawable/ic_library_create</item>
+        <item name="iconTint">@color/home_forest</item>
+        <item name="iconSize">16dp</item>
+        <item name="iconGravity">textStart</item>
+    </style>
+</resources>

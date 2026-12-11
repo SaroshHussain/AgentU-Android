@@ -1,0 +1,26 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/home_gap" android:clickable="true" android:focusable="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="@dimen/home_inset" android:minHeight="74dp">
+        <ImageView android:id="@+id/documentThumbnail" android:layout_width="40dp" android:layout_height="50dp"
+            android:src="@drawable/ic_library_document" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginStart="@dimen/home_inset">
+            <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                <TextView android:id="@+id/noteMetadata" android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_marginEnd="5dp" android:textAppearance="@style/AgentU.Home.Badge"
+                    app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toStartOf="@id/driveStatus"
+                    app:layout_constraintTop_toTopOf="parent"/>
+                <TextView android:id="@+id/driveStatus" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:maxWidth="102dp" android:paddingHorizontal="6dp" android:paddingVertical="2dp"
+                    android:drawablePadding="4dp" android:gravity="center_vertical"
+                    android:textAppearance="@style/AgentU.Home.Badge"
+                    app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent"/>
+            </androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView android:id="@+id/noteTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:textAppearance="@style/AgentU.Home.Title"/>
+            <TextView android:id="@+id/noteSource" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+                android:textAppearance="@style/AgentU.Home.Meta"/>
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

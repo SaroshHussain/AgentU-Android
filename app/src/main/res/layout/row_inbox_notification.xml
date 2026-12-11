@@ -1,0 +1,23 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="@dimen/home_gap" android:clickable="true" android:focusable="true"
+    app:cardCornerRadius="16dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:padding="@dimen/home_inset" android:gravity="top">
+        <ImageView android:id="@+id/notificationIcon" android:layout_width="34dp" android:layout_height="34dp"
+            android:importantForAccessibility="no" android:padding="8dp"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginStart="11dp" android:orientation="vertical">
+            <TextView android:id="@+id/notificationTitle" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textAppearance="@style/AgentU.Home.Title"/>
+            <TextView android:id="@+id/notificationBody" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="2dp" android:textAppearance="@style/AgentU.Home.Meta" android:textSize="12sp"/>
+            <TextView android:id="@+id/notificationTime" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:textAppearance="@style/AgentU.Home.Badge"/>
+        </LinearLayout>
+        <View android:id="@+id/unreadDot" android:layout_width="7dp" android:layout_height="7dp"
+            android:layout_marginStart="6dp" android:layout_marginTop="5dp" android:background="@drawable/bg_inbox_unread"
+            android:importantForAccessibility="no"/>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

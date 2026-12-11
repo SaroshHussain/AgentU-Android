@@ -1,7 +1,6 @@
 <resources>
-    <string name="job_discovery">Job Discovery</string>
     <string name="job_details">Job Details</string>
-    <string name="job_search">Search job title or company</string>
+    <string name="job_search">Job title or company</string>
     <string name="notes_search">Search notes or lecture files</string>
     <string name="all_courses">All courses</string>
     <string name="course_filter">Course</string>
@@ -15,7 +14,6 @@
     <string name="no_jobs">No jobs match your search.</string>
     <string name="no_assignments">No assignments match these filters.</string>
     <string name="no_notes">No notes match these filters.</string>
-    <string name="demo_jobs_summary">Explore sample opportunities from campus careers emails.</string>
     <string name="demo_assignments_summary">Track upcoming and overdue work in your demo courses.</string>
     <string name="demo_notes_summary">Browse sample notes and generate a study guide from demo lecture materials.</string>
     <string name="refresh_data">Refresh</string>
@@ -56,5 +54,4 @@
     <string name="soon_summary">%1$d\nDue soon</string>
     <string name="submitted_summary">%1$d\nSubmitted</string>
     <string name="note_date">Created %1$s</string>
-    <string name="job_card_detail">%1$s\n\n%2$s</string>
 </resources>

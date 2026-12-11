@@ -1,0 +1,32 @@
+<resources>
+    <string name="profile_screen_title">Profile &amp; Settings</string>
+    <string name="profile_services">Connected Google Services</string>
+    <string name="profile_sync_reminders">Sync &amp; Reminders</string>
+    <string name="profile_auto_sync">Background auto-sync</string>
+    <string name="profile_auto_sync_unavailable">Scheduled background sync is unavailable.</string>
+    <string name="profile_reminders">24h deadline reminders</string>
+    <string name="profile_reminder_description">Notify before assignments are due</string>
+    <string name="profile_reminders_blocked">Allow Android notifications to receive reminders.</string>
+    <string name="profile_privacy">Privacy &amp; Permissions</string>
+    <string name="profile_privacy_message">Google access follows the permissions you granted. Manage or revoke these permissions in your Google Account. Notification access can be managed in Android Settings.</string>
+    <string name="profile_google_permissions">Google permissions</string>
+    <string name="profile_google_unavailable">Google Account settings could not be opened.</string>
+    <string name="profile_notification_settings">Notification settings</string>
+    <string name="profile_sign_out">Sign out of AgentU</string>
+    <string name="profile_sign_out_message">Sign out of your AgentU workspace?</string>
+    <string name="profile_version">AgentU v%1$s · Android</string>
+    <string name="profile_email_unknown">Email unavailable</string>
+    <string name="profile_university_unknown">University not provided</string>
+    <string name="profile_demo_identity">Demo profile</string>
+    <style name="AgentU.Profile.SignOut" parent="AgentU.Home.Primary">
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/home_red_ink</item>
+        <item name="backgroundTint">@color/home_red</item>
+        <item name="icon">@drawable/ic_profile_sign_out</item>
+        <item name="iconTint">@color/home_red_ink</item>
+        <item name="iconSize">17dp</item>
+        <item name="iconGravity">textStart</item>
+    </style>
+</resources>

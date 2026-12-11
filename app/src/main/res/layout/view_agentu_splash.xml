@@ -1,0 +1,4 @@
+<com.agentu.app.ui.auth.StartupArtwork xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/splash_green" android:contentDescription="@string/splash_loading"
+    android:importantForAccessibility="yes" android:clickable="true"/>

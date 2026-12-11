@@ -1,0 +1,42 @@
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/home_ivory">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/inboxHeader" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/home_gap" android:paddingHorizontal="@dimen/home_margin"
+        app:layout_constraintWidth_max="@dimen/content_max" app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <com.google.android.material.button.MaterialButton android:id="@+id/inboxBack" style="@style/AgentU.Connect.Back"
+            android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+            android:contentDescription="@string/back" app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
+        <TextView android:id="@+id/inboxTitle"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="86dp"
+            android:gravity="center" android:text="@string/notifications" android:textAppearance="@style/AgentU.Home.Section"
+            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/markAllRead" style="@style/AgentU.Home.Link"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="86dp"
+            android:minHeight="@dimen/touch_target" android:paddingHorizontal="0dp" android:text="@string/inbox_mark_all"
+            app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.core.widget.NestedScrollView android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true"
+        app:layout_constraintTop_toBottomOf="@id/inboxHeader" app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <com.agentu.app.ui.home.HomeScrollContent android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal" android:orientation="vertical" android:paddingHorizontal="@dimen/home_margin"
+            android:paddingTop="@dimen/home_section_gap" android:paddingBottom="@dimen/home_section_gap">
+            <TextView android:id="@+id/demoLabel" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textAppearance="@style/AgentU.Home.Meta" android:text="@string/inbox_demo" android:visibility="gone"
+                android:layout_marginBottom="@dimen/home_gap"/>
+            <LinearLayout android:id="@+id/inboxEntries" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:orientation="vertical"/>
+            <TextView android:id="@+id/inboxEmpty" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:paddingVertical="32dp" android:textAppearance="@style/AgentU.Home.Body"
+                android:text="@string/inbox_empty" android:visibility="gone"/>
+        </com.agentu.app.ui.home.HomeScrollContent>
+    </androidx.core.widget.NestedScrollView>
+</androidx.constraintlayout.widget.ConstraintLayout>

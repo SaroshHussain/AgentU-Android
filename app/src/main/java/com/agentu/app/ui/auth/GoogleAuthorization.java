@@ -12,21 +12,26 @@ import com.agentu.app.data.remote.BackendConfig;
 import com.google.android.gms.auth.api.identity.AuthorizationRequest;
 import com.google.android.gms.auth.api.identity.AuthorizationResult;
 import com.google.android.gms.auth.api.identity.Identity;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.common.api.Scope;
 
-import java.util.function.Consumer;
+import java.util.List;
 import java.util.stream.Collectors;
 
 final class GoogleAuthorization {
+    interface OnAuthorized {
+        void accept(String code, List<String> scopes, String name, String email);
+    }
+
     private final AppCompatActivity activity;
     private final BackendConfig config;
-    private final Consumer<String> onCode;
+    private final OnAuthorized onCode;
     private final Runnable onError;
     private final ActivityResultLauncher<IntentSenderRequest> consent;
     private boolean requesting;
 
-    GoogleAuthorization(AppCompatActivity activity, BackendConfig config, Consumer<String> onCode, Runnable onError) {
+    GoogleAuthorization(AppCompatActivity activity, BackendConfig config, OnAuthorized onCode, Runnable onError) {
         this.activity = activity;
         this.config = config;
         this.onCode = onCode;
@@ -79,8 +84,12 @@ final class GoogleAuthorization {
                 });
     }
 
+    @SuppressWarnings("deprecation")
     private void consume(AuthorizationResult result) {
         requesting = false;
-        onCode.accept(result.getServerAuthCode());
+        GoogleSignInAccount account = result.toGoogleSignInAccount();
+        onCode.accept(result.getServerAuthCode(), result.getGrantedScopes(),
+                account == null ? null : account.getDisplayName(),
+                account == null ? null : account.getEmail());
     }
 }

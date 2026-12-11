@@ -1,22 +1,76 @@
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/loginRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
-    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-        <LinearLayout android:id="@+id/content" android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/screen_padding" app:layout_constraintWidth_max="@dimen/content_max" app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                <ImageView android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target" android:src="@drawable/ic_agentu" android:importantForAccessibility="no" android:layout_marginEnd="@dimen/space_medium" />
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Section" android:text="@string/app_name" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Body" android:text="@string/tagline" />
-                </LinearLayout>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/loginRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/welcome_ivory"
+    android:fillViewport="true">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/welcome_margin"
+        android:paddingTop="@dimen/welcome_margin"
+        android:paddingBottom="@dimen/welcome_margin">
+        <LinearLayout android:id="@+id/content"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginBottom="@dimen/welcome_footer_gap"
+            app:layout_constraintVertical_chainStyle="spread_inside"
+            app:layout_constraintWidth_max="@dimen/welcome_content_width"
+            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/welcomeFooter">
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_welcome_agentu" android:importantForAccessibility="no"  />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/welcome_card_gap"
+                    android:text="@string/welcome_wordmark"
+                    android:textAppearance="@style/AgentU.Welcome.Brand"/>
             </LinearLayout>
-            <TextView android:id="@+id/loginTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Headline" android:text="@string/login_title" android:layout_marginTop="@dimen/section_gap" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Body" android:text="@string/login_intro" android:layout_marginTop="@dimen/space_small" android:layout_marginBottom="@dimen/space_large" />
-            <include android:id="@+id/jobs" layout="@layout/row_agent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
-            <include android:id="@+id/assignments" layout="@layout/row_agent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
-            <include android:id="@+id/notes" layout="@layout/row_agent" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/demoLogin" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/touch_target" android:text="@string/demo_login" android:layout_marginTop="@dimen/section_gap" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/googleLogin" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/touch_target" android:text="@string/google_login" style="@style/Widget.Material3.Button.OutlinedButton" android:enabled="false" />
-            <TextView android:id="@+id/loginPrivacy" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Body" android:text="@string/privacy" android:layout_marginTop="@dimen/space_small" />
-            <TextView android:id="@+id/sessionStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Text.Body" android:layout_marginTop="@dimen/space_small" android:accessibilityLiveRegion="polite" android:visibility="gone" />
+
+            <ImageView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/welcome_section_gap"
+                android:adjustViewBounds="true" android:scaleType="fitCenter"
+                android:src="@drawable/welcome_illustration" android:importantForAccessibility="no" />
+
+            <TextView android:id="@+id/loginTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/welcome_heading" android:textAppearance="@style/AgentU.Welcome.Headline" android:layout_marginTop="@dimen/welcome_heading_gap" />
+            <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/welcome_intro" android:textAppearance="@style/AgentU.Welcome.Body" android:layout_marginTop="@dimen/space_small" />
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:baselineAligned="false"
+                android:layout_marginTop="@dimen/welcome_section_gap">
+                <com.google.android.material.card.MaterialCardView style="@style/AgentU.Welcome.Card" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" >
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/welcome_feature_height" android:gravity="center_vertical" android:orientation="vertical" android:padding="@dimen/welcome_feature_padding">
+                        <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_jobs" android:importantForAccessibility="no" app:tint="@color/welcome_forest" />
+                        <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/welcome_gmail_jobs" android:textAppearance="@style/AgentU.Welcome.Feature" android:layout_marginTop="4dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.card.MaterialCardView style="@style/AgentU.Welcome.Card" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="@dimen/welcome_card_gap">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/welcome_feature_height" android:gravity="center_vertical" android:orientation="vertical" android:padding="@dimen/welcome_feature_padding">
+                        <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_assignments" android:importantForAccessibility="no" app:tint="@color/welcome_forest" />
+                        <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/welcome_deadlines" android:textAppearance="@style/AgentU.Welcome.Feature" android:layout_marginTop="4dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.card.MaterialCardView style="@style/AgentU.Welcome.Card" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="@dimen/welcome_card_gap">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="@dimen/welcome_feature_height" android:gravity="center_vertical" android:orientation="vertical" android:padding="@dimen/welcome_feature_padding">
+                        <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_notes" android:importantForAccessibility="no" app:tint="@color/welcome_forest" />
+                        <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/welcome_drive_notes" android:textAppearance="@style/AgentU.Welcome.Feature" android:layout_marginTop="4dp" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout android:id="@+id/welcomeFooter"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:orientation="vertical"
+            app:layout_constraintWidth_max="@dimen/welcome_content_width"
+            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/content" app:layout_constraintBottom_toBottomOf="parent">
+
+            <TextView android:id="@+id/sessionStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:gravity="center" android:layout_marginBottom="@dimen/space_small"
+                android:accessibilityLiveRegion="polite" android:visibility="gone"
+                android:textAppearance="@style/AgentU.Welcome.Privacy" />
+
+            <com.google.android.material.button.MaterialButton android:id="@+id/googleLogin"
+                style="@style/AgentU.Welcome.GoogleButton" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/google_login" android:enabled="false" />
+
+            <TextView android:id="@+id/loginPrivacy" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/welcome_privacy" android:textAppearance="@style/AgentU.Welcome.Privacy" android:gravity="center" android:layout_marginTop="@dimen/space_small" />
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.core.widget.NestedScrollView>

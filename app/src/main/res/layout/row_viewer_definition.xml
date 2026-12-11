@@ -1,0 +1,6 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="vertical" android:background="@drawable/bg_viewer_definition"
+    android:padding="@dimen/home_inset" android:layout_marginBottom="@dimen/home_gap">
+    <TextView android:id="@+id/definitionTerm" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Title"  />
+    <TextView android:id="@+id/definitionMeaning" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Secondary"  />
+</LinearLayout>

@@ -1,8 +1,11 @@
 package com.agentu.app.ui.auth;
 
+import android.app.ActivityOptions;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+
+import androidx.activity.OnBackPressedCallback;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.splashscreen.SplashScreen;
@@ -10,66 +13,137 @@ import androidx.core.view.ViewCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.agentu.app.MainActivity;
+import com.agentu.app.BuildConfig;
 import com.agentu.app.R;
 import com.agentu.app.data.remote.BackendConfig;
 import com.agentu.app.databinding.ActivityLoginBinding;
-import com.agentu.app.utils.AgentRows;
+import com.agentu.app.utils.MouseHoverFeedback;
 import com.agentu.app.utils.SystemBars;
 import com.agentu.app.viewmodel.SessionViewModel;
 import com.agentu.app.viewmodel.SessionViewModel.State;
 
 public final class LoginActivity extends AppCompatActivity {
+    private ActivityLoginBinding binding;
+    private GoogleAuthorization google;
+    private BackendConfig backend;
+    private ConnectAccountsScreen connections;
+    private OnBackPressedCallback connectionsBack;
+    private boolean preview;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         SplashScreen splash = SplashScreen.installSplashScreen(this);
         super.onCreate(savedInstanceState);
+        MouseHoverFeedback.install(getWindow());
+        StartupOverlay startup = new StartupOverlay(this, splash, savedInstanceState == null);
         SessionViewModel session = new ViewModelProvider(this).get(SessionViewModel.class);
-        splash.setKeepOnScreenCondition(() -> {
-            State state = session.state().getValue();
-            return state == State.CHECKING || state == State.ACTIVE;
-        });
+        preview = BuildConfig.DEBUG && savedInstanceState != null && savedInstanceState.getBoolean("connect_preview");
+        backend = BackendConfig.configured();
+        if (backend != null && backend.googleReady()) {
+            google = new GoogleAuthorization(this, backend,
+                    (code, scopes, name, email) -> session.exchangeGoogleCode(backend, code, scopes, name, email),
+                    session::googleAuthorizationFailed);
+        }
+        connectionsBack = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                if (preview && session.canStartSignIn()) {
+                    preview = false;
+                    renderSession(session, session.state().getValue());
+                } else if (session.canReviewConnections()) {
+                    session.signOut();
+                }
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, connectionsBack);
+        session.state().observe(this, state -> startup.whenReady(state, () -> renderSession(session, state)));
+    }
 
-        ActivityLoginBinding binding = ActivityLoginBinding.inflate(getLayoutInflater());
+    @Override
+    protected void onSaveInstanceState(Bundle state) {
+        state.putBoolean("connect_preview", preview);
+        super.onSaveInstanceState(state);
+    }
+
+    private void showLogin(SessionViewModel session) {
+        connections = null;
+        connectionsBack.setEnabled(false);
+        binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        getWindow().setBackgroundDrawableResource(R.color.welcome_ivory);
         ViewCompat.setAccessibilityHeading(binding.loginTitle, true);
         SystemBars.apply(getWindow(), binding.getRoot(), null);
-        AgentRows.bind(binding.jobs, R.drawable.ic_jobs, R.string.jobs_agent, R.string.jobs_description, null);
-        AgentRows.bind(binding.assignments, R.drawable.ic_assignments, R.string.assignments_agent,
-                R.string.assignments_description, null);
-        AgentRows.bind(binding.notes, R.drawable.ic_notes, R.string.study_notes, R.string.notes_description, null);
-
-        BackendConfig backend = BackendConfig.configured();
-        boolean googleReady = backend != null && backend.googleReady();
-        if (googleReady) {
-            GoogleAuthorization google = new GoogleAuthorization(this, backend,
-                    code -> session.exchangeGoogleCode(backend, code), session::googleAuthorizationFailed);
-            binding.googleLogin.setOnClickListener(view -> {
-                if (session.canStartSignIn()) {
-                    google.start();
-                }
-            });
-            binding.loginPrivacy.setText(R.string.backend_login_privacy);
-        }
-
-        binding.demoLogin.setOnClickListener(view -> session.signIn());
-        session.state().observe(this, state -> {
-            if (state == State.ACTIVE) {
-                Intent intent = new Intent(this, MainActivity.class);
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                startActivity(intent);
-                finish();
+        androidx.core.view.WindowCompat.getInsetsController(getWindow(), binding.getRoot())
+                .setAppearanceLightStatusBars(true);
+        binding.googleLogin.setOnClickListener(view -> {
+            if (!session.canStartSignIn()) {
                 return;
             }
-            binding.demoLogin.setEnabled(session.canStartSignIn());
-            binding.googleLogin.setEnabled(googleReady && session.canStartSignIn());
-            int message = state == State.OPENING ? R.string.opening_demo
-                    : state == State.OPENING_GOOGLE ? R.string.opening_google
-                    : state == State.LOGIN_ERROR ? R.string.session_error
-                    : state == State.OAUTH_ERROR ? R.string.google_login_error : 0;
-            binding.sessionStatus.setVisibility(message == 0 ? View.GONE : View.VISIBLE);
-            if (message != 0) {
-                binding.sessionStatus.setText(message);
+            if (google != null) {
+                google.start();
+            } else if (BuildConfig.DEBUG) {
+                preview = true;
+                renderSession(session, session.state().getValue());
             }
         });
     }
+
+    private void showConnections(SessionViewModel session, State state) {
+        if (connections == null) {
+            binding = null;
+            connections = new ConnectAccountsScreen(this, google == null ? null : backend, preview,
+                    () -> connectionsBack.handleOnBackPressed(),
+                    () -> {
+                        if (session.canReviewConnections() && google != null) {
+                            google.start();
+                        }
+                    },
+                    () -> {
+                        if (preview && BuildConfig.DEBUG) {
+                            session.signIn();
+                        } else {
+                            session.continueToDashboard();
+                        }
+                    });
+            connectionsBack.setEnabled(true);
+        }
+        connections.render(session.grantedScopes(),
+                state == State.CONNECTING_ACCOUNTS || state == State.OPENING,
+                state == State.CONNECTION_ERROR || state == State.LOGIN_ERROR);
+    }
+
+    private void renderSession(SessionViewModel session, State state) {
+        if (state == State.ACTIVE) {
+            Intent intent = new Intent(this, MainActivity.class);
+            if (binding == null) {
+                // Keep the launch activity in the task until Home has a window to draw into.
+                intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                startActivity(intent, ActivityOptions.makeCustomAnimation(this, 0, 0).toBundle());
+                finish();
+                overridePendingTransition(0, 0);
+            } else {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                startActivity(intent);
+                finish();
+            }
+            return;
+        }
+        if (preview || session.canReviewConnections() || state == State.CONNECTING_ACCOUNTS) {
+            showConnections(session, state);
+            return;
+        }
+        if (binding == null) {
+            showLogin(session);
+        }
+        binding.googleLogin.setEnabled((google != null || BuildConfig.DEBUG) && session.canStartSignIn());
+        int message = state == State.OPENING ? R.string.welcome_signing_in
+                : state == State.OPENING_GOOGLE ? R.string.opening_google
+                : state == State.LOGIN_ERROR ? R.string.welcome_sign_in_error
+                : state == State.OAUTH_ERROR ? R.string.welcome_google_error : 0;
+        binding.sessionStatus.setVisibility(message == 0 ? View.GONE : View.VISIBLE);
+        if (message != 0) {
+            binding.sessionStatus.setText(message);
+        }
+    }
+
 }

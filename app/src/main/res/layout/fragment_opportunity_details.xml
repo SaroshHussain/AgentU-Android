@@ -1,0 +1,90 @@
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/home_ivory">
+    <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/detailHeader"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/home_margin" android:layout_marginTop="@dimen/home_gap"
+        app:layout_constraintWidth_max="@dimen/content_max"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
+        <com.google.android.material.button.MaterialButton android:id="@+id/detailBack"
+            style="@style/AgentU.Connect.Back" android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target" android:contentDescription="@string/back"
+            app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent" />
+        <TextView android:id="@+id/detailHeading" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/touch_target" android:gravity="center"
+            android:text="@string/opportunity_header" android:textAppearance="@style/AgentU.Home.Title"
+            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.core.widget.NestedScrollView android:id="@+id/opportunityScroll" android:layout_width="0dp"
+        android:layout_height="0dp" android:fillViewport="true"
+        app:layout_constraintTop_toBottomOf="@id/detailHeader" app:layout_constraintBottom_toTopOf="@id/opportunityFooter"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
+        <com.agentu.app.ui.home.HomeScrollContent android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal" android:orientation="vertical"
+            android:paddingHorizontal="@dimen/home_margin" android:paddingTop="@dimen/home_section_gap"
+            android:paddingBottom="@dimen/home_section_gap">
+            <TextView android:id="@+id/opportunityMissing" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Body" android:text="@string/record_missing" android:visibility="gone"/>
+            <LinearLayout android:id="@+id/opportunityBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                    <ImageView android:id="@+id/companyIcon" android:layout_width="42dp" android:layout_height="42dp"
+                        android:background="@drawable/bg_opportunity_company" android:padding="10dp"
+                        android:src="@drawable/ic_jobs" app:tint="@color/white" android:importantForAccessibility="no"/>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                        android:layout_marginStart="@dimen/home_inset" android:orientation="vertical">
+                        <TextView android:id="@+id/companyName" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Jobs.Title"  />
+                        <TextView android:id="@+id/companyMetadata" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta"  />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <TextView android:id="@+id/opportunityTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Headline"  android:layout_marginTop="@dimen/home_inset"/>
+                <com.google.android.material.chip.ChipGroup android:id="@+id/employmentBadges" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp"
+                    app:chipSpacingHorizontal="6dp" app:chipSpacingVertical="5dp"/>
+                <TextView android:id="@+id/opportunityOverviewHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Section" android:text="@string/opportunity_overview" android:layout_marginTop="@dimen/detail_section_gap"/>
+                <TextView android:id="@+id/opportunityOverview" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Body"  android:layout_marginTop="5dp" android:lineSpacingExtra="2dp"/>
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="@dimen/home_section_gap"
+                    android:background="@color/home_border" android:importantForAccessibility="no"/>
+                <TextView android:id="@+id/opportunityRequirementsHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Section" android:text="@string/opportunity_requirements" />
+                <TextView android:id="@+id/opportunityRequirements" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Body"  android:layout_marginTop="5dp" android:lineSpacingExtra="2dp"/>
+                <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="@dimen/home_section_gap"
+                    android:background="@color/home_border" android:importantForAccessibility="no"/>
+                <TextView android:id="@+id/opportunitySkillsHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Section" android:text="@string/opportunity_skills" />
+                <com.google.android.material.chip.ChipGroup android:id="@+id/skillBadges" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="5dp"
+                    app:chipSpacingHorizontal="6dp" app:chipSpacingVertical="5dp"/>
+                <TextView android:id="@+id/skillsMissing" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta" android:text="@string/opportunity_skills_missing" android:visibility="gone" android:layout_marginTop="5dp"/>
+
+                <com.google.android.material.card.MaterialCardView android:id="@+id/originalEmailCard"
+                    style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/detail_section_gap"
+                    app:cardBackgroundColor="@color/home_pale" android:clickable="true" android:focusable="true">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="@dimen/home_inset"
+                        android:minHeight="@dimen/touch_target">
+                        <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_job_source"
+                            android:importantForAccessibility="no"/>
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                            android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="@dimen/home_gap">
+                            <TextView android:id="@+id/emailSubject" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Title"  />
+                            <TextView android:id="@+id/emailMetadata" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta"  android:layout_marginTop="3dp"/>
+                        </LinearLayout>
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+        </com.agentu.app.ui.home.HomeScrollContent>
+    </androidx.core.widget.NestedScrollView>
+    <LinearLayout android:id="@+id/opportunityFooter" android:layout_width="0dp" android:layout_height="wrap_content"
+        android:orientation="vertical" android:paddingHorizontal="@dimen/home_margin"
+        android:paddingBottom="@dimen/home_section_gap"
+        app:layout_constraintWidth_max="@dimen/content_max"
+        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent">
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/home_border"
+            android:importantForAccessibility="no"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/applyNow" android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/AgentU.Opportunity.Apply" android:layout_marginTop="@dimen/home_gap"
+            android:text="@string/apply_now" android:enabled="false"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/viewOriginalEmail" android:layout_width="match_parent" android:layout_height="wrap_content"
+            style="@style/AgentU.Opportunity.Email" android:layout_marginTop="@dimen/home_gap"
+            android:text="@string/view_email" android:enabled="false"/>
+    </LinearLayout>
+</androidx.constraintlayout.widget.ConstraintLayout>

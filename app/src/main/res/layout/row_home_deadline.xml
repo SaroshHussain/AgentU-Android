@@ -1,0 +1,13 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical"
+    android:minHeight="@dimen/touch_target" android:paddingVertical="5dp"
+    android:foreground="?attr/selectableItemBackground">
+    <View android:layout_width="2dp" android:layout_height="match_parent" android:background="@color/home_sage" />
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:orientation="vertical" android:layout_marginHorizontal="@dimen/home_gap">
+        <TextView android:id="@+id/deadlineTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Title"  />
+        <TextView android:id="@+id/deadlineDetail" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta"  />
+    </LinearLayout>
+    <TextView android:id="@+id/deadlineStatus" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:maxWidth="100dp" android:gravity="center" android:paddingHorizontal="7dp" android:paddingVertical="3dp"
+        android:background="@drawable/bg_home_tile" android:textAppearance="@style/AgentU.Home.Badge" />
+</LinearLayout>

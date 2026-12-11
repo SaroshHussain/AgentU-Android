@@ -1,0 +1,15 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" style="@style/AgentU.Home.Card"
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/home_gap">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:minHeight="54dp" android:padding="@dimen/home_inset">
+        <ImageView android:id="@+id/materialIcon" android:layout_width="34dp" android:layout_height="34dp"
+            android:background="@drawable/bg_home_tile" android:padding="8dp" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginStart="@dimen/home_inset">
+            <TextView android:id="@+id/materialName" android:layout_width="match_parent" android:layout_height="wrap_content"  android:textAppearance="@style/AgentU.Home.Title" />
+            <TextView android:id="@+id/materialType" android:layout_width="match_parent" android:layout_height="wrap_content"  android:textAppearance="@style/AgentU.Home.Meta" android:layout_marginTop="3dp"/>
+        </LinearLayout>
+        <ImageView android:layout_width="16dp" android:layout_height="16dp"
+            android:layout_marginStart="@dimen/home_gap" android:alpha="0.38"
+            android:src="@drawable/ic_assignment_external" android:importantForAccessibility="no"/>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

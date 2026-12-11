@@ -1,0 +1,64 @@
+<resources>
+    <color name="connect_info_surface">#F0F3EA</color>
+    <color name="connect_granted_surface">#E5F1E9</color>
+    <color name="connect_permission_surface">#F9F1DD</color>
+    <color name="connect_permission_outline">#E4AC4D</color>
+    <color name="connect_permission_ink">#75520E</color>
+    <color name="connect_mail_ink">#B83A31</color>
+    <color name="connect_ripple">#221D392F</color>
+    <string name="connect_step">Step 1 of 1</string>
+    <string name="connect_heading">Bring your\nworkspace together.</string>
+    <string name="connect_description">Connect your Google Workspace services so AgentU can track assignments, surface internships, and save notes.</string>
+    <string name="connect_classroom_detail">Syncs pending, overdue, and submitted coursework plus lecture attachments.</string>
+    <string name="connect_gmail_detail">Discovers internship &amp; job listings from career newsletters and recruiters.</string>
+    <string name="connect_drive_detail">Saves your generated study notes into organized course folders.</string>
+    <string name="connect_info">AgentU never submits assignments or sends emails on your behalf. Permissions can be revoked anytime in your Google Account settings.</string>
+    <string name="connect_dashboard">Continue to Dashboard</string>
+    <string name="connect_grant">Grant Access</string>
+    <string name="connect_granted">Connected</string>
+    <string name="connect_required">Permission Required</string>
+    <string name="connect_request">Connect</string>
+    <string name="connect_unavailable">Not configured</string>
+    <string name="connect_unverified">Not connected</string>
+    <string name="connect_preview">Development preview. No Google services are connected. Continue opens the demo dashboard.</string>
+
+    <style name="AgentU.Connect.Body" parent="AgentU.Welcome.Body">
+        <item name="android:textSize">13sp</item>
+        <item name="lineHeight">19sp</item>
+    </style>
+    <style name="AgentU.Connect.Title" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textColor">@color/welcome_forest</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="AgentU.Connect.Back" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/white</item>
+        <item name="strokeColor">@color/welcome_outline</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:insetLeft">5dp</item>
+        <item name="android:insetRight">5dp</item>
+        <item name="android:insetTop">5dp</item>
+        <item name="android:insetBottom">5dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="icon">@drawable/ic_back</item>
+        <item name="iconTint">@color/welcome_forest</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">0dp</item>
+    </style>
+    <style name="AgentU.Connect.Grant" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/welcome_forest</item>
+        <item name="android:textColor">@color/white</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:insetTop">11dp</item>
+        <item name="android:insetBottom">11dp</item>
+        <item name="cornerRadius">20dp</item>
+    </style>
+    <style name="AgentU.Connect.Continue" parent="AgentU.Welcome.GoogleButton">
+        <item name="icon">@drawable/ic_connection_forward</item>
+        <item name="iconGravity">textEnd</item>
+        <item name="iconTint">@color/welcome_forest</item>
+        <item name="rippleColor">@color/connect_ripple</item>
+    </style>
+</resources>

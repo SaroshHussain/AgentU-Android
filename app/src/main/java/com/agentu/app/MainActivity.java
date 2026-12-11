@@ -2,12 +2,16 @@ package com.agentu.app;
 
 import android.app.NotificationManager;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -23,6 +27,12 @@ import com.agentu.app.ui.jobs.JobsFragment;
 import com.agentu.app.ui.notes.NotesFragment;
 import com.agentu.app.notifications.DeviceRegistration;
 import com.agentu.app.notifications.ReminderSettings;
+import com.agentu.app.ui.notifications.NotificationsFragment;
+import com.agentu.app.viewmodel.NotificationsViewModel;
+import com.google.android.material.button.MaterialButton;
+import androidx.lifecycle.LifecycleOwner;
+import com.agentu.app.ui.profile.ProfileSettingsFragment;
+import com.agentu.app.utils.MouseHoverFeedback;
 import com.agentu.app.utils.SystemBars;
 import com.agentu.app.utils.ConnectivityStatus;
 import com.agentu.app.viewmodel.DashboardViewModel;
@@ -38,17 +48,35 @@ public final class MainActivity extends AppCompatActivity {
     private int selectedTab;
     private boolean openingDetail;
     private DashboardViewModel dashboard;
+    private NotificationsViewModel notificationFeed;
     private boolean offline;
+    private ConnectivityStatus connectivity;
     private ReminderSettings reminders;
+    private boolean workspaceNavigation;
+    private Drawable defaultNavigationBackground;
+    private Drawable defaultMainBackground;
+    private ColorStateList defaultNavigationIcons;
+    private ColorStateList defaultNavigationText;
+    private ColorStateList defaultNavigationIndicator;
+    private int defaultNavigationMargin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        MouseHoverFeedback.install(getWindow());
         reminders = new ReminderSettings(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
+        defaultNavigationBackground = binding.navigation.getBackground();
+        defaultMainBackground = binding.getRoot().getBackground();
+        defaultNavigationIcons = binding.navigation.getItemIconTintList();
+        defaultNavigationText = binding.navigation.getItemTextColor();
+        defaultNavigationIndicator = binding.navigation.getItemActiveIndicatorColor();
+        defaultNavigationMargin = ((ViewGroup.MarginLayoutParams) binding.navigation.getLayoutParams()).leftMargin;
         SystemBars.apply(getWindow(), binding.getRoot(), binding.navigation);
         dashboard = new ViewModelProvider(this).get(DashboardViewModel.class);
+        notificationFeed = new ViewModelProvider(this).get(NotificationsViewModel.class);
+        notificationFeed.attach(dashboard.dashboard());
         if (savedInstanceState != null) {
             restoreFilters(savedInstanceState);
         }
@@ -60,7 +88,8 @@ public final class MainActivity extends AppCompatActivity {
                 renderCacheStatus();
             }
         });
-        new ConnectivityStatus(this).observe(this, connected -> {
+        connectivity = new ConnectivityStatus(this);
+        connectivity.observe(this, connected -> {
             offline = !connected;
             renderCacheStatus();
         });
@@ -160,6 +189,11 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void renderCacheStatus() {
+        if ((selectedTab == R.id.tab_assignments || selectedTab == R.id.tab_jobs)
+                && getSupportFragmentManager().getBackStackEntryCount() == 0) {
+            binding.cacheStatus.setVisibility(View.GONE);
+            return;
+        }
         CacheState state = dashboard.cacheState().getValue();
         boolean error = state == CacheState.ERROR;
         int text = 0;
@@ -181,6 +215,7 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void restoreFilters(Bundle state) {
+        dashboard.jobFilters.category = state.getString("job_category", "");
         dashboard.jobFilters.query = state.getString("jobs_query", "");
         dashboard.assignmentFilters.course = state.getString("assignment_course", "");
         dashboard.assignmentFilters.status = DeadlineStatus.valueOf(state.getString("assignment_status", "ALL"));
@@ -199,8 +234,65 @@ public final class MainActivity extends AppCompatActivity {
     private void updateNavigation() {
         boolean detail = getSupportFragmentManager().getBackStackEntryCount() > 0;
         binding.navigation.setVisibility(detail ? View.GONE : View.VISIBLE);
+        styleWorkspaceNavigation(!detail && (selectedTab == R.id.tab_home || selectedTab == R.id.tab_assignments
+                || selectedTab == R.id.tab_notes || selectedTab == R.id.tab_jobs));
+        renderCacheStatus();
         backToHome.setEnabled(detail || selectedTab != R.id.tab_home);
         ViewCompat.requestApplyInsets(binding.getRoot());
+    }
+
+    private void styleWorkspaceNavigation(boolean home) {
+        if (workspaceNavigation == home) {
+            return;
+        }
+        workspaceNavigation = home;
+        if (home) {
+            ColorStateList forest = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.home_forest));
+            binding.navigation.setBackgroundColor(ContextCompat.getColor(this, R.color.white));
+            binding.navigation.setItemIconTintList(forest);
+            binding.navigation.setItemTextColor(forest);
+            binding.navigation.setItemActiveIndicatorColor(
+                    ColorStateList.valueOf(ContextCompat.getColor(this, R.color.home_sage)));
+            binding.getRoot().setBackgroundColor(ContextCompat.getColor(this, R.color.home_ivory));
+        } else {
+            binding.navigation.setBackground(defaultNavigationBackground);
+            binding.navigation.setItemIconTintList(defaultNavigationIcons);
+            binding.navigation.setItemTextColor(defaultNavigationText);
+            binding.navigation.setItemActiveIndicatorColor(defaultNavigationIndicator);
+            binding.getRoot().setBackground(defaultMainBackground);
+        }
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) binding.navigation.getLayoutParams();
+        int margin = home ? 0 : defaultNavigationMargin;
+        params.setMargins(margin, params.topMargin, margin, params.bottomMargin);
+        params.setMarginStart(margin);
+        params.setMarginEnd(margin);
+        binding.navigation.setLayoutParams(params);
+    }
+
+    public ConnectivityStatus connectivity() {
+        return connectivity;
+    }
+
+    public void openProfile() {
+        openDetail(new ProfileSettingsFragment());
+    }
+
+    public void setDeadlineRemindersEnabled(boolean enabled) {
+        reminders.setEnabled(enabled);
+    }
+
+    public void bindNotificationBell(MaterialButton bell, LifecycleOwner owner) {
+        bell.setOnClickListener(view -> openDetail(new NotificationsFragment()));
+        bell.setOnLongClickListener(view -> {
+            openReminderSettings();
+            return true;
+        });
+        notificationFeed.entries().observe(owner, entries -> {
+            boolean unread = entries.stream().anyMatch(entry -> entry.unread);
+            bell.setIconResource(unread ? R.drawable.ic_bell_unread : R.drawable.ic_bell);
+            bell.setIconTint(unread ? null : androidx.core.content.ContextCompat.getColorStateList(this, R.color.home_forest));
+            bell.setContentDescription(getString(unread ? R.string.inbox_bell_unread : R.string.notifications));
+        });
     }
 
     public void openReminderSettings() {
@@ -214,6 +306,7 @@ public final class MainActivity extends AppCompatActivity {
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         outState.putInt(SELECTED_TAB, selectedTab);
+        outState.putString("job_category", dashboard.jobFilters.category);
         outState.putString("jobs_query", dashboard.jobFilters.query);
         outState.putString("assignment_course", dashboard.assignmentFilters.course);
         outState.putString("assignment_status", dashboard.assignmentFilters.status.name());

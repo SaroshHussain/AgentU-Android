@@ -1,0 +1,17 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content"
+    style="@style/AgentU.Home.Card" android:layout_marginBottom="@dimen/home_gap"
+    android:clickable="true" android:focusable="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="@dimen/home_inset">
+        <ImageView android:id="@+id/fileIcon" android:layout_width="36dp" android:layout_height="36dp"
+            android:background="@drawable/bg_home_tile" android:padding="9dp" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/home_inset" android:orientation="vertical">
+            <TextView android:id="@+id/fileName" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Title"  />
+            <TextView android:id="@+id/fileType" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta"  android:layout_marginTop="3dp"/>
+        </LinearLayout>
+        <com.google.android.material.radiobutton.MaterialRadioButton android:id="@+id/fileChoice"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:minWidth="0dp"
+            android:buttonTint="@color/home_forest" android:clickable="false" android:focusable="false"
+            android:importantForAccessibility="no"/>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

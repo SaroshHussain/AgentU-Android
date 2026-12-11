@@ -1,0 +1,11 @@
+<com.google.android.material.card.MaterialCardView android:id="@+id/entryCard" style="@style/AgentU.Home.Card" xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/home_gap">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="@dimen/home_inset" android:minHeight="@dimen/touch_target">
+        <ImageView android:layout_width="34dp" android:layout_height="34dp" android:src="@drawable/ic_jobs" android:importantForAccessibility="no" android:id="@+id/entryIcon" android:background="@drawable/bg_home_tile" android:padding="8dp" app:tint="@color/home_forest" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:orientation="vertical" android:layout_marginHorizontal="@dimen/home_gap">
+            <TextView android:id="@+id/entryTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Title"  />
+            <TextView android:id="@+id/entryDetail" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta" android:layout_marginTop="2dp" />
+        </LinearLayout>
+        <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_chevron" android:importantForAccessibility="no" app:tint="@color/home_forest" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

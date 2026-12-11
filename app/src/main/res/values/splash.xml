@@ -1,0 +1,11 @@
+<resources>
+    <color name="splash_green">#1C382F</color>
+    <color name="splash_shape">#29473D</color>
+    <color name="splash_lime">#D5F576</color>
+    <color name="splash_wordmark">#F4F6EF</color>
+    <color name="splash_caption">#B7C9BE</color>
+    <color name="splash_track">#486257</color>
+    <string name="splash_name">agentu</string>
+    <string name="splash_motto">LESS BUSYWORK. MORE LIFE.</string>
+    <string name="splash_loading">AgentU is loading</string>
+</resources>

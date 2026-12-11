@@ -8,6 +8,7 @@
         <item name="colorOnPrimaryContainer">@color/primary_deep</item>
         <item name="colorSecondaryContainer">@color/primary_soft</item>
         <item name="colorOnSecondaryContainer">@color/primary_deep</item>
+        <item name="elevationOverlayEnabled">false</item>
         <item name="colorSurface">@color/surface</item>
         <item name="colorOnSurface">@color/ink</item>
         <item name="colorOnSurfaceVariant">@color/muted</item>
@@ -17,8 +18,9 @@
     </style>
 
     <style name="Base.Theme.AgentU.Starting" parent="Theme.SplashScreen">
-        <item name="windowSplashScreenBackground">@color/workspace</item>
-        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_agentu</item>
+        <item name="windowSplashScreenBackground">@color/splash_green</item>
+        <item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
         <item name="postSplashScreenTheme">@style/Theme.AgentU</item>
     </style>
     <style name="Theme.AgentU.Starting" parent="Base.Theme.AgentU.Starting" />
@@ -28,16 +30,19 @@
         <item name="cardCornerRadius">@dimen/card_radius</item>
         <item name="strokeColor">@color/outline</item>
         <item name="strokeWidth">1dp</item>
-        <item name="cardElevation">0dp</item>
+        <item name="cardElevation">1dp</item>
     </style>
 
     <style name="AgentU.Text.Headline" parent="TextAppearance.Material3.HeadlineLarge">
+        <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/ink</item>
     </style>
     <style name="AgentU.Text.Section" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/ink</item>
     </style>
     <style name="AgentU.Text.Title" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/ink</item>
     </style>
     <style name="AgentU.Text.Body" parent="TextAppearance.Material3.BodyMedium">
@@ -45,5 +50,8 @@
     </style>
     <style name="AgentU.Text.Label" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:textColor">@color/primary_deep</item>
+    </style>
+    <style name="AgentU.NavLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">10sp</item>
     </style>
 </resources>

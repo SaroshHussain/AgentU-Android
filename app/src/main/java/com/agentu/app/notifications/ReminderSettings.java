@@ -13,7 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.agentu.app.R;
 import com.agentu.app.data.local.UserPreferences;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.agentu.app.utils.HoverAlertDialogBuilder;
 
 public final class ReminderSettings {
     private final AppCompatActivity activity;
@@ -34,19 +34,21 @@ public final class ReminderSettings {
     }
 
     public void show() {
-        new MaterialAlertDialogBuilder(activity)
+        new HoverAlertDialogBuilder(activity)
                 .setTitle(R.string.notifications)
                 .setMultiChoiceItems(new CharSequence[]{activity.getString(R.string.enable_reminders)},
-                        new boolean[]{preferences.remindersEnabled()}, (dialog, which, checked) -> {
-                            preferences.setRemindersEnabled(checked);
-                            DeviceRegistration.sync(activity);
-                            if (!checked) {
-                                activity.getSystemService(NotificationManager.class).cancelAll();
-                            }
-                        })
+                        new boolean[]{preferences.remindersEnabled()}, (dialog, which, checked) -> setEnabled(checked))
                 .setNegativeButton(R.string.ok, null)
                 .setPositiveButton(R.string.send_test_reminder, (dialog, which) -> requestDemo())
                 .show();
+    }
+
+    public void setEnabled(boolean enabled) {
+        preferences.setRemindersEnabled(enabled);
+        DeviceRegistration.sync(activity);
+        if (!enabled) {
+            activity.getSystemService(NotificationManager.class).cancelAll();
+        }
     }
 
     private void requestDemo() {
@@ -56,7 +58,7 @@ public final class ReminderSettings {
         }
         if (Build.VERSION.SDK_INT >= 33 && !ReminderNotifications.hasPermission(activity)) {
             if (activity.shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
-                new MaterialAlertDialogBuilder(activity).setMessage(R.string.notification_permission_explanation)
+                new HoverAlertDialogBuilder(activity).setMessage(R.string.notification_permission_explanation)
                         .setNegativeButton(R.string.cancel, null)
                         .setPositiveButton(R.string.ok, (dialog, which) -> launchPermission()).show();
             } else if (preferences.notificationPermissionRequested()) {
@@ -89,7 +91,7 @@ public final class ReminderSettings {
     }
 
     private void showSettingsHelp() {
-        new MaterialAlertDialogBuilder(activity).setMessage(R.string.notification_blocked)
+        new HoverAlertDialogBuilder(activity).setMessage(R.string.notification_blocked)
                 .setNegativeButton(R.string.cancel, null)
                 .setPositiveButton(R.string.open_settings, (dialog, which) -> activity.startActivity(
                         new Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)

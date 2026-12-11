@@ -20,6 +20,7 @@ public final class AgentMessagingService extends FirebaseMessagingService {
                 && session.matchesUser(message.getData().get("userId"))
                 && "assignment_reminder".equals(message.getData().get("type"))
                 && new UserPreferences(this).remindersEnabled()) {
+            new NotificationInbox(this, session).recordReminder(message.getMessageId(), message.getSentTime());
             ReminderNotifications.showAssignmentReminder(this, message.getMessageId());
         }
     }

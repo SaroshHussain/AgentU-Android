@@ -1,0 +1,21 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="6dp" android:clickable="true" android:focusable="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="@dimen/home_inset" android:gravity="center_vertical"
+        android:minHeight="60dp">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:orientation="vertical" android:layout_marginEnd="@dimen/home_gap">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:baselineAligned="false">
+                <TextView android:id="@+id/rowCourse" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:maxWidth="@dimen/assignment_course_width" android:textAppearance="@style/AgentU.Home.Badge"
+                    android:background="@drawable/bg_home_tile" android:paddingHorizontal="7dp" android:paddingVertical="3dp"/>
+                <TextView android:id="@+id/rowDue" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/home_gap" android:textAppearance="@style/AgentU.Home.Meta"/>
+            </LinearLayout>
+            <TextView android:id="@+id/rowTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:textAppearance="@style/AgentU.Home.Title"/>
+        </LinearLayout>
+        <TextView android:id="@+id/rowStatus" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:maxWidth="92dp" android:gravity="center" android:background="@drawable/bg_home_tile"
+            android:paddingHorizontal="7dp" android:paddingVertical="3dp" android:textAppearance="@style/AgentU.Home.Badge"/>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

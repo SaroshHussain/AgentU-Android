@@ -32,8 +32,11 @@ public final class AssignmentAdapter extends ListAdapter<AssignmentRow, Assignme
         }
     };
 
-    public AssignmentAdapter() {
+    private final java.util.function.Consumer<String> openDetails;
+
+    public AssignmentAdapter(java.util.function.Consumer<String> openDetails) {
         super(DIFF);
+        this.openDetails = openDetails;
     }
 
     @NonNull
@@ -44,7 +47,9 @@ public final class AssignmentAdapter extends ListAdapter<AssignmentRow, Assignme
 
     @Override
     public void onBindViewHolder(@NonNull Holder holder, int position) {
-        holder.bind(getItem(position));
+        AssignmentRow item = getItem(position);
+        holder.bind(item);
+        holder.itemView.setOnClickListener(view -> openDetails.accept(item.assignment.id));
     }
 
     public static final class AssignmentRow {

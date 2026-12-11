@@ -1,0 +1,38 @@
+<resources>
+    <string name="opportunity_header">Opportunity Details</string>
+    <string name="opportunity_overview">Overview</string>
+    <string name="opportunity_requirements">Extracted requirements</string>
+    <string name="opportunity_skills">Relevant skills</string>
+    <string name="opportunity_overview_missing">No overview is available for this opportunity.</string>
+    <string name="opportunity_requirements_missing">No separate requirements were provided.</string>
+    <string name="opportunity_skills_missing">No skills were extracted.</string>
+    <string name="opportunity_email_missing">Original email unavailable</string>
+    <string name="opportunity_apply_missing">No application link is available for this opportunity.</string>
+    <string name="opportunity_paid">Paid</string>
+    <string name="opportunity_unpaid">Unpaid</string>
+    <plurals name="opportunity_weeks"><item quantity="one">%d week</item><item quantity="other">%d weeks</item></plurals>
+    <plurals name="opportunity_months"><item quantity="one">%d month</item><item quantity="other">%d months</item></plurals>
+    <plurals name="opportunity_years"><item quantity="one">%d year</item><item quantity="other">%d years</item></plurals>
+
+    <style name="AgentU.Opportunity.Apply" parent="AgentU.Detail.Generate">
+        <item name="icon">@drawable/ic_assignment_external</item>
+        <item name="iconGravity">textEnd</item>
+    </style>
+    <style name="AgentU.Opportunity.Email" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:fontFamily">@font/instrument_sans</item>
+        <item name="android:textColor">@color/home_forest</item>
+        <item name="android:textSize">13sp</item>
+        <item name="backgroundTint">@color/white</item>
+        <item name="strokeColor">@color/home_border</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="icon">@drawable/ic_job_source</item>
+        <item name="iconTint">@color/home_forest</item>
+        <item name="iconSize">16dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="rippleColor">@color/connect_ripple</item>
+    </style>
+</resources>

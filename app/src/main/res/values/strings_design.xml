@@ -1,0 +1,14 @@
+<resources>
+    <string name="connect_title">Connect accounts</string>
+    <string name="connect_summary">Review how AgentU uses each service after Google consent. Demo mode uses local sample data.</string>
+    <string name="connect_gmail">Gmail</string>
+    <string name="connect_gmail_desc">Read job and internship announcements.</string>
+    <string name="connect_classroom">Google Classroom</string>
+    <string name="connect_classroom_desc">Read courses, deadlines and lecture materials.</string>
+    <string name="connect_drive">Google Drive</string>
+    <string name="connect_drive_desc">Save and open study notes you generate.</string>
+    <string name="assignment_details">Assignment details</string>
+    <string name="assignment_materials">Course lecture materials</string>
+    <string name="assignment_notes">Study notes for this course</string>
+    <string name="generate_ai_notes">Generate AI notes</string>
+</resources>

@@ -1,0 +1,48 @@
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/welcome_ivory" android:fillViewport="true">
+    <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingHorizontal="@dimen/welcome_margin" android:paddingVertical="@dimen/welcome_margin">
+        <LinearLayout android:id="@+id/connectionContent"
+            android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical"
+            app:layout_constraintWidth_max="@dimen/welcome_content_width"
+            app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/proceed"
+            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintVertical_chainStyle="spread_inside">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+                <com.google.android.material.button.MaterialButton android:id="@+id/back"
+                    style="@style/AgentU.Connect.Back" android:layout_width="@dimen/touch_target"
+                    android:layout_height="@dimen/touch_target" android:contentDescription="@string/back"/>
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                    android:gravity="end" android:text="@string/connect_step"
+                    android:textAppearance="@style/AgentU.Welcome.Feature"/>
+            </LinearLayout>
+            <TextView android:id="@+id/connectionHeading" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/welcome_heading_gap" android:text="@string/connect_heading"
+                android:textAppearance="@style/AgentU.Welcome.Headline" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/connect_description"
+                android:textAppearance="@style/AgentU.Connect.Body" />
+            <TextView android:id="@+id/previewNotice" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
+                android:layout_marginTop="@dimen/space_small" android:text="@string/connect_preview"
+                android:textAppearance="@style/AgentU.Welcome.Privacy" />
+            <include android:id="@+id/classroom" layout="@layout/row_connection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/welcome_section_gap" />
+            <include android:id="@+id/gmail" layout="@layout/row_connection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
+            <include android:id="@+id/drive" layout="@layout/row_connection" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/space_small" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/bg_connection_info"
+                android:layout_marginTop="@dimen/space_medium" android:padding="@dimen/space_medium"
+                android:drawablePadding="@dimen/space_small" app:drawableStartCompat="@drawable/ic_connection_shield"
+                android:text="@string/connect_info" android:textAppearance="@style/AgentU.Welcome.Privacy" />
+            <TextView android:id="@+id/connectionFeedback" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small" android:visibility="gone"
+                android:accessibilityLiveRegion="polite" android:textAppearance="@style/AgentU.Connect.Body" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton android:id="@+id/proceed"
+            style="@style/AgentU.Connect.Continue"
+            android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/welcome_footer_gap" android:text="@string/connect_dashboard"
+            app:layout_constraintWidth_max="@dimen/welcome_content_width"
+            app:layout_constraintTop_toBottomOf="@id/connectionContent" app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"/>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

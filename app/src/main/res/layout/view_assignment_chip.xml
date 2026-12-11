@@ -1,0 +1,6 @@
+<com.google.android.material.chip.Chip xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    style="@style/Widget.Material3.Chip.Filter" android:layout_width="wrap_content" android:layout_height="wrap_content"
+    android:checkable="true" android:saveEnabled="false" android:textAppearance="@style/AgentU.Home.Badge"
+    android:textColor="@color/assignment_chip_text" app:chipBackgroundColor="@color/assignment_chip_background"
+    app:chipStrokeColor="@color/home_border" app:chipStrokeWidth="1dp" app:chipCornerRadius="20dp"
+    app:checkedIconVisible="false" app:rippleColor="@color/connect_ripple"/>

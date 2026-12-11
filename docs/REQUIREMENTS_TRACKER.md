@@ -75,5 +75,24 @@ Reviewed the eight MAD proposal wireframes and mapped the SCD report's functiona
 | 3. Persistent local storage | The Room test reopens the SQLite file and checks jobs, assignments, generated notes, the last refresh and demo Drive status. |
 | 4. RecyclerView adapters and ViewHolders | The three separate ListAdapter, ViewHolder and DiffUtil implementations are exercised by the on-device jobs, assignments and notes workflows. |
 | 5. Device features and API integration | Connectivity and local Android reminders run on-device. Retrofit request and response handling is tested against fixtures. Live delivery and Google services await configuration. |
-| 6. Responsive layouts | A new device regression asserts that a 220 dp window leaves room for results below the scrollable search and filter controls. |
-| 7. Activity and Fragment lifecycle | The device suite recreates the Activity, restores the selected tab and verifies that navigation and saved input still work. |
+| 6. Responsive layouts | A device regression asserts that a 220 dp window leaves room for results below the scrollable search and filter controls. Emulator checks covered rotation, landscape scrolling, a 1600 × 2400 wide window and 1.3× font scale without clipped counters or overlapping controls. |
+| 7. Activity and Fragment lifecycle | The device suite recreates the Activity, restores the selected tab and verifies that navigation and saved input still work. Manual checks covered rotation and process restart. |
+
+Final Phase 5 verification:
+
+- `:app:assembleDebug`, `:app:testDebugUnitTest`, `:app:connectedDebugAndroidTest` and `:app:lintDebug` all passed. The debug APK is at `app/build/outputs/apk/debug/app-debug.apk`.
+- All 14 JVM tests and all 10 API 37 instrumentation tests passed. Lint reported 0 errors and 10 warnings, all for newer available dependency versions.
+- Two defects found during Phase 5 verification were fixed. The Home counter cards used `match_parent` height inside a `wrap_content` row, so a freshly rendered counter could measure 0 px; they now use `wrap_content` with a 120 dp minimum. The refresh device test also raced the first layout pass, so it now waits for the counter TextViews to be laid out before asserting and clicking.
+- Emulator smoke checks passed for demo sign-in, all four destinations, job and note list/detail with Back, combined assignment filters, notes generation and ZIP rejection, reminders, sign-out and signed-out relaunch, rotation, landscape scrolling, a 1600 × 2400 wide window, 1.3× font scale and airplane-mode offline caching.
+- The assignment reminder opt-in persisted and the local test reminder posted to the notification channel after the Android 13+ notification permission was granted.
+- Verification gaps: the approved Spring Boot staging configuration, Google consent, Firebase project and live FCM delivery were not available, so those paths remain fixture-tested only. Runtime checks used API 37; API 26 was not exercised on a device. File-picker rejection and generation paths are covered by instrumentation rather than a manual document-picker walkthrough, and TalkBack was not audited.
+
+## Native visual redesign
+
+- UI retains Java, XML, Material Design 3, and the existing session, Room and repository layers. Main destinations appear in the order Home, Assignments, Notes and Jobs.
+- Dashboard statistics use repository data. Generate AI Notes opens the existing generation flow. Assignment Details shows the due date, computed status and available course-level material and notes. The current data model has no assignment-to-attachment relationship.
+- Connect Accounts previews the scopes and service purposes. Demo continues with sample data. Google consent runs only when the project has configured OAuth and backend settings.
+- Jobs combine the existing title/company search with an opportunity filter populated from repository results.
+- The gradient U mark is a native vector. The generated [mascot](../app/src/main/res/drawable-nodpi/agentu_mascot.png) is reused in splash, login and dashboard. Built-in image generation prompt requested a friendly, isolated 3D white ceramic robot with a dark visor, cyan eyes, lavender details, a wave and a transparent background.
+- Emulator walkthrough covered splash, login, account permissions, Home, assignments and their details, the notes library, generation, the viewer, jobs and their details, sample email and reminder settings. The compact check used an 840 × 1850 display override with 1.3× font scaling. An offline cold start retained the demo session and cached notes.
+- Debug APK assembly, 14 JVM tests and 10 instrumented API 37 tests passed. Android lint reported 0 errors and 10 dependency update notices.

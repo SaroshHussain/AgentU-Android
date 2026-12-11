@@ -31,6 +31,7 @@ public final class DashboardViewModel extends AndroidViewModel {
     public static final class Filters {
         public String query = "";
         public String course = "";
+        public String category = "";
         public DeadlineStatus status = DeadlineStatus.ALL;
     }
 

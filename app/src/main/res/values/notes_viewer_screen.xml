@@ -1,0 +1,54 @@
+<resources>
+    <string name="viewer_synced">Synced to Drive</string>
+    <string name="viewer_saving">Saving to Drive…</string>
+    <string name="viewer_concepts">Key concepts</string>
+    <string name="viewer_practical">Practical explanations</string>
+    <string name="viewer_summary">Final summary</string>
+    <string name="viewer_concepts_chip">Key Concepts</string>
+    <string name="viewer_definitions_chip">Definitions</string>
+    <string name="viewer_practical_chip">Practical</string>
+    <string name="viewer_open_drive">Open in Drive</string>
+    <string name="viewer_retry">Retry Save</string>
+    <string name="viewer_local">On this device</string>
+    <string name="viewer_section_empty">No content available.</string>
+    <plurals name="viewer_read_time"><item quantity="one">%d min read</item><item quantity="other">%d min read</item></plurals>
+
+    <style name="AgentU.Viewer.Headline" parent="AgentU.Home.Headline">
+        <item name="android:textSize">27sp</item>
+    </style>
+    <style name="AgentU.Viewer.Section" parent="AgentU.Home.Section">
+        <item name="android:textColor">@color/home_forest</item>
+    </style>
+    <style name="AgentU.Viewer.Body" parent="AgentU.Home.Body">
+        <item name="android:textColor">@color/home_ink</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="AgentU.Viewer.Secondary" parent="AgentU.Viewer.Body">
+        <item name="android:textColor">@color/home_muted</item>
+    </style>
+    <style name="AgentU.Viewer.Drive" parent="AgentU.Detail.Classroom">
+        <item name="android:textSize">11sp</item>
+        <item name="android:paddingHorizontal">8dp</item>
+        <item name="iconSize">15dp</item>
+        <item name="iconPadding">6dp</item>
+    </style>
+    <style name="AgentU.Viewer.Retry" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/touch_target</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingHorizontal">6dp</item>
+        <item name="android:fontFamily">@font/instrument_sans</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/home_forest</item>
+        <item name="backgroundTint">@color/white</item>
+        <item name="strokeColor">@color/home_border</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="icon">@drawable/ic_refresh</item>
+        <item name="iconSize">15dp</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconTint">@color/home_forest</item>
+        <item name="iconGravity">textStart</item>
+        <item name="rippleColor">@color/connect_ripple</item>
+    </style>
+</resources>

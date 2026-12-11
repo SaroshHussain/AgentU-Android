@@ -1,0 +1,22 @@
+<resources>
+    <color name="inbox_amber_surface">#F8F0D9</color>
+    <color name="inbox_amber_icon">#79540C</color>
+    <color name="inbox_cloud_surface">#E4F1E9</color>
+    <color name="inbox_unread_border">#B9CFC0</color>
+    <string name="inbox_mark_all">Mark all read</string>
+    <string name="inbox_demo">Demo notifications</string>
+    <string name="inbox_empty">You’re all caught up.</string>
+    <string name="inbox_today">Today · %1$s</string>
+    <string name="inbox_yesterday">Yesterday · %1$s</string>
+    <string name="inbox_yesterday_time">Yesterday, %1$s</string>
+    <string name="inbox_unread">Unread</string>
+    <string name="inbox_bell_unread">Notifications, unread items</string>
+    <string name="inbox_due_title">Upcoming deadline · %1$s</string>
+    <string name="inbox_due_body">%1$s is due %2$s.</string>
+    <string name="inbox_job_title">New opportunity from Gmail</string>
+    <string name="inbox_job_body">%1$s at %2$s (%3$s).</string>
+    <string name="inbox_note_title">Study notes saved to Drive</string>
+    <string name="inbox_note_body">%1$s is ready in your %2$s folder.</string>
+    <string name="inbox_overdue_title">Overdue reminder · %1$s</string>
+    <string name="inbox_overdue_body">%1$s has not been marked submitted.</string>
+</resources>

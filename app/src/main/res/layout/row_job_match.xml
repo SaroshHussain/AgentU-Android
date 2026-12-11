@@ -1,0 +1,19 @@
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content"
+    style="@style/AgentU.Home.Card" android:layout_marginBottom="@dimen/home_gap"
+    android:clickable="true" android:focusable="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="@dimen/home_inset" android:gravity="center_vertical" android:minHeight="76dp">
+        <ImageView android:id="@+id/roleIcon" android:layout_width="40dp" android:layout_height="40dp"
+            android:src="@drawable/ic_jobs" android:importantForAccessibility="no"
+            android:background="@drawable/bg_job_role" android:padding="10dp" app:tint="@color/home_forest"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:layout_marginHorizontal="@dimen/home_inset">
+            <TextView android:id="@+id/itemTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Jobs.Title"/>
+            <TextView android:id="@+id/company" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+                android:textAppearance="@style/AgentU.Home.Meta"/>
+            <TextView android:id="@+id/metadata" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:drawablePadding="4dp"
+                android:textAppearance="@style/AgentU.Home.Badge"/>
+        </LinearLayout>
+        <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_connection_forward"
+            app:tint="@color/home_forest" android:importantForAccessibility="no"/>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
