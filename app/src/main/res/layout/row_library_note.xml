@@ -21,6 +21,10 @@
                 android:textAppearance="@style/AgentU.Home.Title"/>
             <TextView android:id="@+id/noteSource" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
                 android:textAppearance="@style/AgentU.Home.Meta"/>
+            <com.google.android.material.button.MaterialButton android:id="@+id/generateNotes"
+                style="@style/AgentU.Library.Generate" android:layout_width="wrap_content"
+                android:layout_height="wrap_content" android:layout_marginTop="4dp"
+                android:text="@string/library_generate_for_file" android:visibility="gone"/>
         </LinearLayout>
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

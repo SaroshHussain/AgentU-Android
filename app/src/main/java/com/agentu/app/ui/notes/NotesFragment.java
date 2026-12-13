@@ -176,12 +176,17 @@ public final class NotesFragment extends Fragment {
                     continue;
                 }
                 boolean supported = material.isSupported();
-                addRow(binding, material.file, material.type, getString(supported
-                        ? R.string.library_generate_for_file : R.string.unsupported_lecture),
-                        supported && !running ? () -> {
-                            requestedGeneration = true;
-                            model.generate(material);
-                        } : null);
+                RowLibraryNoteBinding row = addRow(binding, material.file, material.type,
+                        supported ? "" : getString(R.string.unsupported_lecture), null);
+                row.generateNotes.setVisibility(View.VISIBLE);
+                row.generateNotes.setEnabled(supported && !running);
+                row.generateNotes.setAlpha(supported && !running ? 1f : .55f);
+                row.generateNotes.setOnClickListener(button -> {
+                    if (supported && !isRunning(model.generation().getValue())) {
+                        requestedGeneration = true;
+                        model.generate(material);
+                    }
+                });
             }
         }
         showEmpty(binding, R.string.library_no_lecture_notes);
@@ -192,8 +197,8 @@ public final class NotesFragment extends Fragment {
                 : note.materialId.equals(material.id);
     }
 
-    private void addRow(FragmentNotesLibraryBinding binding, String title, String info, String action,
-                        @Nullable Runnable click) {
+    private RowLibraryNoteBinding addRow(FragmentNotesLibraryBinding binding, String title, String info,
+            String action, @Nullable Runnable click) {
         var row = RowLibraryNoteBinding.inflate(getLayoutInflater(), binding.noteRows, false);
         row.noteTitle.setText(title);
         row.noteMetadata.setText(info);
@@ -206,6 +211,11 @@ public final class NotesFragment extends Fragment {
         row.getRoot().setClickable(click != null);
         row.getRoot().setFocusable(click != null);
         binding.noteRows.addView(row.getRoot());
+        return row;
+    }
+
+    private boolean isRunning(@Nullable DashboardViewModel.Generation generation) {
+        return generation != null && generation.running;
     }
 
     private void showEmpty(FragmentNotesLibraryBinding binding, int message) {
