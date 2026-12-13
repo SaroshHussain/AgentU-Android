@@ -23,12 +23,14 @@ import com.agentu.app.viewmodel.SessionViewModel;
 import com.agentu.app.viewmodel.SessionViewModel.State;
 
 public final class LoginActivity extends AppCompatActivity {
+    public static final String REVIEW_CONNECTIONS = "review_connections";
     private ActivityLoginBinding binding;
     private GoogleAuthorization google;
     private BackendConfig backend;
     private ConnectAccountsScreen connections;
     private OnBackPressedCallback connectionsBack;
     private boolean preview;
+    private boolean reviewing;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,6 +40,8 @@ public final class LoginActivity extends AppCompatActivity {
         StartupOverlay startup = new StartupOverlay(this, splash, savedInstanceState == null);
         SessionViewModel session = new ViewModelProvider(this).get(SessionViewModel.class);
         preview = BuildConfig.DEBUG && savedInstanceState != null && savedInstanceState.getBoolean("connect_preview");
+        reviewing = getIntent().getBooleanExtra(REVIEW_CONNECTIONS, false)
+                || (savedInstanceState != null && savedInstanceState.getBoolean(REVIEW_CONNECTIONS));
         backend = BackendConfig.configured();
         if (backend != null && backend.googleReady()) {
             google = new GoogleAuthorization(this, backend,
@@ -51,7 +55,11 @@ public final class LoginActivity extends AppCompatActivity {
                     preview = false;
                     renderSession(session, session.state().getValue());
                 } else if (session.canReviewConnections()) {
-                    session.signOut();
+                    if (reviewing) {
+                        finish();
+                    } else {
+                        session.signOut();
+                    }
                 }
             }
         };
@@ -62,6 +70,7 @@ public final class LoginActivity extends AppCompatActivity {
     @Override
     protected void onSaveInstanceState(Bundle state) {
         state.putBoolean("connect_preview", preview);
+        state.putBoolean(REVIEW_CONNECTIONS, reviewing);
         super.onSaveInstanceState(state);
     }
 
@@ -99,6 +108,11 @@ public final class LoginActivity extends AppCompatActivity {
                         }
                     },
                     () -> {
+                        if (session.canReviewConnections() && google != null) {
+                            google.requestCoursework(session.grantedScopes());
+                        }
+                    },
+                    () -> {
                         if (preview && BuildConfig.DEBUG) {
                             session.signIn();
                         } else {
@@ -113,6 +127,11 @@ public final class LoginActivity extends AppCompatActivity {
     }
 
     private void renderSession(SessionViewModel session, State state) {
+        if (state == State.ACTIVE && reviewing && getIntent().hasExtra(REVIEW_CONNECTIONS)) {
+            getIntent().removeExtra(REVIEW_CONNECTIONS);
+            session.reviewConnections();
+            return;
+        }
         if (state == State.ACTIVE) {
             Intent intent = new Intent(this, MainActivity.class);
             if (binding == null) {

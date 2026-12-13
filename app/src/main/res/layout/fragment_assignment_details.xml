@@ -73,25 +73,31 @@
                 <TextView  android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/detail_attachments" android:textAppearance="@style/AgentU.Home.Section" android:layout_marginTop="@dimen/detail_section_gap"/>
                 <TextView android:id="@+id/materialsInfo" android:layout_width="match_parent" android:layout_height="wrap_content"  android:textAppearance="@style/AgentU.Home.Meta" android:layout_marginVertical="@dimen/home_gap"/>
                 <LinearLayout android:id="@+id/materialRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
-                <com.google.android.material.button.MaterialButton android:id="@+id/viewExistingNote" style="@style/AgentU.Home.Link"
+                <com.google.android.material.button.MaterialButton android:id="@+id/retryDetails" style="@style/AgentU.Home.Link"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="@string/detail_view_note" android:visibility="gone"/>
+                    android:text="@string/detail_retry" android:visibility="gone"/>
             </LinearLayout>
         </com.agentu.app.ui.home.HomeScrollContent>
     </androidx.core.widget.NestedScrollView>
 
     <LinearLayout android:id="@+id/detailFooter" android:layout_width="0dp" android:layout_height="wrap_content"
-        android:orientation="vertical" android:paddingHorizontal="@dimen/home_margin"
+        android:orientation="vertical" android:visibility="gone" android:paddingHorizontal="@dimen/home_margin"
         android:paddingBottom="@dimen/home_section_gap"
         app:layout_constraintWidth_max="@dimen/content_max"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
         <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/home_border"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/generateStudyNotes"
+        <com.google.android.material.button.MaterialButton android:id="@+id/generateSolution"
             style="@style/AgentU.Detail.Generate" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_gap"
-            android:text="@string/home_generate" android:enabled="false"/>
+            android:text="@string/detail_generate_solution" android:enabled="false"/>
+        <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/solutionProgress"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:indeterminate="true" android:visibility="gone"/>
+        <TextView android:id="@+id/solutionStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_gap" android:textAppearance="@style/AgentU.Home.Meta"
+            android:accessibilityLiveRegion="polite" android:visibility="gone"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/openClassroom"
             style="@style/AgentU.Detail.Classroom" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_gap"
-            android:text="@string/detail_open_classroom" android:enabled="false"/>
+            android:text="@string/detail_open_classroom"/>
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

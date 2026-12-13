@@ -5,6 +5,8 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -14,28 +16,36 @@ import androidx.lifecycle.ViewModelProvider;
 
 import com.agentu.app.MainActivity;
 import com.agentu.app.R;
+import com.agentu.app.data.model.AssignmentDetails;
+import com.agentu.app.data.model.AssignmentDetails.Attachment;
 import com.agentu.app.data.model.DashboardSnapshot;
 import com.agentu.app.data.model.DashboardSnapshot.Assignment;
-import com.agentu.app.data.model.DashboardSnapshot.Note;
 import com.agentu.app.data.model.DeadlineStatus;
-import com.agentu.app.data.model.LectureMaterial;
+import com.agentu.app.data.remote.RemoteSession;
 import com.agentu.app.databinding.FragmentAssignmentDetailsBinding;
 import com.agentu.app.databinding.RowAssignmentMaterialBinding;
 import com.agentu.app.ui.main.AgentDetails;
-import com.agentu.app.ui.notes.GenerateNotesFragment;
-import com.agentu.app.ui.notes.NotesViewerFragment;
 import com.agentu.app.utils.AgentUi;
+import com.agentu.app.viewmodel.AssignmentDetailsViewModel;
+import com.agentu.app.viewmodel.AssignmentDetailsViewModel.DetailState;
+import com.agentu.app.viewmodel.AssignmentDetailsViewModel.SolutionState;
 import com.agentu.app.viewmodel.DashboardViewModel;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Comparator;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
-import java.util.stream.Collectors;
 
 public final class AssignmentDetailsFragment extends Fragment {
     private static final String CLASSROOM_HOME = "https://classroom.google.com/";
+    private AssignmentDetailsViewModel detailsModel;
+    private final ActivityResultLauncher<String> saveDocument = registerForActivityResult(
+            new ActivityResultContracts.CreateDocument(AssignmentDetails.SOLUTION_MIME), uri -> {
+                if (uri != null && detailsModel != null) {
+                    detailsModel.saveSolution(uri);
+                }
+            });
 
     public AssignmentDetailsFragment() {
         super(R.layout.fragment_assignment_details);
@@ -49,23 +59,35 @@ public final class AssignmentDetailsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedState) {
         MainActivity activity = (MainActivity) requireActivity();
         DashboardViewModel model = new ViewModelProvider(activity).get(DashboardViewModel.class);
+        detailsModel = new ViewModelProvider(this).get(AssignmentDetailsViewModel.class);
+        detailsModel.connect(RemoteSession.active(), AgentDetails.id(this));
         FragmentAssignmentDetailsBinding binding = FragmentAssignmentDetailsBinding.bind(view);
         ViewCompat.setAccessibilityHeading(binding.detailHeading, true);
         ViewCompat.setAccessibilityHeading(binding.detailTitle, true);
         binding.detailBack.setOnClickListener(button -> activity.getOnBackPressedDispatcher().onBackPressed());
-        model.dashboard().observe(getViewLifecycleOwner(), snapshot -> render(binding, activity, model, snapshot));
+        binding.retryDetails.setOnClickListener(button -> detailsModel.retryDetails());
+        binding.generateSolution.setOnClickListener(button -> detailsModel.generateOrSave());
+        binding.openClassroom.setOnClickListener(button -> openClassroom(detailsModel.details().getValue()));
+        model.dashboard().observe(getViewLifecycleOwner(), snapshot -> renderAssignment(binding, snapshot));
+        detailsModel.details().observe(getViewLifecycleOwner(), details -> renderAttachments(binding));
+        detailsModel.detailState().observe(getViewLifecycleOwner(), state -> renderAttachments(binding));
+        detailsModel.solution().observe(getViewLifecycleOwner(), state -> renderSolution(binding, state));
+        detailsModel.saveRequested().observe(getViewLifecycleOwner(), requested -> {
+            if (Boolean.TRUE.equals(requested)) {
+                detailsModel.consumeSaveRequest();
+                saveDocument.launch("assignment-solution.docx");
+            }
+        });
     }
 
-    private void render(FragmentAssignmentDetailsBinding binding, MainActivity activity,
-            DashboardViewModel model, DashboardSnapshot snapshot) {
+    private void renderAssignment(FragmentAssignmentDetailsBinding binding, DashboardSnapshot snapshot) {
         String assignmentId = AgentDetails.id(this);
         Assignment assignment = snapshot.assignments.stream().filter(item -> item.id.equals(assignmentId))
                 .findFirst().orElse(null);
         boolean available = assignment != null;
         binding.missingAssignment.setVisibility(available ? View.GONE : View.VISIBLE);
         binding.assignmentBody.setVisibility(available ? View.VISIBLE : View.GONE);
-        binding.generateStudyNotes.setEnabled(available);
-        binding.openClassroom.setEnabled(available);
+        binding.detailFooter.setVisibility(available ? View.VISIBLE : View.GONE);
         if (!available) {
             return;
         }
@@ -78,34 +100,83 @@ public final class AssignmentDetailsFragment extends Fragment {
                 : AgentUi.dateTime(assignment.dueAt));
         binding.detailRemaining.setText(remainingTime(assignment, status, now));
         setStatus(binding, status);
+    }
 
-        List<LectureMaterial> courseMaterials = model.materials().stream()
-                .filter(material -> assignment.course.equals(material.course))
-                .collect(Collectors.toList());
-        binding.materialsInfo.setText(courseMaterials.isEmpty() ? R.string.detail_materials_empty
-                : R.string.detail_course_materials_info);
-        binding.materialRows.removeAllViews();
-        for (LectureMaterial material : courseMaterials) {
-            addMaterial(binding, material);
+    private void renderAttachments(FragmentAssignmentDetailsBinding binding) {
+        AssignmentDetails details = detailsModel.details().getValue();
+        DetailState state = detailsModel.detailState().getValue();
+        String instructions = details == null ? null : details.instructions;
+        String attachmentText = details == null ? null : details.attachmentText;
+        if (attachmentText != null && !attachmentText.trim().isEmpty()) {
+            instructions = instructions == null || instructions.trim().isEmpty()
+                    ? attachmentText : instructions + "\n\n" + attachmentText;
         }
+        binding.detailInstructions.setText(instructions == null || instructions.trim().isEmpty()
+                ? getString(state == DetailState.LOADING ? R.string.detail_loading : R.string.detail_instructions_unavailable)
+                : instructions);
 
-        Note related = snapshot.notes.stream().filter(note -> assignment.course.equals(note.course))
-                .max(Comparator.comparing(note -> note.createdAt)).orElse(null);
-        binding.viewExistingNote.setVisibility(related == null ? View.GONE : View.VISIBLE);
-        binding.viewExistingNote.setOnClickListener(related == null ? null
-                : button -> activity.openDetail(NotesViewerFragment.create(related.id)));
+        List<Attachment> attachments = details == null ? Collections.emptyList() : details.attachments;
+        binding.materialsInfo.setVisibility(attachments.isEmpty() ? View.VISIBLE : View.GONE);
+        binding.materialsInfo.setText(state == DetailState.LOADING ? R.string.detail_loading
+                : state == DetailState.FAILED ? R.string.detail_attachments_error : R.string.detail_materials_empty);
+        binding.retryDetails.setVisibility(state == DetailState.FAILED ? View.VISIBLE : View.GONE);
+        binding.materialRows.removeAllViews();
+        attachments.forEach(attachment -> addMaterial(binding, attachment));
+        renderSolution(binding, detailsModel.solution().getValue());
+    }
 
-        binding.generateStudyNotes.setOnClickListener(button -> {
-            if (courseMaterials.stream().noneMatch(LectureMaterial::isSupported)) {
-                Toast.makeText(requireContext(), R.string.detail_no_supported_materials, Toast.LENGTH_SHORT).show();
-                return;
+    private void renderSolution(FragmentAssignmentDetailsBinding binding, SolutionState state) {
+        DetailState detailState = detailsModel.detailState().getValue();
+        boolean demo = detailState == DetailState.DEMO;
+        binding.generateSolution.setEnabled(!demo && state != SolutionState.GENERATING && state != SolutionState.SAVING);
+        binding.solutionProgress.setVisibility(state == SolutionState.GENERATING || state == SolutionState.SAVING
+                ? View.VISIBLE : View.GONE);
+        int button = R.string.detail_generate_solution;
+        int message = demo ? R.string.detail_solution_live_only : 0;
+        if (state != null && !demo) {
+            switch (state) {
+                case GENERATING:
+                    button = R.string.detail_solution_generating;
+                    break;
+                case SAVING:
+                    button = R.string.detail_solution_saving;
+                    break;
+                case READY:
+                    button = R.string.detail_solution_save;
+                    break;
+                case SAVED:
+                    button = R.string.detail_solution_save;
+                    message = R.string.detail_solution_saved;
+                    break;
+                case SAVE_FAILED:
+                    button = R.string.detail_solution_save;
+                    message = R.string.detail_solution_save_error;
+                    break;
+                case FAILED:
+                    message = R.string.detail_solution_error;
+                    break;
+                case CHECK_LATER:
+                    button = R.string.detail_solution_check;
+                    message = R.string.detail_solution_in_background;
+                    break;
+                case IDLE:
+                    break;
             }
-            activity.openDetail(new GenerateNotesFragment());
-        });
-        binding.openClassroom.setOnClickListener(button -> {
+        }
+        binding.generateSolution.setText(button);
+        binding.solutionStatus.setVisibility(message == 0 ? View.GONE : View.VISIBLE);
+        if (message != 0) {
+            binding.solutionStatus.setText(message);
+        }
+    }
+
+    private void openClassroom(@Nullable AssignmentDetails details) {
+        String url = details == null ? null : details.classroomUrl;
+        if (url == null || url.trim().isEmpty()) {
             Toast.makeText(requireContext(), R.string.detail_classroom_home, Toast.LENGTH_SHORT).show();
-            AgentUi.openHttps(requireContext(), CLASSROOM_HOME, R.string.detail_classroom_unavailable);
-        });
+            url = CLASSROOM_HOME;
+        }
+        AgentUi.openHttps(requireContext(), url, R.string.detail_classroom_unavailable);
     }
 
     private void setStatus(FragmentAssignmentDetailsBinding binding, DeadlineStatus status) {
@@ -142,20 +213,28 @@ public final class AssignmentDetailsFragment extends Fragment {
         return getResources().getQuantityString(R.plurals.detail_minutes, count, count);
     }
 
-    private void addMaterial(FragmentAssignmentDetailsBinding binding, LectureMaterial material) {
+    private void addMaterial(FragmentAssignmentDetailsBinding binding, Attachment material) {
         RowAssignmentMaterialBinding row = RowAssignmentMaterialBinding.inflate(getLayoutInflater(), binding.materialRows, false);
-        String type = material.type == null ? "" : material.type;
+        String type = material.contentType == null ? "" : material.contentType;
         String normalized = type.toLowerCase(Locale.ROOT);
-        String file = material.file.toLowerCase(Locale.ROOT);
+        String name = material.title == null || material.title.trim().isEmpty()
+                ? getString(R.string.detail_format_file) : material.title;
+        String file = name.toLowerCase(Locale.ROOT);
         boolean pdf = normalized.equals("pdf") || normalized.equals("application/pdf") || file.endsWith(".pdf");
-        boolean video = normalized.startsWith("video") || file.endsWith(".mp4") || file.endsWith(".webm");
+        boolean video = normalized.equals("youtubevideo") || normalized.startsWith("video") || file.endsWith(".mp4") || file.endsWith(".webm");
         row.materialIcon.setImageResource(video ? R.drawable.ic_assignment_video
                 : pdf ? R.drawable.ic_assignment_pdf : R.drawable.ic_notes);
         row.materialIcon.setBackgroundTintList(ColorStateList.valueOf(color(pdf ? R.color.home_red : R.color.home_sage)));
         row.materialIcon.setImageTintList(ColorStateList.valueOf(color(pdf ? R.color.home_red_ink : R.color.home_forest)));
-        row.materialName.setText(material.file);
-        row.materialType.setText(video ? getString(R.string.detail_format_video)
-                : type.isEmpty() ? getString(R.string.detail_format_file) : type);
+        row.materialName.setText(name);
+        row.materialType.setText(video ? R.string.detail_format_video : pdf ? R.string.detail_format_pdf
+                : normalized.equals("link") ? R.string.detail_format_link
+                : normalized.equals("form") ? R.string.detail_format_form : R.string.detail_format_file);
+        if (material.url != null && material.url.startsWith("https://")) {
+            row.getRoot().setOnClickListener(button ->
+                    AgentUi.openHttps(requireContext(), material.url, R.string.detail_attachment_unavailable));
+            row.getRoot().setFocusable(true);
+        }
         binding.materialRows.addView(row.getRoot());
     }
 

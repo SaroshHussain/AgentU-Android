@@ -21,6 +21,10 @@ public interface DashboardRepository {
 
     List<String> courses();
 
+    default List<String> activeCourses() {
+        return courses();
+    }
+
     default Map<String, String> courseFolders() {
         Map<String, String> folders = new LinkedHashMap<>();
         courses().forEach(name -> folders.put(name, name));

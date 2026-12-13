@@ -9,6 +9,8 @@
     <string name="connect_step">Step 1 of 1</string>
     <string name="connect_heading">Bring your\nworkspace together.</string>
     <string name="connect_description">Connect your Google Workspace services so AgentU can track assignments, surface internships, and save notes.</string>
+    <string name="connect_classroom_partial">Courses connected</string>
+    <string name="connect_classroom_coursework_missing">Assignment access is missing. Tap to request coursework and grades.</string>
     <string name="connect_classroom_detail">Grant access to classes and coursework for assignments. Also grant class materials, announcements, and Drive read access to import lecture files.</string>
     <string name="connect_gmail_detail">Discovers internship &amp; job listings from career newsletters and recruiters.</string>
     <string name="connect_drive_detail">Saves your generated study notes to Google Drive.</string>

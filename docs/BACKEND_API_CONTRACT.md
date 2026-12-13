@@ -64,6 +64,20 @@ The current live repository uses the complete dashboard response to update the t
 
 All referenced course IDs must exist in the dashboard’s course list. Spring Boot must scope reads and mutations to the authenticated user.
 
+
+## Assignment details and solution documents
+
+All assignment paths require the same AgentU bearer as the dashboard. The backend checks that the assignment belongs to the authenticated student.
+
+| Method | Path | Success |
+| --- | --- | --- |
+| GET | `/api/assignments/{id}` | Instructions, Classroom link, and attachments for that assignment |
+| POST | `/api/assignments/{id}/solution` | Start or resume generation, or return the status of an existing solution |
+| GET | `/api/assignments/{id}/solution` | `{ "status": "QUEUED" }`, `RUNNING`, `DONE`, or `FAILED` |
+| GET | `/api/assignments/{id}/solution/document` | Word document when generation is complete |
+
+The detail response includes `id`, `instructions`, optional `attachmentText`, optional `classroomUrl`, and an `attachments` array whose entries contain `title`, `contentType`, and `url`. The app resolves these paths under the configured `ASSIGNMENTS` route. Opening details does one request. Pressing Generate solution starts the background task, and a ready document opens Android’s file picker.
+
 ## Proposed note and device operations
 
 | Configuration key | Method | Request | Success |

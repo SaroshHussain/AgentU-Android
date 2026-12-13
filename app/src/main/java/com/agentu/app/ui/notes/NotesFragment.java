@@ -89,9 +89,6 @@ public final class NotesFragment extends Fragment {
         });
         model.dashboard().observe(getViewLifecycleOwner(), value -> render.run());
         model.generation().observe(getViewLifecycleOwner(), value -> render.run());
-        if (model.isRemote() && model.dashboard().getValue() != null) {
-            model.reloadSnapshot();
-        }
         render.run();
     }
 

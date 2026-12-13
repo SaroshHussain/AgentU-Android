@@ -3,12 +3,14 @@ package com.agentu.app.data.remote;
 import java.util.List;
 
 import okhttp3.HttpUrl;
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.POST;
 import retrofit2.http.Query;
+import retrofit2.http.Streaming;
 import retrofit2.http.Url;
 
 interface AgentApi {
@@ -29,6 +31,15 @@ interface AgentApi {
     @GET Call<List<ApiDtos.Course>> courses(@Url HttpUrl url, @Header("Authorization") String auth);
 
     @GET Call<List<ApiDtos.Assignment>> assignments(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @GET Call<ApiDtos.AssignmentDetails> assignmentDetails(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @POST Call<ApiDtos.SolutionProgress> startSolution(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @GET Call<ApiDtos.SolutionProgress> solutionStatus(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @Streaming
+    @GET Call<ResponseBody> solutionDocument(@Url HttpUrl url, @Header("Authorization") String auth);
 
     @GET Call<List<ApiDtos.Material>> materials(@Url HttpUrl url, @Header("Authorization") String auth);
 

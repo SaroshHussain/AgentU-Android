@@ -118,6 +118,14 @@ public final class SessionViewModel extends AndroidViewModel {
         return grantedScopes;
     }
 
+    public void reviewConnections() {
+        RemoteSession remote = RemoteSession.active();
+        if (state.getValue() == State.ACTIVE && remote != null) {
+            grantedScopes = remote.grantedScopes();
+            state.setValue(State.CONNECT_ACCOUNTS);
+        }
+    }
+
     public void continueToDashboard() {
         if (canReviewConnections() && RemoteSession.active() != null) {
             state.setValue(State.ACTIVE);

@@ -1,11 +1,18 @@
 package com.agentu.app.data.remote;
 
+import com.agentu.app.data.model.AssignmentDetails;
+import com.agentu.app.data.model.AssignmentDetails.SolutionStatus;
 import com.agentu.app.data.remote.BackendConfig.Route;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.concurrent.TimeUnit;
 
+import okhttp3.HttpUrl;
 import okhttp3.OkHttpClient;
+import okhttp3.ResponseBody;
 import retrofit2.Call;
 import retrofit2.Response;
 import retrofit2.Retrofit;
@@ -42,6 +49,79 @@ public final class BackendClient {
 
     public ApiDtos.DashboardResponse dashboard(String auth) {
         return body(api.dashboard(config.url(Route.DASHBOARD), auth));
+    }
+
+    AssignmentDetails assignmentDetails(String auth, String id) {
+        var details = body(api.assignmentDetails(assignmentUrl(id).build(), auth));
+        if (!id.equals(details.id)) {
+            throw RemoteMapper.malformed();
+        }
+        var attachments = new ArrayList<AssignmentDetails.Attachment>();
+        if (details.attachments != null) {
+            for (var file : details.attachments) {
+                if (file != null) {
+                    attachments.add(new AssignmentDetails.Attachment(file.title, file.contentType, file.url));
+                }
+            }
+        }
+        return new AssignmentDetails(details.instructions, details.attachmentText, details.classroomUrl,
+                Collections.unmodifiableList(attachments));
+    }
+
+    SolutionStatus startSolution(String auth, String id) {
+        return solutionStatus(body(api.startSolution(assignmentUrl(id).addPathSegment("solution").build(), auth)));
+    }
+
+    SolutionStatus solutionStatus(String auth, String id) {
+        return solutionStatus(body(api.solutionStatus(assignmentUrl(id).addPathSegment("solution").build(), auth)));
+    }
+
+    byte[] solutionDocument(String auth, String id) {
+        var url = assignmentUrl(id).addPathSegment("solution").addPathSegment("document").build();
+        int limit = 8 * 1024 * 1024;
+        try (ResponseBody response = body(api.solutionDocument(url, auth));
+                var output = new ByteArrayOutputStream()) {
+            if (response.contentType() == null
+                    || !AssignmentDetails.SOLUTION_MIME.equalsIgnoreCase(
+                            response.contentType().type() + "/" + response.contentType().subtype())
+                    || response.contentLength() > limit) {
+                throw RemoteMapper.malformed();
+            }
+            byte[] buffer = new byte[8192];
+            var input = response.byteStream();
+            for (int read; (read = input.read(buffer)) != -1;) {
+                if (output.size() + read > limit) {
+                    throw RemoteMapper.malformed();
+                }
+                output.write(buffer, 0, read);
+            }
+            byte[] bytes = output.toByteArray();
+            if (bytes.length < 4 || bytes[0] != 'P' || bytes[1] != 'K' || bytes[2] != 3 || bytes[3] != 4) {
+                throw RemoteMapper.malformed();
+            }
+            return bytes;
+        } catch (IOException failure) {
+            throw new BackendFailure("The solution document could not be downloaded", 0);
+        }
+    }
+
+    private HttpUrl.Builder assignmentUrl(String id) {
+        HttpUrl base = config.url(Route.ASSIGNMENTS);
+        if (base == null) {
+            base = config.baseUrl().resolve("api/assignments");
+        }
+        return base.newBuilder().addPathSegment(id);
+    }
+
+    private static SolutionStatus solutionStatus(ApiDtos.SolutionProgress progress) {
+        if (progress.status == null) {
+            throw RemoteMapper.malformed();
+        }
+        try {
+            return SolutionStatus.valueOf(progress.status);
+        } catch (IllegalArgumentException failure) {
+            throw RemoteMapper.malformed();
+        }
     }
 
     public void refreshClassroom(String auth) {

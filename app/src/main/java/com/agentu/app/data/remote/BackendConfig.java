@@ -13,6 +13,8 @@ import java.util.Map;
 import okhttp3.HttpUrl;
 
 public final class BackendConfig {
+    public static final String SUBMISSIONS_SCOPE = "https://www.googleapis.com/auth/classroom.student-submissions.me.readonly";
+    private static final String COURSEWORK_SCOPE = "https://www.googleapis.com/auth/classroom.coursework.me.readonly";
     public enum Route {
         AUTH_EXCHANGE, SESSION, SIGN_OUT, DASHBOARD, JOBS, REFRESH_JOBS, COURSES, ASSIGNMENTS, MATERIALS, NOTES,
         GENERATE_NOTES, GENERATION_STATUS, RETRY_DRIVE, REGISTER_DEVICE, REFRESH_CLASSROOM
@@ -69,7 +71,15 @@ public final class BackendConfig {
     }
 
     public static boolean hasClassroomAccess(List<String> scopes) {
-        return hasCourseAccess(scopes) && scopes.contains("https://www.googleapis.com/auth/classroom.coursework.me.readonly");
+        return hasCourseAccess(scopes) && hasCourseworkScope(scopes);
+    }
+
+    public static boolean hasCourseworkScope(List<String> scopes) {
+        return scopes.contains(COURSEWORK_SCOPE) || scopes.contains(SUBMISSIONS_SCOPE);
+    }
+
+    public static boolean isCourseworkScope(String scope) {
+        return COURSEWORK_SCOPE.equals(scope) || SUBMISSIONS_SCOPE.equals(scope);
     }
 
     public boolean googleReady() {

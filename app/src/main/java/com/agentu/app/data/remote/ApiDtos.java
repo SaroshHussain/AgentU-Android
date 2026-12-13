@@ -24,6 +24,7 @@ public final class ApiDtos {
         @SerializedName("grantedScopes") public List<String> grantedScopes;
         @SerializedName("displayName") public String displayName;
         @SerializedName("email") public String email;
+        @SerializedName("photoUrl") public String photoUrl;
     }
 
     public static final class DashboardResponse {
@@ -51,6 +52,7 @@ public final class ApiDtos {
     public static final class Course {
         @SerializedName("id") public String id;
         @SerializedName("name") public String name;
+        @SerializedName("active") public Boolean active;
     }
 
     public static final class Assignment {
@@ -59,6 +61,24 @@ public final class ApiDtos {
         @SerializedName("courseId") public String courseId;
         @SerializedName("dueAt") public String dueAt;
         @SerializedName("submitted") public Boolean submitted;
+    }
+
+    public static final class AssignmentDetails {
+        @SerializedName("id") public String id;
+        @SerializedName("instructions") public String instructions;
+        @SerializedName("attachmentText") public String attachmentText;
+        @SerializedName("classroomUrl") public String classroomUrl;
+        @SerializedName("attachments") public List<AssignmentAttachment> attachments;
+    }
+
+    public static final class AssignmentAttachment {
+        @SerializedName("title") public String title;
+        @SerializedName("contentType") public String contentType;
+        @SerializedName("url") public String url;
+    }
+
+    public static final class SolutionProgress {
+        @SerializedName("status") public String status;
     }
 
     public static final class Material {

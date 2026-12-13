@@ -28,7 +28,7 @@ import com.agentu.app.viewmodel.DashboardViewModel.CacheState;
 import com.google.android.material.chip.Chip;
 import io.noties.markwon.Markwon;
 import io.noties.markwon.ext.tables.TablePlugin;
-import io.noties.markwon.ext.tables.TableTheme;
+import org.commonmark.node.Node;
 
 import java.text.BreakIterator;
 import java.time.ZoneId;
@@ -44,8 +44,6 @@ public final class NotesViewerFragment extends Fragment {
     private static final String RETRY_REQUESTED = "viewer_retry_requested";
     private static final Pattern COURSE_CODE = Pattern.compile("^([A-Z]{2,10}[ -]?\\d{2,5}[A-Z]?)\\b");
     private static final Pattern LIST_MARKER = Pattern.compile("^(?:[•*–-]\\s+|\\d+[.)]\\s+)");
-    private static final Pattern TABLE_SEPARATOR =
-            Pattern.compile("^\\|?\\s*:?-{3,}:?\\s*(?:\\|\\s*:?-{3,}:?\\s*)+\\|?$");
 
     private int selectedSection;
     private boolean retryRequested;
@@ -105,7 +103,7 @@ public final class NotesViewerFragment extends Fragment {
         });
         binding.viewerRetry.setOnClickListener(button -> {
             Note note = findNote(model.dashboard().getValue(), noteId);
-            if (note != null && (note.driveState == DriveState.FAILED || (model.isRemote() && note.driveState == DriveState.LOCAL)) && !busy(model)) {
+            if (note != null && canSaveToDrive(note, model) && !busy(model)) {
                 retryRequested = true;
                 model.retryDriveSave(note.id);
             }
@@ -161,36 +159,26 @@ public final class NotesViewerFragment extends Fragment {
                 : getString(R.string.library_source, note.sourceFile));
 
         NoteContent content = note.content;
-        markdown.setMarkdown(binding.overviewBody, sectionText(content == null ? null : content.overview));
-        markdown.setMarkdown(binding.conceptsBody, sectionText(content == null ? null : content.concepts));
+        NoteMarkdown.render(binding.overviewBody, markdown, sectionText(content == null ? null : content.overview));
+        NoteMarkdown.render(binding.conceptsBody, markdown, sectionText(content == null ? null : content.concepts));
         renderDefinitions(binding, content == null ? "" : content.definitions, markdown);
-        markdown.setMarkdown(binding.practicalBody, sectionText(content == null ? null : content.example));
-        markdown.setMarkdown(binding.summaryBody, sectionText(content == null ? null : content.summary));
+        NoteMarkdown.render(binding.practicalBody, markdown, sectionText(content == null ? null : content.example));
+        NoteMarkdown.render(binding.summaryBody, markdown, sectionText(content == null ? null : content.summary));
     }
 
     private Markwon markdownRenderer() {
-        int border = ContextCompat.getColor(requireContext(), R.color.home_border);
-        int header = ContextCompat.getColor(requireContext(), R.color.home_sage);
-        int odd = ContextCompat.getColor(requireContext(), R.color.white);
-        int even = ContextCompat.getColor(requireContext(), R.color.home_pale);
-        TableTheme tableTheme = TableTheme.emptyBuilder()
-                .tableBorderColor(border)
-                .tableBorderWidth(getResources().getDimensionPixelSize(R.dimen.viewer_table_border_width))
-                .tableCellPadding(getResources().getDimensionPixelSize(R.dimen.viewer_table_cell_padding))
-                .tableHeaderRowBackgroundColor(header)
-                .tableOddRowBackgroundColor(odd)
-                .tableEvenRowBackgroundColor(even)
-                .build();
         return Markwon.builder(requireContext())
-                .usePlugin(TablePlugin.create(tableTheme))
+                .usePlugin(TablePlugin.create(requireContext()))
                 .build();
     }
 
     private void renderDrive(FragmentNotesViewerBinding binding, DashboardViewModel model, @Nullable Note note) {
         boolean hasLink = note != null && isHttps(note.driveUrl);
-        boolean canRetry = note != null && (note.driveState == DriveState.FAILED || (model.isRemote() && note.driveState == DriveState.LOCAL)) && !busy(model);
+        boolean canRetry = note != null && canSaveToDrive(note, model) && !busy(model);
         binding.viewerOpenDrive.setEnabled(hasLink);
         binding.viewerOpenDrive.setAlpha(hasLink ? 1f : .55f);
+        binding.viewerRetry.setText(note != null && note.driveState == DriveState.LEGACY_TEXT
+                ? R.string.viewer_convert_pdf : R.string.viewer_retry);
         binding.viewerRetry.setEnabled(canRetry);
         binding.viewerRetry.setAlpha(canRetry ? 1f : .55f);
         binding.viewerDriveStatus.setVisibility(note == null ? View.GONE : View.VISIBLE);
@@ -212,6 +200,11 @@ public final class NotesViewerFragment extends Fragment {
         binding.viewerDriveStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(
                 synced ? R.drawable.ic_assignment_cache : 0, 0, 0, 0);
         binding.viewerDriveStatus.setCompoundDrawableTintList(ColorStateList.valueOf(tint));
+    }
+
+    private boolean canSaveToDrive(Note note, DashboardViewModel model) {
+        return note.driveState == DriveState.FAILED || (model.isRemote()
+                && (note.driveState == DriveState.LOCAL || note.driveState == DriveState.LEGACY_TEXT));
     }
 
     private boolean busy(DashboardViewModel model) {
@@ -240,11 +233,12 @@ public final class NotesViewerFragment extends Fragment {
 
     private void renderDefinitions(FragmentNotesViewerBinding binding, @Nullable String text, Markwon markdown) {
         binding.definitionCards.removeAllViews();
-        boolean hasTable = containsMarkdownTable(text);
+        Node document = markdown.parse(NoteMarkdown.restoreTableBoundaries(value(text)));
+        boolean hasTable = NoteMarkdown.hasTable(document);
         binding.definitionMarkdown.setVisibility(hasTable ? View.VISIBLE : View.GONE);
         binding.definitionCards.setVisibility(hasTable ? View.GONE : View.VISIBLE);
         if (hasTable) {
-            markdown.setMarkdown(binding.definitionMarkdown, value(text));
+            NoteMarkdown.render(binding.definitionMarkdown, markdown, document);
             return;
         }
         List<String> cards = new ArrayList<>();
@@ -271,16 +265,6 @@ public final class NotesViewerFragment extends Fragment {
                     separator >= 0 ? item.substring(separator + 1).trim() : item);
             binding.definitionCards.addView(row.getRoot());
         }
-    }
-
-    private boolean containsMarkdownTable(@Nullable String text) {
-        String[] lines = value(text).split("\\R");
-        for (int i = 0; i + 1 < lines.length; i++) {
-            if (lines[i].contains("|") && TABLE_SEPARATOR.matcher(lines[i + 1].trim()).matches()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private List<String> entries(@Nullable String text) {

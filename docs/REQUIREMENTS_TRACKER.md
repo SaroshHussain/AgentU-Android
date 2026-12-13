@@ -96,3 +96,14 @@ Final Phase 5 verification:
 - The gradient U mark is a native vector. The generated [mascot](../app/src/main/res/drawable-nodpi/agentu_mascot.png) is reused in splash, login and dashboard. Built-in image generation prompt requested a friendly, isolated 3D white ceramic robot with a dark visor, cyan eyes, lavender details, a wave and a transparent background.
 - Emulator walkthrough covered splash, login, account permissions, Home, assignments and their details, the notes library, generation, the viewer, jobs and their details, sample email and reminder settings. The compact check used an 840 × 1850 display override with 1.3× font scaling. An offline cold start retained the demo session and cached notes.
 - Debug APK assembly, 14 JVM tests and 10 instrumented API 37 tests passed. Android lint reported 0 errors and 10 dependency update notices.
+
+## Note tables and live coursework access
+
+- Note viewer uses scrollable Markdown tables with wrapping cells. Older snapshots that lost the blank line before a table are covered by JVM regression tests.
+- The Android debug build was installed on a Pixel 8. Live assignment verification depends on a Google exchange that returns the student coursework scope. The latest completed exchange during diagnosis reported courses, materials, and announcements access without coursework.
+- Debug lint is blocked by existing API 28 font variation declarations in `dashboard_home.xml` with min SDK 26.
+
+### Assignment details and solution download verification
+
+- Transport tests cover scoped attachment metadata, solution start and polling routes, and validation of the DOCX download response.
+- The live file picker and solution generation on a signed-in Android device require a backend with the assignment solution routes and a configured model.

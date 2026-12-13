@@ -49,6 +49,7 @@ public final class AgentUi {
         switch (state) {
             case DEMO_SAVED: return R.string.drive_saved;
             case SAVED: return R.string.drive_saved_live;
+            case LEGACY_TEXT: return R.string.viewer_legacy_text;
             case FAILED: return remote ? R.string.drive_failed_live : R.string.drive_failed;
             default: return remote ? R.string.drive_local_live : R.string.drive_local;
         }

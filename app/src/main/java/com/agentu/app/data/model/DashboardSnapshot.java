@@ -52,7 +52,7 @@ public final class DashboardSnapshot {
     }
 
     public static final class Note {
-        public enum DriveState { LOCAL, FAILED, DEMO_SAVED, SAVED }
+        public enum DriveState { LOCAL, FAILED, DEMO_SAVED, SAVED, LEGACY_TEXT }
 
         public final String id;
         public final NoteContent content;

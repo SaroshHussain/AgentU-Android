@@ -119,6 +119,10 @@ public final class DashboardViewModel extends AndroidViewModel {
         });
     }
 
+    public List<String> activeCourses() {
+        return repository.activeCourses();
+    }
+
     public List<String> courses() {
         return repository.courses();
     }

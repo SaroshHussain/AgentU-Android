@@ -10,6 +10,8 @@
     <string name="viewer_definitions_chip">Definitions</string>
     <string name="viewer_practical_chip">Practical</string>
     <string name="viewer_open_drive">Open in Drive</string>
+    <string name="viewer_legacy_text">Text file in Drive</string>
+    <string name="viewer_convert_pdf">Convert to PDF</string>
     <string name="viewer_retry">Retry Save</string>
     <string name="viewer_local">On this device</string>
     <string name="viewer_section_empty">No content available.</string>

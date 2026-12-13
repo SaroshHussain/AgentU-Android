@@ -25,12 +25,14 @@ final class ConnectAccountsScreen {
     private final List<String> configuredScopes;
     private final boolean preview;
     private final Runnable requestAccess;
+    private final Runnable requestCoursework;
 
     ConnectAccountsScreen(LoginActivity activity, BackendConfig backend, boolean preview,
-            Runnable back, Runnable requestAccess, Runnable continueToDashboard) {
+            Runnable back, Runnable requestAccess, Runnable requestCoursework, Runnable continueToDashboard) {
         this.activity = activity;
         this.preview = preview;
         this.requestAccess = requestAccess;
+        this.requestCoursework = requestCoursework;
         configuredScopes = backend == null ? Collections.emptyList() : backend.googleScopes();
         binding = ActivityConnectionsBinding.inflate(activity.getLayoutInflater());
         activity.setContentView(binding.getRoot());
@@ -54,6 +56,16 @@ final class ConnectAccountsScreen {
 
     void render(List<String> grantedScopes, boolean busy, boolean failed) {
         renderService(binding.classroom, grantedScopes, scope -> scope.startsWith(GOOGLE_SCOPE + "classroom."), false, busy);
+        boolean courseworkMissing = BackendConfig.hasCourseAccess(grantedScopes)
+                && !BackendConfig.hasClassroomAccess(grantedScopes);
+        if (courseworkMissing) {
+            binding.classroom.serviceStatus.setText(R.string.connect_classroom_partial);
+            binding.classroom.getRoot().setOnClickListener(busy ? null : view -> requestCoursework.run());
+            binding.classroom.getRoot().setClickable(!busy);
+            binding.classroom.getRoot().setFocusable(!busy);
+        }
+        binding.classroom.serviceDescription.setText(courseworkMissing
+                ? R.string.connect_classroom_coursework_missing : R.string.connect_classroom_detail);
         renderService(binding.gmail, grantedScopes, scope -> scope.equals(GOOGLE_SCOPE + "gmail.readonly")
                 || scope.equals(GOOGLE_SCOPE + "gmail.modify") || scope.equals("https://mail.google.com/"), true, busy);
         renderService(binding.drive, grantedScopes, scope -> scope.equals(GOOGLE_SCOPE + "drive")
@@ -69,7 +81,8 @@ final class ConnectAccountsScreen {
             boolean gmail, boolean busy) {
         List<String> required = configuredScopes.stream().filter(belongsToService).collect(Collectors.toList());
         boolean configured = !required.isEmpty();
-        boolean connected = configured && granted.containsAll(required);
+        boolean connected = configured && required.stream().allMatch(scope -> granted.contains(scope)
+                || (BackendConfig.isCourseworkScope(scope) && BackendConfig.hasCourseworkScope(granted)));
         boolean needsAccess = configured && !connected;
         int label = connected ? R.string.connect_granted
                 : preview ? R.string.connect_unverified

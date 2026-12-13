@@ -20,6 +20,7 @@ public final class RemoteDashboardRepository implements DashboardRepository {
     private volatile Map<String, String> courseIndex = Collections.emptyMap();
     private volatile List<LectureMaterial> materials = Collections.emptyList();
     private volatile List<String> courses = Collections.emptyList();
+    private volatile List<String> activeCourses = Collections.emptyList();
     private DashboardSnapshot snapshot;
 
     RemoteDashboardRepository(BackendClient client, Supplier<String> authorization) {
@@ -58,6 +59,13 @@ public final class RemoteDashboardRepository implements DashboardRepository {
 
         courseIndex = mappedCourses;
         courses = Collections.unmodifiableList(new ArrayList<>(mappedCourses.values()));
+        var enrolled = new ArrayList<String>();
+        for (ApiDtos.Course course : wire.courses) {
+            if (!Boolean.FALSE.equals(course.active)) {
+                enrolled.add(mappedCourses.get(course.id));
+            }
+        }
+        activeCourses = Collections.unmodifiableList(enrolled);
         materials = Collections.unmodifiableList(updatedMaterials);
         return snapshot = updated;
     }
@@ -76,6 +84,11 @@ public final class RemoteDashboardRepository implements DashboardRepository {
     @Override
     public List<String> courses() {
         return courses;
+    }
+
+    @Override
+    public List<String> activeCourses() {
+        return activeCourses;
     }
 
     @Override

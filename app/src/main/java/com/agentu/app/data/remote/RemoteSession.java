@@ -2,6 +2,9 @@ package com.agentu.app.data.remote;
 
 import android.content.Context;
 
+import com.agentu.app.data.model.AssignmentDetails;
+import com.agentu.app.data.model.AssignmentDetails.SolutionStatus;
+
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.UUID;
@@ -19,6 +22,7 @@ public final class RemoteSession {
     private final List<String> grantedScopes;
     private final String displayName;
     private final String email;
+    private final String photoUrl;
     private final RemoteDashboardRepository repository;
     private volatile boolean closed;
 
@@ -29,6 +33,7 @@ public final class RemoteSession {
         this.grantedScopes = Collections.unmodifiableList(new ArrayList<>(scopes));
         this.displayName = response.displayName == null ? displayName : response.displayName;
         this.email = response.email == null ? email : response.email;
+        photoUrl = response.photoUrl;
         String token = RemoteMapper.required(response.accessToken);
         if (token.chars().anyMatch(character -> character < 33 || character > 126)) {
             throw RemoteMapper.malformed();
@@ -100,6 +105,26 @@ public final class RemoteSession {
 
     public String email() {
         return email;
+    }
+
+    public String photoUrl() {
+        return photoUrl;
+    }
+
+    public AssignmentDetails assignmentDetails(String id) {
+        return client.assignmentDetails(authorization(), id);
+    }
+
+    public SolutionStatus startAssignmentSolution(String id) {
+        return client.startSolution(authorization(), id);
+    }
+
+    public SolutionStatus assignmentSolutionStatus(String id) {
+        return client.solutionStatus(authorization(), id);
+    }
+
+    public byte[] assignmentSolutionDocument(String id) {
+        return client.solutionDocument(authorization(), id);
     }
 
     public RemoteDashboardRepository repository() {

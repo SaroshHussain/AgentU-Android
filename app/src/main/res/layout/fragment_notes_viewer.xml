@@ -43,22 +43,22 @@
                 </HorizontalScrollView>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="@dimen/home_section_gap">
                     <TextView android:id="@+id/overviewHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Section" android:text="@string/overview" />
-                <TextView android:id="@+id/overviewBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Body"  android:layout_marginTop="5dp"/>
+                <LinearLayout android:id="@+id/overviewBody" android:layout_width="match_parent" android:layout_height="wrap_content"  android:layout_marginTop="5dp" android:orientation="vertical"/>
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="@dimen/home_section_gap" android:background="@color/home_border" android:importantForAccessibility="no"/>
                     <TextView android:id="@+id/conceptsHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Section" android:text="@string/viewer_concepts" />
-                <TextView android:id="@+id/conceptsBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Body"  android:layout_marginTop="5dp"/>
+                <LinearLayout android:id="@+id/conceptsBody" android:layout_width="match_parent" android:layout_height="wrap_content"  android:layout_marginTop="5dp" android:orientation="vertical"/>
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="@dimen/home_section_gap" android:background="@color/home_border" android:importantForAccessibility="no"/>
                     <TextView android:id="@+id/definitionsHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Section" android:text="@string/definitions" />
-                    <TextView android:id="@+id/definitionMarkdown" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:layout_marginTop="5dp" android:textAppearance="@style/AgentU.Viewer.Body" android:visibility="gone"/>
+                    <LinearLayout android:id="@+id/definitionMarkdown" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp" android:visibility="gone" android:orientation="vertical"/>
                     <LinearLayout android:id="@+id/definitionCards" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
                         android:layout_marginTop="5dp"/>
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="@dimen/home_section_gap" android:background="@color/home_border" android:importantForAccessibility="no"/>
                     <TextView android:id="@+id/practicalHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Section" android:text="@string/viewer_practical" />
-                <TextView android:id="@+id/practicalBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Body"  android:layout_marginTop="5dp"/>
+                <LinearLayout android:id="@+id/practicalBody" android:layout_width="match_parent" android:layout_height="wrap_content"  android:layout_marginTop="5dp" android:orientation="vertical"/>
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="@dimen/home_section_gap" android:background="@color/home_border" android:importantForAccessibility="no"/>
                     <TextView android:id="@+id/summaryHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Section" android:text="@string/viewer_summary" />
-                <TextView android:id="@+id/summaryBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Body"  android:layout_marginTop="5dp"/>
+                <LinearLayout android:id="@+id/summaryBody" android:layout_width="match_parent" android:layout_height="wrap_content"  android:layout_marginTop="5dp" android:orientation="vertical"/>
                 </LinearLayout>
             </LinearLayout>
         </com.agentu.app.ui.home.HomeScrollContent>

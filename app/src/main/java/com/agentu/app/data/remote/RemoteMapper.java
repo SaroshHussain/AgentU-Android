@@ -79,6 +79,7 @@ final class RemoteMapper {
         Note.DriveState status;
         switch (required(item.driveStatus)) {
             case "SAVED": status = Note.DriveState.SAVED; break;
+            case "LEGACY_TEXT": status = Note.DriveState.LEGACY_TEXT; break;
             case "FAILED": status = Note.DriveState.FAILED; break;
             case "LOCAL": status = Note.DriveState.LOCAL; break;
             default: throw malformed();
