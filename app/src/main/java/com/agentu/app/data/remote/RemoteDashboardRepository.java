@@ -16,23 +16,41 @@ import java.util.function.Supplier;
 public final class RemoteDashboardRepository implements DashboardRepository {
     private final BackendClient client;
     private final Supplier<String> authorization;
-    private Map<String, String> courseIndex = Collections.emptyMap();
+    private final boolean classroomAuthorized;
+    private volatile Map<String, String> courseIndex = Collections.emptyMap();
     private volatile List<LectureMaterial> materials = Collections.emptyList();
     private volatile List<String> courses = Collections.emptyList();
     private DashboardSnapshot snapshot;
 
     RemoteDashboardRepository(BackendClient client, Supplier<String> authorization) {
+        this(client, authorization, false);
+    }
+
+    RemoteDashboardRepository(BackendClient client, Supplier<String> authorization, boolean classroomAuthorized) {
         this.client = client;
         this.authorization = authorization;
+        this.classroomAuthorized = classroomAuthorized;
     }
 
     @Override
     public DashboardSnapshot load() {
-        return snapshot == null ? refresh() : snapshot;
+        return snapshot == null ? fetchSnapshot() : snapshot;
     }
 
     @Override
     public DashboardSnapshot refresh() {
+        if (classroomAuthorized) {
+            client.refreshClassroom(authorization.get());
+        }
+        return fetchSnapshot();
+    }
+
+    @Override
+    public DashboardSnapshot reloadSnapshot() {
+        return fetchSnapshot();
+    }
+
+    private DashboardSnapshot fetchSnapshot() {
         ApiDtos.DashboardResponse wire = client.dashboard(authorization.get());
         Map<String, String> mappedCourses = RemoteMapper.courses(wire.courses);
         DashboardSnapshot updated = RemoteMapper.dashboard(wire, mappedCourses);
@@ -47,7 +65,12 @@ public final class RemoteDashboardRepository implements DashboardRepository {
     @Override
     public DashboardSnapshot refreshJobs() {
         client.refreshJobs(authorization.get());
-        return refresh();
+        return fetchSnapshot();
+    }
+
+    @Override
+    public Map<String, String> courseFolders() {
+        return courseIndex;
     }
 
     @Override
@@ -63,7 +86,7 @@ public final class RemoteDashboardRepository implements DashboardRepository {
     @Override
     public String generateNote(String materialId) {
         ApiDtos.GenerationResponse result = client.generate(authorization.get(), materialId);
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(45);
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(180);
         while (pending(result) && System.nanoTime() < deadline) {
             String operationId = RemoteMapper.required(result.operationId);
             try {

@@ -44,21 +44,16 @@
                 android:textAppearance="@style/AgentU.Home.Body"/>
         </com.google.android.material.textfield.TextInputLayout>
 
-        <HorizontalScrollView android:id="@+id/courseScroll" android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none"
-            android:layout_marginTop="@dimen/home_gap">
-            <com.google.android.material.chip.ChipGroup android:id="@+id/courseChips"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                app:singleLine="true" app:singleSelection="true" app:selectionRequired="true"
-                app:chipSpacingHorizontal="6dp"/>
-        </HorizontalScrollView>
-
-        <TextView android:id="@+id/recentHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
-            android:text="@string/library_recent" android:textAppearance="@style/AgentU.Library.Section"
-            android:layout_marginTop="@dimen/home_section_gap" android:layout_marginBottom="@dimen/home_gap"/>
-        <LinearLayout android:id="@+id/latestNote" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
-        <TextView android:id="@+id/allNotesHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
-            android:text="@string/library_all_notes" android:textAppearance="@style/AgentU.Library.Section"
-            android:layout_marginTop="@dimen/home_section_gap" android:layout_marginBottom="@dimen/home_gap"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/folderBack"
+            style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:text="@string/library_back_to_folders" android:visibility="gone"/>
+        <com.google.android.material.button.MaterialButton android:id="@+id/folderSync"
+            style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_gap"
+            android:text="@string/library_sync_classroom" android:visibility="gone"/>
+        <TextView android:id="@+id/folderStatus" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:visibility="gone" android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/AgentU.Home.Meta"/>
         <LinearLayout android:id="@+id/noteRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
         <TextView android:id="@+id/libraryEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
             android:layout_marginTop="@dimen/home_section_gap" android:accessibilityLiveRegion="polite"

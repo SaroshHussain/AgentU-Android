@@ -40,22 +40,14 @@
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
+        <TextView android:id="@+id/classroomPermission" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_gap"
+            android:visibility="gone" android:text="@string/assignment_coursework_permission"
+            android:textAppearance="@style/AgentU.Home.Meta"/>
+
         <com.google.android.material.card.MaterialCardView style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/home_gap">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/home_inset">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-                    <TextView android:id="@+id/weekTitle" android:layout_width="0dp" android:layout_weight="1"
-                        android:layout_height="wrap_content" android:layout_marginEnd="@dimen/home_gap"
-                        android:textAppearance="@style/AgentU.Home.Title"/>
-                    <TextView android:id="@+id/completion" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:textAppearance="@style/AgentU.Home.Meta"/>
-                </LinearLayout>
-                <com.google.android.material.progressindicator.LinearProgressIndicator android:id="@+id/weeklyProgress"
-                    android:layout_width="match_parent" android:layout_height="wrap_content" android:max="100" android:layout_marginVertical="@dimen/home_gap"
-                    app:indicatorColor="@color/home_forest" app:trackColor="@color/home_sage"
-                    app:trackThickness="6dp" app:trackCornerRadius="3dp"
-                    android:importantForAccessibility="no"/>
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/home_border"/>
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_gap" android:baselineAligned="false">
                     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                         android:paddingEnd="4dp" android:orientation="vertical">

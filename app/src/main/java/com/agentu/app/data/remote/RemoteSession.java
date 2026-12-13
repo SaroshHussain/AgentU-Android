@@ -1,5 +1,7 @@
 package com.agentu.app.data.remote;
 
+import android.content.Context;
+
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.UUID;
@@ -23,9 +25,10 @@ public final class RemoteSession {
     private RemoteSession(BackendClient client, ApiDtos.SessionResponse response,
             List<String> grantedScopes, String displayName, String email) {
         this.client = client;
-        this.grantedScopes = Collections.unmodifiableList(new ArrayList<>(grantedScopes));
-        this.displayName = displayName;
-        this.email = email;
+        List<String> scopes = response.grantedScopes == null ? grantedScopes : response.grantedScopes;
+        this.grantedScopes = Collections.unmodifiableList(new ArrayList<>(scopes));
+        this.displayName = response.displayName == null ? displayName : response.displayName;
+        this.email = response.email == null ? email : response.email;
         String token = RemoteMapper.required(response.accessToken);
         if (token.chars().anyMatch(character -> character < 33 || character > 126)) {
             throw RemoteMapper.malformed();
@@ -33,7 +36,7 @@ public final class RemoteSession {
         bearer = "Bearer " + token;
         userId = RemoteMapper.required(response.userId);
         expiresAt = RemoteMapper.instant(response.expiresAt);
-        repository = new RemoteDashboardRepository(client, this::authorization);
+        repository = new RemoteDashboardRepository(client, this::authorization, BackendConfig.hasCourseAccess(scopes));
     }
 
     public static RemoteSession exchange(BackendConfig config, String code) {
@@ -44,6 +47,18 @@ public final class RemoteSession {
             String displayName, String email) {
         BackendClient client = new BackendClient(config);
         return new RemoteSession(client, client.exchange(code), scopes, displayName, email);
+    }
+
+    public static RemoteSession restore(BackendConfig config, String token) {
+        if (config == null || config.url(BackendConfig.Route.SESSION) == null) {
+            throw new BackendFailure("Session restoration is not configured", 0);
+        }
+        BackendClient client = new BackendClient(config);
+        ApiDtos.SessionResponse response = client.session("Bearer " + token);
+        if (!token.equals(response.accessToken)) {
+            throw RemoteMapper.malformed();
+        }
+        return new RemoteSession(client, response, Collections.emptyList(), null, null);
     }
 
     public static RemoteSession start(BackendConfig config, String code) {
@@ -115,6 +130,13 @@ public final class RemoteSession {
             // Local sign-out is complete even if the server is unreachable.
             android.util.Log.w("AgentU", "Backend session revocation could not be confirmed");
         }
+    }
+
+    public void persist(Context context) {
+        if (closed || !expiresAt.isAfter(Instant.now())) {
+            throw new BackendFailure("The backend session has expired", 401);
+        }
+        RemoteSessionStorage.save(context, bearer.substring("Bearer ".length()));
     }
 
     private String authorization() {

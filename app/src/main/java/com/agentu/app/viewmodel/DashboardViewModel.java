@@ -21,6 +21,7 @@ import com.agentu.app.data.repository.DashboardRepository;
 
 import java.time.Clock;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.function.Supplier;
@@ -83,6 +84,10 @@ public final class DashboardViewModel extends AndroidViewModel {
         updateCache(repository::refresh, CacheState.REFRESHING);
     }
 
+    public void reloadSnapshot() {
+        updateCache(repository::reloadSnapshot, CacheState.REFRESHING);
+    }
+
     public void refreshJobs() {
         updateCache(repository::refreshJobs, CacheState.REFRESHING);
     }
@@ -116,6 +121,10 @@ public final class DashboardViewModel extends AndroidViewModel {
 
     public List<String> courses() {
         return repository.courses();
+    }
+
+    public Map<String, String> courseFolders() {
+        return repository.courseFolders();
     }
 
     public List<LectureMaterial> materials() {
@@ -166,6 +175,7 @@ public final class DashboardViewModel extends AndroidViewModel {
     private void reportFailure(RuntimeException exception) {
         if (exception instanceof BackendFailure) {
             BackendFailure failure = (BackendFailure) exception;
+            Log.w("AgentUSync", failure.getMessage());
             publish(() -> cacheState.setValue(failure.requiresSignIn() ? CacheState.SIGN_IN_REQUIRED : CacheState.ERROR));
         } else {
             Log.e("AgentU", "Could not update saved data", exception);

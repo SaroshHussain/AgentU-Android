@@ -17,6 +17,8 @@ import com.agentu.app.R;
 import com.agentu.app.data.model.DashboardSnapshot;
 import com.agentu.app.data.model.DashboardSnapshot.Assignment;
 import com.agentu.app.data.model.DeadlineStatus;
+import com.agentu.app.data.remote.BackendConfig;
+import com.agentu.app.data.remote.RemoteSession;
 import com.agentu.app.databinding.FragmentAssignmentsBinding;
 import com.agentu.app.databinding.RowAssignmentGroupedBinding;
 import com.agentu.app.utils.AgentFilters;
@@ -33,7 +35,6 @@ import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
-import java.time.temporal.WeekFields;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -63,6 +64,9 @@ public final class AssignmentsFragment extends Fragment {
         DashboardViewModel.Filters filters = model.assignmentFilters;
         ViewCompat.setAccessibilityHeading(binding.assignmentsHeading, true);
         setupHeader(binding, activity, model.isRemote());
+        RemoteSession session = RemoteSession.active();
+        binding.classroomPermission.setVisibility(session != null
+                && !BackendConfig.hasClassroomAccess(session.grantedScopes()) ? View.VISIBLE : View.GONE);
         binding.assignmentSync.setOnClickListener(button -> model.retryCache());
 
         Runnable render = () -> render(binding, activity, model.dashboard().getValue(), filters);
@@ -137,24 +141,27 @@ public final class AssignmentsFragment extends Fragment {
                 .sorted(Comparator.comparing(item -> item.dueAt, Comparator.nullsLast(Comparator.naturalOrder())))
                 .collect(Collectors.toList());
         ZonedDateTime now = ZonedDateTime.now();
-        renderWeekly(binding, assignments, now);
+        renderCounts(binding, assignments, now);
 
         List<Assignment> overdue = new ArrayList<>();
         List<Assignment> today = new ArrayList<>();
         List<Assignment> upcoming = new ArrayList<>();
         List<Assignment> submitted = new ArrayList<>();
+        List<Assignment> undated = new ArrayList<>();
         for (Assignment assignment : assignments) {
             DeadlineStatus status = DeadlineStatus.forAssignment(assignment, now.toInstant());
             if (!matchesStatus(filters.status, status)) {
                 continue;
             }
             LocalDate due = assignment.dueAt == null ? null : assignment.dueAt.atZone(now.getZone()).toLocalDate();
-            if (status == DeadlineStatus.OVERDUE) {
+            if (status == DeadlineStatus.SUBMITTED) {
+                submitted.add(assignment);
+            } else if (status == DeadlineStatus.OVERDUE) {
                 overdue.add(assignment);
+            } else if (due == null) {
+                undated.add(assignment);
             } else if (now.toLocalDate().equals(due)) {
                 today.add(assignment);
-            } else if (assignment.submitted && due != null && due.isBefore(now.toLocalDate())) {
-                submitted.add(assignment);
             } else {
                 upcoming.add(assignment);
             }
@@ -163,6 +170,7 @@ public final class AssignmentsFragment extends Fragment {
         addGroup(binding, activity, overdue, R.string.overdue, R.color.assignment_overdue_border, now);
         addGroup(binding, activity, today, R.string.assignment_today, R.color.assignment_today_border, now);
         addGroup(binding, activity, upcoming, R.string.assignment_upcoming, R.color.home_border, now);
+        addGroup(binding, activity, undated, R.string.assignment_no_due, R.color.home_border, now);
         addGroup(binding, activity, submitted, R.string.submitted, R.color.home_border, now);
         binding.assignmentEmpty.setVisibility(snapshot != null && binding.assignmentGroups.getChildCount() == 0
                 ? View.VISIBLE : View.GONE);
@@ -173,33 +181,16 @@ public final class AssignmentsFragment extends Fragment {
                 || (selected == DeadlineStatus.PENDING && status == DeadlineStatus.DUE_SOON);
     }
 
-    private void renderWeekly(FragmentAssignmentsBinding binding, List<Assignment> assignments, ZonedDateTime now) {
-        WeekFields week = WeekFields.of(Locale.getDefault());
-        LocalDate start = now.toLocalDate().with(week.dayOfWeek(), 1);
-        LocalDate end = start.plusWeeks(1);
+    private void renderCounts(FragmentAssignmentsBinding binding, List<Assignment> assignments, ZonedDateTime now) {
         EnumMap<DeadlineStatus, Integer> counts = new EnumMap<>(DeadlineStatus.class);
-        int total = 0;
-        for (Assignment item : assignments) {
-            if (item.dueAt == null) {
-                continue;
-            }
-            LocalDate due = item.dueAt.atZone(now.getZone()).toLocalDate();
-            if (!due.isBefore(start) && due.isBefore(end)) {
-                total++;
-                DeadlineStatus status = DeadlineStatus.forAssignment(item, now.toInstant());
-                counts.merge(status, 1, Integer::sum);
-            }
+        for (Assignment assignment : assignments) {
+            counts.merge(DeadlineStatus.forAssignment(assignment, now.toInstant()), 1, Integer::sum);
         }
-        int submitted = counts.getOrDefault(DeadlineStatus.SUBMITTED, 0);
-        int percent = total == 0 ? 0 : Math.round(submitted * 100f / total);
-        binding.weekTitle.setText(getString(R.string.assignment_week_completion, start.get(week.weekOfWeekBasedYear())));
-        binding.completion.setText(getString(R.string.assignment_completion_value, percent, submitted, total));
-        binding.weeklyProgress.setProgressCompat(percent, false);
         NumberFormat number = NumberFormat.getIntegerInstance();
         binding.pendingCount.setText(number.format(counts.getOrDefault(DeadlineStatus.PENDING, 0)));
         binding.soonCount.setText(number.format(counts.getOrDefault(DeadlineStatus.DUE_SOON, 0)));
         binding.overdueCount.setText(number.format(counts.getOrDefault(DeadlineStatus.OVERDUE, 0)));
-        binding.submittedCount.setText(number.format(submitted));
+        binding.submittedCount.setText(number.format(counts.getOrDefault(DeadlineStatus.SUBMITTED, 0)));
     }
 
     private void addGroup(FragmentAssignmentsBinding binding, MainActivity activity, List<Assignment> group,

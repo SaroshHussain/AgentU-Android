@@ -2,13 +2,8 @@ package com.agentu.app.ui.notes;
 
 import android.content.res.ColorStateList;
 import android.graphics.Rect;
-import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
-import android.text.SpannableStringBuilder;
-import android.text.Spanned;
-import android.text.style.BulletSpan;
-import android.text.style.StyleSpan;
 import android.view.View;
 import android.widget.TextView;
 
@@ -31,6 +26,7 @@ import com.agentu.app.utils.AgentUi;
 import com.agentu.app.viewmodel.DashboardViewModel;
 import com.agentu.app.viewmodel.DashboardViewModel.CacheState;
 import com.google.android.material.chip.Chip;
+import io.noties.markwon.Markwon;
 
 import java.text.BreakIterator;
 import java.time.ZoneId;
@@ -38,7 +34,6 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -79,6 +74,7 @@ public final class NotesViewerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedState) {
         FragmentNotesViewerBinding binding = FragmentNotesViewerBinding.bind(view);
         DashboardViewModel model = new ViewModelProvider(requireActivity()).get(DashboardViewModel.class);
+        Markwon markdown = Markwon.builder(requireContext()).build();
         binding.viewerBack.setOnClickListener(button -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         bindSections(binding);
         String noteId = AgentDetails.id(this);
@@ -87,7 +83,7 @@ public final class NotesViewerFragment extends Fragment {
             binding.viewerMissing.setVisibility(note == null ? View.VISIBLE : View.GONE);
             binding.viewerContent.setVisibility(note == null ? View.GONE : View.VISIBLE);
             if (note != null) {
-                renderContent(binding, note);
+                renderContent(binding, note, markdown);
             }
             renderDrive(binding, model, note);
         });
@@ -105,7 +101,7 @@ public final class NotesViewerFragment extends Fragment {
         });
         binding.viewerRetry.setOnClickListener(button -> {
             Note note = findNote(model.dashboard().getValue(), noteId);
-            if (note != null && note.driveState == DriveState.FAILED && !busy(model)) {
+            if (note != null && (note.driveState == DriveState.FAILED || (model.isRemote() && note.driveState == DriveState.LOCAL)) && !busy(model)) {
                 retryRequested = true;
                 model.retryDriveSave(note.id);
             }
@@ -147,7 +143,7 @@ public final class NotesViewerFragment extends Fragment {
         }
     }
 
-    private void renderContent(FragmentNotesViewerBinding binding, Note note) {
+    private void renderContent(FragmentNotesViewerBinding binding, Note note, Markwon markdown) {
         String course = value(note.course);
         Matcher code = COURSE_CODE.matcher(course);
         binding.viewerCourse.setText(code.find() ? code.group(1) : course);
@@ -161,16 +157,16 @@ public final class NotesViewerFragment extends Fragment {
                 : getString(R.string.library_source, note.sourceFile));
 
         NoteContent content = note.content;
-        binding.overviewBody.setText(sectionText(content == null ? null : content.overview));
-        binding.conceptsBody.setText(concepts(content == null ? "" : content.concepts));
-        renderDefinitions(binding, content == null ? "" : content.definitions);
-        binding.practicalBody.setText(sectionText(content == null ? null : content.example));
-        binding.summaryBody.setText(sectionText(content == null ? null : content.summary));
+        markdown.setMarkdown(binding.overviewBody, sectionText(content == null ? null : content.overview));
+        markdown.setMarkdown(binding.conceptsBody, sectionText(content == null ? null : content.concepts));
+        renderDefinitions(binding, content == null ? "" : content.definitions, markdown);
+        markdown.setMarkdown(binding.practicalBody, sectionText(content == null ? null : content.example));
+        markdown.setMarkdown(binding.summaryBody, sectionText(content == null ? null : content.summary));
     }
 
     private void renderDrive(FragmentNotesViewerBinding binding, DashboardViewModel model, @Nullable Note note) {
         boolean hasLink = note != null && isHttps(note.driveUrl);
-        boolean canRetry = note != null && note.driveState == DriveState.FAILED && !busy(model);
+        boolean canRetry = note != null && (note.driveState == DriveState.FAILED || (model.isRemote() && note.driveState == DriveState.LOCAL)) && !busy(model);
         binding.viewerOpenDrive.setEnabled(hasLink);
         binding.viewerOpenDrive.setAlpha(hasLink ? 1f : .55f);
         binding.viewerRetry.setEnabled(canRetry);
@@ -220,27 +216,7 @@ public final class NotesViewerFragment extends Fragment {
         return getResources().getQuantityString(R.plurals.viewer_read_time, minutes, minutes);
     }
 
-    private CharSequence concepts(@Nullable String text) {
-        List<String> entries = entries(text);
-        if (entries.isEmpty()) {
-            return sectionText(text);
-        }
-        int gap = getResources().getDimensionPixelSize(R.dimen.home_gap);
-        SpannableStringBuilder bullets = new SpannableStringBuilder();
-        for (String entry : entries) {
-            int start = bullets.length();
-            bullets.append(entry).append('\n');
-            bullets.setSpan(new BulletSpan(gap), start, bullets.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            int term = termSeparator(entry);
-            if (term > 0) {
-                bullets.setSpan(new StyleSpan(Typeface.BOLD), start, start + term + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            }
-        }
-        bullets.delete(bullets.length() - 1, bullets.length());
-        return bullets;
-    }
-
-    private void renderDefinitions(FragmentNotesViewerBinding binding, @Nullable String text) {
+    private void renderDefinitions(FragmentNotesViewerBinding binding, @Nullable String text, Markwon markdown) {
         binding.definitionCards.removeAllViews();
         List<String> cards = new ArrayList<>();
         for (String entry : entries(text)) {
@@ -260,9 +236,10 @@ public final class NotesViewerFragment extends Fragment {
             int separator = termSeparator(item);
             row.definitionTerm.setVisibility(separator >= 0 ? View.VISIBLE : View.GONE);
             if (separator >= 0) {
-                row.definitionTerm.setText(item.substring(0, separator));
+                markdown.setMarkdown(row.definitionTerm, item.substring(0, separator));
             }
-            row.definitionMeaning.setText(separator >= 0 ? item.substring(separator + 1).trim() : item);
+            markdown.setMarkdown(row.definitionMeaning,
+                    separator >= 0 ? item.substring(separator + 1).trim() : item);
             binding.definitionCards.addView(row.getRoot());
         }
     }
@@ -279,7 +256,7 @@ public final class NotesViewerFragment extends Fragment {
                 result.add(trimmed.substring(marker.end()).trim());
                 continue;
             }
-            BreakIterator sentences = BreakIterator.getSentenceInstance(Locale.getDefault());
+            java.text.BreakIterator sentences = java.text.BreakIterator.getSentenceInstance();
             sentences.setText(trimmed);
             for (int start = sentences.first(), end = sentences.next(); end != BreakIterator.DONE;
                     start = end, end = sentences.next()) {

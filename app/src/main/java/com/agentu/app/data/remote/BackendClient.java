@@ -20,7 +20,9 @@ public final class BackendClient {
                 .followRedirects(false)
                 .followSslRedirects(false)
                 .retryOnConnectionFailure(false)
-                .callTimeout(15, TimeUnit.SECONDS)
+                .connectTimeout(10, TimeUnit.SECONDS)
+                .readTimeout(90, TimeUnit.SECONDS)
+                .callTimeout(90, TimeUnit.SECONDS)
                 .build());
     }
 
@@ -34,8 +36,19 @@ public final class BackendClient {
         return body(api.exchange(config.url(Route.AUTH_EXCHANGE), new ApiDtos.GoogleCodeRequest(code)));
     }
 
+    public ApiDtos.SessionResponse session(String auth) {
+        return body(api.session(config.url(Route.SESSION), auth));
+    }
+
     public ApiDtos.DashboardResponse dashboard(String auth) {
         return body(api.dashboard(config.url(Route.DASHBOARD), auth));
+    }
+
+    public void refreshClassroom(String auth) {
+        var url = config.url(Route.REFRESH_CLASSROOM);
+        if (url != null) {
+            execute(api.refreshClassroom(url, auth));
+        }
     }
 
     public void refreshJobs(String auth) {
@@ -59,7 +72,11 @@ public final class BackendClient {
     }
 
     public void registerDevice(String auth, String token, boolean enabled) {
-        execute(api.registerDevice(config.url(Route.REGISTER_DEVICE), auth,
+        var url = config.url(Route.REGISTER_DEVICE);
+        if (url == null) {
+            throw new BackendFailure("Device registration is unavailable", 404);
+        }
+        execute(api.registerDevice(url, auth,
                 new ApiDtos.DeviceRegistrationRequest(token, enabled)));
     }
 

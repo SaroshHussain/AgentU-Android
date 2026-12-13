@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
@@ -5,6 +7,11 @@ plugins {
 fun buildConfigString(value: String): String =
     "\"" + value.replace("\\", "\\\\").replace("\"", "\\\"")
         .replace("\r", "\\r").replace("\n", "\\n").replace("\t", "\\t") + "\""
+
+val localAgentuConfig = providers.fileContents(rootProject.layout.projectDirectory.file("agentu.local.properties"))
+    .asText.orElse("").map { contents ->
+        Properties().apply { contents.reader().use { load(it) } }
+    }
 
 android {
     namespace = "com.agentu.app"
@@ -19,13 +26,39 @@ android {
         versionCode = 1
         versionName = "1.0"
 
+        val apiRoutes = mapOf(
+            "AUTH_EXCHANGE" to "api/auth/exchange",
+            "SESSION" to "api/auth/session",
+            "SIGN_OUT" to "api/signout",
+            "DASHBOARD" to "api/dashboard",
+            "REFRESH_JOBS" to "api/jobs/sync",
+            "REFRESH_CLASSROOM" to "api/sync",
+            "GENERATE_NOTES" to "api/notes",
+            "GENERATION_STATUS" to "api/notes/generation",
+            "RETRY_DRIVE" to "api/notes/drive-retry",
+        ).entries.joinToString(";") { (operation, path) -> "$operation=$path" }
+        val googleScopes = listOf(
+            "openid",
+            "email",
+            "profile",
+            "https://www.googleapis.com/auth/gmail.readonly",
+            "https://www.googleapis.com/auth/classroom.courses.readonly",
+            "https://www.googleapis.com/auth/classroom.coursework.me.readonly",
+            "https://www.googleapis.com/auth/classroom.courseworkmaterials.readonly",
+            "https://www.googleapis.com/auth/classroom.announcements.readonly",
+            "https://www.googleapis.com/auth/drive.file",
+            "https://www.googleapis.com/auth/drive.readonly",
+        ).joinToString(" ")
+        val defaults = mapOf("agentuBackendRoutes" to apiRoutes, "agentuGoogleScopes" to googleScopes)
         mapOf(
             "BACKEND_URL" to "agentuBackendUrl",
             "BACKEND_ROUTES" to "agentuBackendRoutes",
             "GOOGLE_SERVER_CLIENT_ID" to "agentuGoogleServerClientId",
             "GOOGLE_SCOPES" to "agentuGoogleScopes",
         ).forEach { (field, property) ->
-            buildConfigField("String", field, buildConfigString(providers.gradleProperty(property).orElse("").get()))
+            val localValue = localAgentuConfig.map { it.getProperty(property, defaults[property].orEmpty()) }
+            val value = providers.gradleProperty(property).orElse(localValue).get()
+            buildConfigField("String", field, buildConfigString(value))
         }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -64,6 +97,7 @@ dependencies {
     implementation(libs.retrofit.core)
     implementation(libs.retrofit.gson)
     implementation(libs.google.auth)
+    implementation(libs.markwon.core)
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler)
     implementation(libs.firebase.messaging)

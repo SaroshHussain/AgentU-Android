@@ -22,6 +22,8 @@ interface AgentApi {
 
     @GET Call<List<ApiDtos.Job>> jobs(@Url HttpUrl url, @Header("Authorization") String auth);
 
+    @POST Call<Void> refreshClassroom(@Url HttpUrl url, @Header("Authorization") String auth);
+
     @POST Call<Void> refreshJobs(@Url HttpUrl url, @Header("Authorization") String auth);
 
     @GET Call<List<ApiDtos.Course>> courses(@Url HttpUrl url, @Header("Authorization") String auth);

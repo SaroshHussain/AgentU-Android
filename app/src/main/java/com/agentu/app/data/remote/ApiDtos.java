@@ -21,6 +21,9 @@ public final class ApiDtos {
         @SerializedName("accessToken") public String accessToken;
         @SerializedName("expiresAt") public String expiresAt;
         @SerializedName("userId") public String userId;
+        @SerializedName("grantedScopes") public List<String> grantedScopes;
+        @SerializedName("displayName") public String displayName;
+        @SerializedName("email") public String email;
     }
 
     public static final class DashboardResponse {
@@ -59,6 +62,7 @@ public final class ApiDtos {
     }
 
     public static final class Material {
+        @SerializedName("lectureKey") public String lectureKey;
         @SerializedName("id") public String id;
         @SerializedName("courseId") public String courseId;
         @SerializedName("fileName") public String fileName;
@@ -67,6 +71,7 @@ public final class ApiDtos {
     }
 
     public static final class Note {
+        @SerializedName("materialId") public String materialId;
         @SerializedName("id") public String id;
         @SerializedName("title") public String title;
         @SerializedName("courseId") public String courseId;

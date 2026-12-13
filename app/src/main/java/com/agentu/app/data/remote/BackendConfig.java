@@ -5,6 +5,7 @@ import com.agentu.app.BuildConfig;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -14,7 +15,7 @@ import okhttp3.HttpUrl;
 public final class BackendConfig {
     public enum Route {
         AUTH_EXCHANGE, SESSION, SIGN_OUT, DASHBOARD, JOBS, REFRESH_JOBS, COURSES, ASSIGNMENTS, MATERIALS, NOTES,
-        GENERATE_NOTES, GENERATION_STATUS, RETRY_DRIVE, REGISTER_DEVICE
+        GENERATE_NOTES, GENERATION_STATUS, RETRY_DRIVE, REGISTER_DEVICE, REFRESH_CLASSROOM
     }
 
     private final HttpUrl baseUrl;
@@ -55,10 +56,20 @@ public final class BackendConfig {
                 return null;
             }
         }
-        if (!routes.keySet().containsAll(Arrays.asList(Route.values()))) {
+        var requiredRoutes = EnumSet.of(Route.AUTH_EXCHANGE, Route.SIGN_OUT, Route.DASHBOARD, Route.REFRESH_JOBS,
+                Route.GENERATE_NOTES, Route.GENERATION_STATUS, Route.RETRY_DRIVE);
+        if (!routes.keySet().containsAll(requiredRoutes)) {
             return null;
         }
         return new BackendConfig(base, routes, clientId.trim(), Arrays.asList(scopes.trim().split("\\s+")));
+    }
+
+    public static boolean hasCourseAccess(List<String> scopes) {
+        return scopes.contains("https://www.googleapis.com/auth/classroom.courses.readonly");
+    }
+
+    public static boolean hasClassroomAccess(List<String> scopes) {
+        return hasCourseAccess(scopes) && scopes.contains("https://www.googleapis.com/auth/classroom.coursework.me.readonly");
     }
 
     public boolean googleReady() {
@@ -79,6 +90,7 @@ public final class BackendConfig {
     }
 
     HttpUrl url(Route route) {
-        return baseUrl.resolve(routes.get(route));
+        String path = routes.get(route);
+        return path == null ? null : baseUrl.resolve(path);
     }
 }

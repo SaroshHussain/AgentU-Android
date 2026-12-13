@@ -30,4 +30,18 @@
         <item name="iconSize">16dp</item>
         <item name="iconGravity">textStart</item>
     </style>
+    <string name="library_back_to_folders">Back to folders</string>
+    <string name="library_sync_classroom">Sync Classroom</string>
+    <string name="library_refresh_notes">Refresh notes</string>
+    <string name="library_courses_hint">Browse your course folders</string>
+    <string name="library_lectures_hint">Open a lecture to find its study notes</string>
+    <string name="library_lecture_notes_hint">Study notes and lecture materials</string>
+    <string name="library_no_courses">Sync Classroom to load your course folders.</string>
+    <string name="library_no_lectures">This course has no available lectures yet.</string>
+    <string name="library_no_lecture_notes">This lecture has no notes or supported materials yet.</string>
+    <string name="library_course_folder">Course folder</string>
+    <string name="library_lecture_folder">Lecture folder</string>
+    <string name="library_generate_for_file">Generate study notes</string>
+    <string name="library_open_in_drive_action">Open in Drive</string>
+    <string name="library_generation_failed">Couldn’t generate this note. Check your Classroom and Drive permissions, then try again.</string>
 </resources>

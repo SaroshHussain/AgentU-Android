@@ -8,6 +8,10 @@ public final class BackendFailure extends RuntimeException {
         this.status = status;
     }
 
+    public int httpStatus() {
+        return status;
+    }
+
     public boolean requiresSignIn() {
         return status == 401;
     }

@@ -67,10 +67,48 @@ public class RemoteDashboardRepositoryTest {
     }
 
     @Test
+    public void jobWithoutEmploymentTypeDoesNotBreakTheDashboard() {
+        String job = "{\"id\":\"job\",\"title\":\"Developer\",\"company\":\"Example\","
+                + "\"type\":null,\"receivedAt\":\"2026-12-11T09:00:00Z\"}";
+        String dashboard = DASHBOARD.replace("\"jobs\":[]", "\"jobs\":[" + job + "]");
+        OkHttpClient transport = new OkHttpClient.Builder()
+                .addInterceptor(chain -> response(chain.request(), 200, dashboard)).build();
+
+        DashboardSnapshot snapshot = repository(transport).load();
+
+        assertEquals("", snapshot.jobs.get(0).type);
+        assertEquals("a", snapshot.assignments.get(0).id);
+    }
+
+    @Test
     public void expiredSessionIsDistinguishableFromAnUnavailableBackend() {
         OkHttpClient transport = new OkHttpClient.Builder()
                 .addInterceptor(chain -> response(chain.request(), 401, "{}")).build();
         assertTrue(assertThrows(BackendFailure.class, () -> repository(transport).load()).requiresSignIn());
+    }
+
+    @Test
+    public void initialLoadUsesSavedClassroomDataAndOnlyExplicitRefreshStartsSync() {
+        List<String> requests = new ArrayList<>();
+        OkHttpClient transport = new OkHttpClient.Builder().addInterceptor(chain -> {
+            Request request = chain.request();
+            requests.add(request.method() + " " + request.url().encodedPath());
+            if ("POST".equals(request.method())) {
+                return response(request, 200, "{}");
+            }
+            return response(request, 200, DASHBOARD);
+        }).build();
+        BackendConfig config = BackendConfig.parse("https://agentu.test/api/",
+                BackendConfigTest.routes(), "", "");
+        RemoteDashboardRepository repository = new RemoteDashboardRepository(
+                new BackendClient(config, transport), () -> "Bearer test-session", true);
+
+        repository.load();
+        assertEquals(Arrays.asList("GET /api/dashboard"), requests);
+
+        repository.refresh();
+        assertEquals(Arrays.asList("GET /api/dashboard", "POST /api/refresh_classroom",
+                "GET /api/dashboard"), requests);
     }
 
     private static RemoteDashboardRepository repository(OkHttpClient transport) {

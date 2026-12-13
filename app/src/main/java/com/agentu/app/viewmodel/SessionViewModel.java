@@ -3,6 +3,7 @@ package com.agentu.app.viewmodel;
 import android.app.Application;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
@@ -11,7 +12,9 @@ import androidx.lifecycle.MutableLiveData;
 
 import com.agentu.app.data.local.DemoSession;
 import com.agentu.app.data.remote.BackendConfig;
+import com.agentu.app.data.remote.BackendFailure;
 import com.agentu.app.data.remote.RemoteSession;
+import com.agentu.app.data.remote.RemoteSessionStorage;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -30,7 +33,62 @@ public final class SessionViewModel extends AndroidViewModel {
 
     public SessionViewModel(@NonNull Application application) {
         super(application);
-        executor.execute(() -> state.postValue((RemoteSession.active() != null || demoSession().isActive()) ? State.ACTIVE : State.SIGNED_OUT));
+        executor.execute(() -> {
+            if (RemoteSession.active() != null || demoSession().isActive()) {
+                state.postValue(State.ACTIVE);
+                return;
+            }
+            restoreSavedSession(application);
+        });
+    }
+
+    private void restoreSavedSession(Application application) {
+        String token;
+        try {
+            token = RemoteSessionStorage.load(application);
+        } catch (RuntimeException failure) {
+            Log.w("AgentUAuth", "Saved backend session could not be decrypted");
+            try {
+                RemoteSessionStorage.clear(application);
+            } catch (RuntimeException clearFailure) {
+                Log.w("AgentUAuth", "Unreadable backend session could not be removed from this device");
+            }
+            state.postValue(State.SIGNED_OUT);
+            return;
+        }
+        if (token == null) {
+            state.postValue(State.SIGNED_OUT);
+            return;
+        }
+        try {
+            RemoteSession restored = RemoteSession.restore(BackendConfig.configured(), token);
+            if (cleared) {
+                return;
+            }
+            main.post(() -> {
+                if (!cleared) {
+                    RemoteSession.activate(restored);
+                    grantedScopes = restored.grantedScopes();
+                    state.setValue(State.ACTIVE);
+                }
+            });
+        } catch (RuntimeException failure) {
+            if (failure instanceof BackendFailure && ((BackendFailure) failure).requiresSignIn()) {
+                try {
+                    RemoteSessionStorage.clear(application);
+                } catch (RuntimeException clearFailure) {
+                    Log.w("AgentUAuth", "Expired backend session could not be removed from this device");
+                }
+            }
+            if (failure instanceof BackendFailure) {
+                int status = ((BackendFailure) failure).httpStatus();
+                Log.w("AgentUAuth", status == 0 ? "Saved backend session could not be verified"
+                        : "Saved backend session returned HTTP " + status);
+            } else {
+                Log.w("AgentUAuth", "Saved backend session could not be restored");
+            }
+            state.postValue(State.SIGNED_OUT);
+        }
     }
 
     public LiveData<State> state() {
@@ -81,6 +139,7 @@ public final class SessionViewModel extends AndroidViewModel {
             return;
         }
         if (code == null || code.trim().isEmpty()) {
+            Log.w("AgentUAuth", "Google authorization returned no server code");
             googleAuthorizationFailed();
             return;
         }
@@ -99,14 +158,22 @@ public final class SessionViewModel extends AndroidViewModel {
                     }
                     return;
                 }
+                remote.persist(getApplication());
                 main.post(() -> {
                     if (!cleared) {
                         RemoteSession.activate(remote);
-                        grantedScopes = Collections.unmodifiableList(granted);
+                        grantedScopes = remote.grantedScopes();
                         state.setValue(State.CONNECT_ACCOUNTS);
                     }
                 });
             } catch (RuntimeException exception) {
+                if (exception instanceof BackendFailure) {
+                    int status = ((BackendFailure) exception).httpStatus();
+                    Log.w("AgentUAuth", status == 0 ? "Backend sign-in request could not complete"
+                            : "Backend sign-in returned HTTP " + status);
+                } else {
+                    Log.w("AgentUAuth", "Backend sign-in failed: " + exception.getClass().getSimpleName());
+                }
                 state.postValue(updating ? State.CONNECTION_ERROR : State.OAUTH_ERROR);
             }
         });
@@ -118,6 +185,11 @@ public final class SessionViewModel extends AndroidViewModel {
             RemoteSession remote = RemoteSession.detach();
             if (remote != null) {
                 grantedScopes = Collections.emptyList();
+                try {
+                    RemoteSessionStorage.clear(getApplication());
+                } catch (RuntimeException failure) {
+                    Log.w("AgentUAuth", "Saved backend session could not be removed from this device");
+                }
                 state.setValue(State.SIGNED_OUT);
                 executor.execute(remote::invalidate);
                 return;

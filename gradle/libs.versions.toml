@@ -18,11 +18,13 @@ firebaseMessaging = "25.0.2"
 
 retrofit = "3.0.0"
 googleAuth = "21.4.0"
+markwon = "4.6.2"
 
 [libraries]
 retrofit-core = { module = "com.squareup.retrofit2:retrofit", version.ref = "retrofit" }
 retrofit-gson = { module = "com.squareup.retrofit2:converter-gson", version.ref = "retrofit" }
 google-auth = { module = "com.google.android.gms:play-services-auth", version.ref = "googleAuth" }
+markwon-core = { module = "io.noties.markwon:core", version.ref = "markwon" }
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging", version.ref = "firebaseMessaging" }

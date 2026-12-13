@@ -22,7 +22,7 @@
     <string name="lecture_file">Select a lecture file</string>
     <string name="lecture_format">File type: %1$s</string>
     <string name="generation_hint">Choose a course and a PDF or PowerPoint lecture file.</string>
-    <string name="unsupported_lecture">This file type is unsupported. Choose a PDF or PPTX file.</string>
+    <string name="unsupported_lecture">This file type is unsupported. Choose a PDF, Word document, slide deck, spreadsheet, or text file.</string>
     <string name="generating_notes">Generating demo notes…</string>
     <string name="generation_failed">This lecture could not be read. Try a different file or retry.</string>
     <string name="generation_success">Your demo notes are ready.</string>

@@ -2,28 +2,28 @@
 
 **Status: Proposal for review by the Java Spring Boot team.** The operation names below identify Android configuration keys. The team must confirm the deployed URL, paths, authentication behavior, and JSON schema before enabling live access.
 
-The backend now serves the aggregate `GET /api/dashboard` response described
-below. This endpoint is account-scoped and covered by backend integration
-tests. Other proposed mobile operations still require the backend routes and
-payloads to be confirmed before live sign-in can provide every feature.
+The backend serves the account-scoped `GET /api/dashboard` response. Android
+uses `POST /api/sync` through `REFRESH_CLASSROOM` and `POST /api/jobs/sync`
+through `REFRESH_JOBS` when connected to the Spring Boot backend.
 
 The backend also exposes the Android notes flow at `POST /api/notes`,
 `GET /api/notes/generation?operationId=<task-id>`, and
 `POST /api/notes/drive-retry` with `{"noteId":"<uuid>"}`. The Drive adapter
-currently reports demo saves as local-only, not as a real Drive link.
+returns a Drive link after a successful upload in the `google-oauth` profile.
+The default profile reports demo saves as local-only.
 
 ## Client configuration
 
-Supply these non-secret Gradle properties through a local Gradle user configuration or a build environment.
+Supply these settings in `agentu.local.properties` at the Android project root or as Gradle properties in the build environment. Gradle properties take precedence.
 
 | Property | Expected value |
 | --- | --- |
 | `agentuBackendUrl` | Approved HTTPS base URL ending in `/`, including the API prefix if applicable |
-| `agentuBackendRoutes` | Semicolon-separated `OPERATION=relative/path` entries for all operations below |
+| `agentuBackendRoutes` | Optional override for the included Spring Boot route map. Use semicolon-separated `OPERATION=relative/path` entries |
 | `agentuGoogleServerClientId` | Approved **public** Google OAuth web application client ID for Spring Boot |
-| `agentuGoogleScopes` | Space-separated, approved Google scopes including `openid` |
+| `agentuGoogleScopes` | Optional override for the included Google scopes. Use space-separated, approved scopes including `openid` |
 
-Routes use relative path segments composed of letters, digits, underscores and hyphens. Confirm routes with that shape or update the mapper after agreement. Leading slashes, URL overrides, query text and dot segments are rejected. Each key must be supplied once. Android disables the Google entry point when the URL, route map or Google configuration is incomplete. The Retrofit client uses HTTPS, ignores redirects, does not replay mutation requests automatically, and applies a per-call timeout.
+Routes use relative path segments composed of letters, digits, underscores and hyphens. Confirm routes with that shape or update the mapper after agreement. Leading slashes, URL overrides, query text and dot segments are rejected. Each configured key must be supplied once. Android requires routes for exchange, sign-out, dashboard, job refresh, and note generation and retry. A debug build opens the connection preview when live configuration is incomplete. The Retrofit client uses HTTPS, ignores redirects, does not replay mutation requests automatically, and applies a per-call timeout.
 
 Demo mode uses its original Room database. The live repository holds an account-scoped snapshot in memory and retains its last successful response while that process and session remain active. Closing a live session or restarting the process discards the snapshot and bearer. The Android app keeps Google codes and backend access tokens out of SharedPreferences and Room.
 
@@ -51,7 +51,7 @@ Dates use ISO 8601 UTC instants. IDs are nonempty opaque strings, stable across 
 | `MATERIALS` | GET | Bearer header | 200 with an array of Lecture Material objects |
 | `NOTES` | GET | Bearer header | 200 with an array of Note objects |
 
-The current live repository uses the complete dashboard response to update the three tabs together. Refresh on Home or Assignments fetches the snapshot. Refresh on Jobs requests extraction, then fetches the latest available snapshot. The separate list interfaces support agreed future pagination or incremental updates. Confirm payload limits, pagination and job-refresh completion semantics before activation. Return `refreshedAt` as the last successful server sync or JSON null before the first sync.
+The current live repository uses the complete dashboard response to update the three tabs together. Refresh on Home or Assignments requests Classroom sync when the required scopes and route are configured, then fetches the snapshot. Refresh on Jobs requests extraction, then fetches the latest available snapshot. The separate list interfaces support agreed future pagination or incremental updates. Confirm payload limits, pagination and job-refresh completion semantics before activation. Return `refreshedAt` as the last successful server sync or JSON null before the first sync.
 
 | Object | Fields |
 | --- | --- |

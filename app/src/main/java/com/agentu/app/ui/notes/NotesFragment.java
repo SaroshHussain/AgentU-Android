@@ -1,15 +1,12 @@
 package com.agentu.app.ui.notes;
 
-import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
-import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -18,196 +15,211 @@ import com.agentu.app.MainActivity;
 import com.agentu.app.R;
 import com.agentu.app.data.model.DashboardSnapshot;
 import com.agentu.app.data.model.DashboardSnapshot.Note;
-import com.agentu.app.data.model.NoteContent;
+import com.agentu.app.data.model.LectureMaterial;
 import com.agentu.app.databinding.FragmentNotesLibraryBinding;
 import com.agentu.app.databinding.RowLibraryNoteBinding;
 import com.agentu.app.utils.AgentFilters;
+import com.agentu.app.utils.AgentUi;
 import com.agentu.app.viewmodel.DashboardViewModel;
-import com.google.android.material.chip.Chip;
 
-import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
-import java.util.LinkedHashSet;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-import java.util.stream.Collectors;
+import java.util.Map;
+import java.util.Objects;
 
 public final class NotesFragment extends Fragment {
-    private static final Pattern COURSE_CODE = Pattern.compile("^([A-Z]{2,10}[ -]?\\d{2,5}[A-Z]?)\\b");
+    private static final String COURSE = "course";
+    private static final String LECTURE = "lecture";
+
+    private String courseId;
+    private String lectureKey;
+    private String query = "";
+    private boolean requestedGeneration;
 
     public NotesFragment() {
         super(R.layout.fragment_notes_library);
     }
 
+    private static NotesFragment folder(String course, @Nullable String lecture) {
+        NotesFragment fragment = new NotesFragment();
+        Bundle args = new Bundle();
+        args.putString(COURSE, course);
+        args.putString(LECTURE, lecture);
+        fragment.setArguments(args);
+        return fragment;
+    }
+
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedState) {
-        FragmentNotesLibraryBinding binding = FragmentNotesLibraryBinding.bind(view);
-        MainActivity activity = (MainActivity) requireActivity();
-        DashboardViewModel model = new ViewModelProvider(activity).get(DashboardViewModel.class);
-        DashboardViewModel.Filters filters = model.noteFilters;
+        var binding = FragmentNotesLibraryBinding.bind(view);
+        var activity = (MainActivity) requireActivity();
+        var model = new ViewModelProvider(activity).get(DashboardViewModel.class);
+        if (getArguments() != null) {
+            courseId = getArguments().getString(COURSE);
+            lectureKey = getArguments().getString(LECTURE);
+        }
         ViewCompat.setAccessibilityHeading(binding.libraryHeading, true);
-        ViewCompat.setAccessibilityHeading(binding.recentHeading, true);
-        ViewCompat.setAccessibilityHeading(binding.allNotesHeading, true);
-        bindHeader(binding, activity, model.isRemote());
+        String student = getString(model.isRemote() ? R.string.live_student : R.string.demo_student);
+        binding.profile.setText(model.isRemote() ? student.substring(0, 1) : getString(R.string.avatar_initials));
+        binding.profile.setOnClickListener(button -> activity.openProfile());
+        activity.bindNotificationBell(binding.notifications, getViewLifecycleOwner());
+        binding.folderBack.setVisibility(courseId == null ? View.GONE : View.VISIBLE);
+        binding.folderBack.setOnClickListener(button -> activity.getOnBackPressedDispatcher().onBackPressed());
+        binding.folderSync.setVisibility(model.isRemote() ? View.VISIBLE : View.GONE);
+        binding.folderSync.setText(courseId == null ? R.string.library_sync_classroom : R.string.library_refresh_notes);
+        binding.folderSync.setOnClickListener(button -> {
+            if (courseId == null) {
+                model.refresh();
+            } else {
+                model.reloadSnapshot();
+            }
+        });
+        binding.createNote.setVisibility(courseId == null ? View.VISIBLE : View.GONE);
         binding.createNote.setOnClickListener(button -> activity.openDetail(new GenerateNotesFragment()));
 
-        Runnable render = () -> render(binding, activity, model.dashboard().getValue(), filters, model.isRemote());
-        binding.search.setText(filters.query);
+        Runnable render = () -> render(binding, activity, model, model.dashboard().getValue());
         binding.search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence text, int start, int before, int count) {
-                filters.query = text.toString();
+                query = text.toString();
                 render.run();
             }
             @Override public void afterTextChanged(Editable text) {}
         });
-
-        bindCourses(binding, model, null, filters, render);
-        model.dashboard().observe(getViewLifecycleOwner(), snapshot -> {
-            bindCourses(binding, model, snapshot, filters, render);
-            render.run();
-        });
+        model.dashboard().observe(getViewLifecycleOwner(), value -> render.run());
+        model.generation().observe(getViewLifecycleOwner(), value -> render.run());
+        if (model.isRemote() && model.dashboard().getValue() != null) {
+            model.reloadSnapshot();
+        }
+        render.run();
     }
 
-    private void bindHeader(FragmentNotesLibraryBinding binding, MainActivity activity, boolean remote) {
-        int studentLabel = remote ? R.string.live_student : R.string.demo_student;
-        String student = getString(studentLabel);
-        binding.profile.setText(remote ? student.substring(0, 1) : getString(R.string.avatar_initials));
-        activity.bindNotificationBell(binding.notifications, getViewLifecycleOwner());
-        binding.profile.setOnClickListener(avatar -> activity.openProfile());
-    }
-
-    private void bindCourses(FragmentNotesLibraryBinding binding, DashboardViewModel model,
-            DashboardSnapshot snapshot, DashboardViewModel.Filters filters, Runnable render) {
-        Set<String> courses = new LinkedHashSet<>();
-        courses.add("");
-        courses.addAll(model.courses());
-        if (snapshot != null) {
-            snapshot.notes.forEach(note -> courses.add(note.course));
-            if (!courses.contains(filters.course)) {
-                filters.course = "";
-            }
-        }
-        binding.courseChips.setOnCheckedStateChangeListener(null);
-        binding.courseChips.removeAllViews();
-        for (String course : courses) {
-            Chip chip = (Chip) getLayoutInflater().inflate(R.layout.view_assignment_chip, binding.courseChips, false);
-            chip.setId(View.generateViewId());
-            chip.setTag(course);
-            chip.setText(course.isEmpty() ? getString(R.string.library_all_courses) : courseLabel(course));
-            if (!course.isEmpty()) {
-                chip.setContentDescription(course);
-            }
-            binding.courseChips.addView(chip);
-            if (filters.course.equals(course)) {
-                binding.courseChips.check(chip.getId());
-            }
-        }
-        binding.courseChips.setOnCheckedStateChangeListener((group, ids) -> {
-            if (!ids.isEmpty()) {
-                filters.course = (String) group.findViewById(ids.get(0)).getTag();
-                render.run();
-            }
-        });
-    }
-
-    private void render(FragmentNotesLibraryBinding binding, MainActivity activity, DashboardSnapshot data,
-            DashboardViewModel.Filters filters, boolean remote) {
-        if (data == null) {
-            return;
-        }
-        binding.librarySummary.setText(summary(data.notes, remote));
-        List<Note> matches = data.notes.stream()
-                .filter(note -> AgentFilters.matchesCourse(filters.course, note.course))
-                .filter(note -> matchesQuery(note, filters.query))
-                .sorted(Comparator.comparing((Note note) -> note.createdAt).reversed())
-                .collect(Collectors.toList());
-
-        binding.latestNote.removeAllViews();
+    private void render(FragmentNotesLibraryBinding binding, MainActivity activity, DashboardViewModel model,
+                        @Nullable DashboardSnapshot snapshot) {
         binding.noteRows.removeAllViews();
-        binding.libraryEmpty.setVisibility(matches.isEmpty() ? View.VISIBLE : View.GONE);
-        binding.recentHeading.setVisibility(matches.isEmpty() ? View.GONE : View.VISIBLE);
-        binding.allNotesHeading.setVisibility(matches.size() > 1 ? View.VISIBLE : View.GONE);
-        if (matches.isEmpty()) {
+        var generation = model.generation().getValue();
+        boolean running = generation != null && generation.running;
+        boolean failed = requestedGeneration && generation != null && !running && generation.noteId == null;
+        binding.folderStatus.setVisibility(running || failed ? View.VISIBLE : View.GONE);
+        binding.folderStatus.setText(failed ? R.string.library_generation_failed : R.string.generating_notes_live);
+
+        var folders = new LinkedHashMap<>(model.courseFolders());
+        List<Note> notes = snapshot == null ? java.util.Collections.emptyList() : snapshot.notes;
+        notes.forEach(note -> folders.putIfAbsent(note.courseId, note.course));
+        List<LectureMaterial> materials = model.materials();
+        materials.forEach(material -> folders.putIfAbsent(material.courseId, material.course));
+
+        if (courseId == null) {
+            binding.libraryHeading.setText(R.string.library_heading);
+            binding.librarySummary.setText(R.string.library_courses_hint);
+            folders.forEach((id, name) -> {
+                if (AgentFilters.containsQuery(query, name)) {
+                    addRow(binding, name, getString(R.string.library_course_folder), "",
+                            () -> activity.openDetail(folder(id, null)));
+                }
+            });
+            showEmpty(binding, R.string.library_no_courses);
             return;
         }
-        addNote(binding.latestNote, matches.get(0), true, activity);
-        for (int i = 1; i < matches.size(); i++) {
-            addNote(binding.noteRows, matches.get(i), false, activity);
-        }
-    }
 
-    private String summary(List<Note> notes, boolean remote) {
-        String count = getResources().getQuantityString(R.plurals.library_guide_count, notes.size(), notes.size());
-        if (!remote) {
-            return getString(R.string.preview_detail, count, getString(R.string.library_demo_status));
-        }
-        long saved = notes.stream().filter(note -> note.driveState == Note.DriveState.SAVED).count();
-        String status = saved == 0 ? getString(R.string.library_no_drive_sync)
-                : saved == notes.size() ? getString(R.string.library_synced) : getString(R.string.library_saved_count, saved);
-        return getString(R.string.preview_detail, count, status);
-    }
-
-    private boolean matchesQuery(Note note, String query) {
-        if (AgentFilters.containsQuery(query, value(note.title), value(note.course), value(note.sourceFile))) {
-            return true;
-        }
-        NoteContent content = note.content;
-        return content != null && AgentFilters.containsQuery(query, value(content.overview), value(content.concepts),
-                value(content.definitions), value(content.example), value(content.summary));
-    }
-
-    private void addNote(LinearLayout parent, Note note, boolean featured, MainActivity activity) {
-        RowLibraryNoteBinding row = RowLibraryNoteBinding.inflate(getLayoutInflater(), parent, false);
-        if (featured) {
-            row.getRoot().setCardBackgroundColor(color(R.color.home_sage));
-            row.documentThumbnail.setImageResource(R.drawable.ic_library_document_featured);
-            row.noteTitle.setTextAppearance(R.style.AgentU_Home_Section);
-        }
-        String date = note.createdAt.atZone(ZoneId.systemDefault())
-                .format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault()));
-        row.noteMetadata.setText(getString(R.string.preview_detail, courseLabel(note.course), date));
-        row.noteTitle.setText(note.title);
-        row.noteSource.setText(value(note.sourceFile).isEmpty() ? getString(R.string.library_source_unavailable)
-                : getString(R.string.library_source, note.sourceFile));
-        bindDriveStatus(row, note.driveState, featured);
-        row.getRoot().setOnClickListener(button -> activity.openDetail(NotesViewerFragment.create(note.id)));
-        parent.addView(row.getRoot());
-    }
-
-    private void bindDriveStatus(RowLibraryNoteBinding row, Note.DriveState driveState, boolean featured) {
-        boolean saved = driveState == Note.DriveState.SAVED;
-        boolean failed = driveState == Note.DriveState.FAILED;
-        int label = saved ? (featured ? R.string.library_drive : R.string.library_saved)
-                : failed ? R.string.library_sync_failed
-                : driveState == Note.DriveState.DEMO_SAVED ? R.string.drive_saved : R.string.library_local;
-        int tint = color(failed ? R.color.home_amber_ink : saved ? R.color.home_forest : R.color.home_muted);
-        row.driveStatus.setText(label);
-        row.driveStatus.setTextColor(tint);
-        if (saved) {
-            row.driveStatus.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_assignment_cache, 0, 0, 0);
-            row.driveStatus.setCompoundDrawableTintList(ColorStateList.valueOf(tint));
-            if (featured) {
-                row.driveStatus.setBackgroundResource(R.drawable.bg_home_tile);
-                row.driveStatus.setBackgroundTintList(ColorStateList.valueOf(color(R.color.home_pale)));
+        String name = folders.getOrDefault(courseId, courseId);
+        var lectures = new LinkedHashMap<String, Lecture>();
+        for (LectureMaterial material : materials) {
+            if (courseId.equals(material.courseId)) {
+                lectures.computeIfAbsent(material.lectureKey, key -> new Lecture(material.topic)).materials.add(material);
             }
         }
+        for (Note note : notes) {
+            if (!courseId.equals(note.courseId)) {
+                continue;
+            }
+            Lecture parent = lectures.values().stream().filter(lecture -> lecture.materials.stream()
+                    .anyMatch(material -> matchesSource(note, material))).findFirst().orElse(null);
+            if (parent == null) {
+                parent = lectures.computeIfAbsent("note:" + note.id, key -> new Lecture(note.title));
+            }
+            parent.notes.add(note);
+        }
+
+        if (lectureKey == null) {
+            binding.libraryHeading.setText(name);
+            binding.librarySummary.setText(R.string.library_lectures_hint);
+            lectures.forEach((key, lecture) -> {
+                if (AgentFilters.containsQuery(query, lecture.title)
+                        || lecture.materials.stream().anyMatch(material -> AgentFilters.containsQuery(query, material.file))) {
+                    addRow(binding, lecture.title, getString(R.string.library_lecture_folder), "",
+                            () -> activity.openDetail(folder(courseId, key)));
+                }
+            });
+            showEmpty(binding, R.string.library_no_lectures);
+            return;
+        }
+
+        var lecture = lectures.get(lectureKey);
+        binding.libraryHeading.setText(lecture == null ? name : lecture.title);
+        binding.librarySummary.setText(R.string.library_lecture_notes_hint);
+        if (lecture != null) {
+            for (Note note : lecture.notes) {
+                if (!AgentFilters.containsQuery(query, note.title, note.sourceFile)) {
+                    continue;
+                }
+                boolean saved = note.driveState == Note.DriveState.SAVED && note.driveUrl != null;
+                addRow(binding, note.title, note.sourceFile, getString(saved
+                        ? R.string.library_open_in_drive_action : R.string.view_notes),
+                        saved ? () -> AgentUi.openHttps(requireContext(), note.driveUrl, R.string.drive_unavailable)
+                                : () -> activity.openDetail(NotesViewerFragment.create(note.id)));
+            }
+            for (LectureMaterial material : lecture.materials) {
+                if (lecture.notes.stream().anyMatch(note -> matchesSource(note, material))
+                        || !AgentFilters.containsQuery(query, material.file, material.topic)) {
+                    continue;
+                }
+                boolean supported = material.isSupported();
+                addRow(binding, material.file, material.type, getString(supported
+                        ? R.string.library_generate_for_file : R.string.unsupported_lecture),
+                        supported && !running ? () -> {
+                            requestedGeneration = true;
+                            model.generate(material);
+                        } : null);
+            }
+        }
+        showEmpty(binding, R.string.library_no_lecture_notes);
     }
 
-    private String courseLabel(String course) {
-        Matcher code = COURSE_CODE.matcher(value(course));
-        return code.find() ? code.group(1) : course;
+    private static boolean matchesSource(Note note, LectureMaterial material) {
+        return note.materialId == null ? Objects.equals(note.sourceFile, material.file)
+                : note.materialId.equals(material.id);
     }
 
-    private String value(String text) {
-        return text == null ? "" : text;
+    private void addRow(FragmentNotesLibraryBinding binding, String title, String info, String action,
+                        @Nullable Runnable click) {
+        var row = RowLibraryNoteBinding.inflate(getLayoutInflater(), binding.noteRows, false);
+        row.noteTitle.setText(title);
+        row.noteMetadata.setText(info);
+        row.noteSource.setText(action);
+        row.noteSource.setVisibility(action.isEmpty() ? View.GONE : View.VISIBLE);
+        row.driveStatus.setVisibility(View.GONE);
+        if (click != null) {
+            row.getRoot().setOnClickListener(view -> click.run());
+        }
+        row.getRoot().setClickable(click != null);
+        row.getRoot().setFocusable(click != null);
+        binding.noteRows.addView(row.getRoot());
     }
 
-    private int color(int id) {
-        return ContextCompat.getColor(requireContext(), id);
+    private void showEmpty(FragmentNotesLibraryBinding binding, int message) {
+        binding.libraryEmpty.setText(message);
+        binding.libraryEmpty.setVisibility(binding.noteRows.getChildCount() == 0 ? View.VISIBLE : View.GONE);
+    }
+
+    private static final class Lecture {
+        final String title;
+        final List<LectureMaterial> materials = new ArrayList<>();
+        final List<Note> notes = new ArrayList<>();
+
+        Lecture(String title) {
+            this.title = title;
+        }
     }
 }

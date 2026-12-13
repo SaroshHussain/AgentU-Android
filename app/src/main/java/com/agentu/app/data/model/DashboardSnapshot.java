@@ -61,10 +61,19 @@ public final class DashboardSnapshot {
         public final String title;
         public final String course;
         public final String sourceFile;
+        public final String courseId;
+        public final String materialId;
         public final Instant createdAt;
 
         public Note(String id, String title, String course, String sourceFile, Instant createdAt,
                 NoteContent content, DriveState driveState, String driveUrl) {
+            this(id, title, course, course, null, sourceFile, createdAt, content, driveState, driveUrl);
+        }
+
+        public Note(String id, String title, String courseId, String course, String materialId, String sourceFile,
+                Instant createdAt, NoteContent content, DriveState driveState, String driveUrl) {
+            this.courseId = courseId;
+            this.materialId = materialId;
             this.id = id;
             this.content = content;
             this.driveState = driveState;

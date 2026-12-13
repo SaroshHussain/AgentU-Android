@@ -40,17 +40,27 @@ final class RemoteMapper {
 
     static List<LectureMaterial> materials(List<ApiDtos.Material> wire, Map<String, String> courses) {
         return requiredList(wire).stream().map(item -> {
-            String type = "application/pdf".equals(item.mimeType) ? "PDF"
-                    : "application/vnd.openxmlformats-officedocument.presentationml.presentation"
-                            .equals(item.mimeType) ? "PPTX" : "Other";
-            return new LectureMaterial(required(item.id), course(courses, item.courseId),
-                    required(item.fileName), type, required(item.title), null);
+            String type;
+            switch (optional(item.mimeType)) {
+                case "application/pdf": type = "PDF"; break;
+                case "application/vnd.openxmlformats-officedocument.presentationml.presentation": type = "PPTX"; break;
+                case "application/vnd.openxmlformats-officedocument.wordprocessingml.document": type = "DOCX"; break;
+                case "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": type = "XLSX"; break;
+                case "text/plain":
+                case "text/markdown":
+                case "text/csv": type = "Text"; break;
+                default: type = "Other";
+            }
+            String title = required(item.title);
+            String lecture = optional(item.lectureKey).isEmpty() ? title : item.lectureKey;
+            return new LectureMaterial(required(item.id), item.courseId, course(courses, item.courseId), lecture,
+                    required(item.fileName), type, title, null);
         }).collect(Collectors.toList());
     }
 
     private static Job job(ApiDtos.Job item) {
         return new Job(required(item.id), required(item.title), required(item.company), optional(item.location),
-                required(item.type), instant(item.receivedAt), optional(item.summary), optional(item.skills),
+                optional(item.type), instant(item.receivedAt), optional(item.summary), optional(item.skills),
                 optional(item.originalEmail), item.applyUrl);
     }
 
@@ -74,8 +84,8 @@ final class RemoteMapper {
             default: throw malformed();
         }
         ApiDtos.NoteSections sections = item.content;
-        return new Note(required(item.id), required(item.title), course(courses, item.courseId),
-                required(item.sourceFile), instant(item.createdAt),
+        return new Note(required(item.id), required(item.title), item.courseId, course(courses, item.courseId),
+                item.materialId, required(item.sourceFile), instant(item.createdAt),
                 new NoteContent(required(sections.overview), required(sections.concepts), required(sections.definitions),
                         required(sections.example), required(sections.summary)), status, item.driveUrl);
     }

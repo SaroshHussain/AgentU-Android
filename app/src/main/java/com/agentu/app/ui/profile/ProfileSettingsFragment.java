@@ -118,7 +118,8 @@ public final class ProfileSettingsFragment extends Fragment {
 
     private void bindConnections(FragmentProfileSettingsBinding binding, @Nullable RemoteSession remote) {
         BackendConfig config = remote == null ? null : BackendConfig.configured();
-        bindStatus(binding.classroomStatus, remote, config, scope -> scope.startsWith(GOOGLE_SCOPE + "classroom."));
+        binding.classroomStatus.setText(remote != null && BackendConfig.hasClassroomAccess(remote.grantedScopes())
+                ? R.string.connect_granted : R.string.connect_unverified);
         bindStatus(binding.gmailStatus, remote, config, scope -> scope.equals(GOOGLE_SCOPE + "gmail.readonly")
                 || scope.equals(GOOGLE_SCOPE + "gmail.modify") || scope.equals("https://mail.google.com/"));
         bindStatus(binding.driveStatus, remote, config, scope -> scope.equals(GOOGLE_SCOPE + "drive")
