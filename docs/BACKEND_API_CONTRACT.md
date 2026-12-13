@@ -2,6 +2,16 @@
 
 **Status: Proposal for review by the Java Spring Boot team.** The operation names below identify Android configuration keys. The team must confirm the deployed URL, paths, authentication behavior, and JSON schema before enabling live access.
 
+The backend now serves the aggregate `GET /api/dashboard` response described
+below. This endpoint is account-scoped and covered by backend integration
+tests. Other proposed mobile operations still require the backend routes and
+payloads to be confirmed before live sign-in can provide every feature.
+
+The backend also exposes the Android notes flow at `POST /api/notes`,
+`GET /api/notes/generation?operationId=<task-id>`, and
+`POST /api/notes/drive-retry` with `{"noteId":"<uuid>"}`. The Drive adapter
+currently reports demo saves as local-only, not as a real Drive link.
+
 ## Client configuration
 
 Supply these non-secret Gradle properties through a local Gradle user configuration or a build environment.
