@@ -1,4 +1,6 @@
 <resources>
+    <dimen name="viewer_table_border_width">1dp</dimen>
+    <dimen name="viewer_table_cell_padding">8dp</dimen>
     <string name="viewer_synced">Synced to Drive</string>
     <string name="viewer_saving">Saving to Drive…</string>
     <string name="viewer_concepts">Key concepts</string>

@@ -49,6 +49,8 @@
                 <TextView android:id="@+id/conceptsBody" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Body"  android:layout_marginTop="5dp"/>
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="@dimen/home_section_gap" android:background="@color/home_border" android:importantForAccessibility="no"/>
                     <TextView android:id="@+id/definitionsHeading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Viewer.Section" android:text="@string/definitions" />
+                    <TextView android:id="@+id/definitionMarkdown" android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp" android:textAppearance="@style/AgentU.Viewer.Body" android:visibility="gone"/>
                     <LinearLayout android:id="@+id/definitionCards" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
                         android:layout_marginTop="5dp"/>
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="@dimen/home_section_gap" android:background="@color/home_border" android:importantForAccessibility="no"/>

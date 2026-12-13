@@ -98,6 +98,7 @@ dependencies {
     implementation(libs.retrofit.gson)
     implementation(libs.google.auth)
     implementation(libs.markwon.core)
+    implementation(libs.markwon.tables)
     implementation(libs.room.runtime)
     annotationProcessor(libs.room.compiler)
     implementation(libs.firebase.messaging)

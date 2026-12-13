@@ -27,6 +27,8 @@ import com.agentu.app.viewmodel.DashboardViewModel;
 import com.agentu.app.viewmodel.DashboardViewModel.CacheState;
 import com.google.android.material.chip.Chip;
 import io.noties.markwon.Markwon;
+import io.noties.markwon.ext.tables.TablePlugin;
+import io.noties.markwon.ext.tables.TableTheme;
 
 import java.text.BreakIterator;
 import java.time.ZoneId;
@@ -42,6 +44,8 @@ public final class NotesViewerFragment extends Fragment {
     private static final String RETRY_REQUESTED = "viewer_retry_requested";
     private static final Pattern COURSE_CODE = Pattern.compile("^([A-Z]{2,10}[ -]?\\d{2,5}[A-Z]?)\\b");
     private static final Pattern LIST_MARKER = Pattern.compile("^(?:[•*–-]\\s+|\\d+[.)]\\s+)");
+    private static final Pattern TABLE_SEPARATOR =
+            Pattern.compile("^\\|?\\s*:?-{3,}:?\\s*(?:\\|\\s*:?-{3,}:?\\s*)+\\|?$");
 
     private int selectedSection;
     private boolean retryRequested;
@@ -74,7 +78,7 @@ public final class NotesViewerFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedState) {
         FragmentNotesViewerBinding binding = FragmentNotesViewerBinding.bind(view);
         DashboardViewModel model = new ViewModelProvider(requireActivity()).get(DashboardViewModel.class);
-        Markwon markdown = Markwon.builder(requireContext()).build();
+        Markwon markdown = markdownRenderer();
         binding.viewerBack.setOnClickListener(button -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         bindSections(binding);
         String noteId = AgentDetails.id(this);
@@ -164,6 +168,24 @@ public final class NotesViewerFragment extends Fragment {
         markdown.setMarkdown(binding.summaryBody, sectionText(content == null ? null : content.summary));
     }
 
+    private Markwon markdownRenderer() {
+        int border = ContextCompat.getColor(requireContext(), R.color.home_border);
+        int header = ContextCompat.getColor(requireContext(), R.color.home_sage);
+        int odd = ContextCompat.getColor(requireContext(), R.color.white);
+        int even = ContextCompat.getColor(requireContext(), R.color.home_pale);
+        TableTheme tableTheme = TableTheme.emptyBuilder()
+                .tableBorderColor(border)
+                .tableBorderWidth(getResources().getDimensionPixelSize(R.dimen.viewer_table_border_width))
+                .tableCellPadding(getResources().getDimensionPixelSize(R.dimen.viewer_table_cell_padding))
+                .tableHeaderRowBackgroundColor(header)
+                .tableOddRowBackgroundColor(odd)
+                .tableEvenRowBackgroundColor(even)
+                .build();
+        return Markwon.builder(requireContext())
+                .usePlugin(TablePlugin.create(tableTheme))
+                .build();
+    }
+
     private void renderDrive(FragmentNotesViewerBinding binding, DashboardViewModel model, @Nullable Note note) {
         boolean hasLink = note != null && isHttps(note.driveUrl);
         boolean canRetry = note != null && (note.driveState == DriveState.FAILED || (model.isRemote() && note.driveState == DriveState.LOCAL)) && !busy(model);
@@ -218,6 +240,13 @@ public final class NotesViewerFragment extends Fragment {
 
     private void renderDefinitions(FragmentNotesViewerBinding binding, @Nullable String text, Markwon markdown) {
         binding.definitionCards.removeAllViews();
+        boolean hasTable = containsMarkdownTable(text);
+        binding.definitionMarkdown.setVisibility(hasTable ? View.VISIBLE : View.GONE);
+        binding.definitionCards.setVisibility(hasTable ? View.GONE : View.VISIBLE);
+        if (hasTable) {
+            markdown.setMarkdown(binding.definitionMarkdown, value(text));
+            return;
+        }
         List<String> cards = new ArrayList<>();
         for (String entry : entries(text)) {
             if (termSeparator(entry) >= 0 || cards.isEmpty()) {
@@ -242,6 +271,16 @@ public final class NotesViewerFragment extends Fragment {
                     separator >= 0 ? item.substring(separator + 1).trim() : item);
             binding.definitionCards.addView(row.getRoot());
         }
+    }
+
+    private boolean containsMarkdownTable(@Nullable String text) {
+        String[] lines = value(text).split("\\R");
+        for (int i = 0; i + 1 < lines.length; i++) {
+            if (lines[i].contains("|") && TABLE_SEPARATOR.matcher(lines[i + 1].trim()).matches()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private List<String> entries(@Nullable String text) {
