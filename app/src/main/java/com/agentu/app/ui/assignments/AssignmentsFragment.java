@@ -2,10 +2,6 @@ package com.agentu.app.ui.assignments;
 
 import android.content.Intent;
 import android.content.res.ColorStateList;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.os.Handler;
-import android.os.Looper;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -15,8 +11,6 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
-import androidx.lifecycle.Lifecycle;
-import androidx.lifecycle.LifecycleOwner;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.agentu.app.MainActivity;
@@ -31,11 +25,11 @@ import com.agentu.app.databinding.RowAssignmentGroupedBinding;
 import com.agentu.app.ui.auth.LoginActivity;
 import com.agentu.app.utils.AgentFilters;
 import com.agentu.app.utils.AgentUi;
+import com.agentu.app.utils.ProfileAvatar;
 import com.agentu.app.viewmodel.DashboardViewModel;
 import com.agentu.app.viewmodel.DashboardViewModel.CacheState;
 import com.google.android.material.chip.Chip;
 
-import java.io.IOException;
 import java.text.NumberFormat;
 import java.time.Duration;
 import java.time.Instant;
@@ -51,22 +45,12 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import okhttp3.HttpUrl;
-import okhttp3.OkHttpClient;
-import okhttp3.Request;
-import okhttp3.Response;
 
 public final class AssignmentsFragment extends Fragment {
-    private static final OkHttpClient PHOTO_CLIENT = new OkHttpClient.Builder()
-            .callTimeout(8, TimeUnit.SECONDS)
-            .followRedirects(false)
-            .build();
     private static final DeadlineStatus[] FILTERS = {
             DeadlineStatus.ALL, DeadlineStatus.PENDING, DeadlineStatus.OVERDUE, DeadlineStatus.SUBMITTED
     };
@@ -92,7 +76,7 @@ public final class AssignmentsFragment extends Fragment {
                 new Intent(activity, LoginActivity.class).putExtra(LoginActivity.REVIEW_CONNECTIONS, true)));
         binding.assignmentSync.setOnClickListener(button -> model.retryCache());
 
-        Runnable render = () -> render(binding, activity, model.dashboard().getValue(), filters);
+        Runnable render = () -> render(binding, activity, model, model.dashboard().getValue(), filters);
         bindChips(binding, filters, render);
         bindCourses(binding, model, null, filters, render);
         model.dashboard().observe(getViewLifecycleOwner(), snapshot -> {
@@ -107,49 +91,10 @@ public final class AssignmentsFragment extends Fragment {
 
     private void setupHeader(FragmentAssignmentsBinding binding, MainActivity activity, boolean remote) {
         RemoteSession session = remote ? RemoteSession.active() : null;
-        String name = session == null ? null : session.displayName();
         String initials = remote ? getString(R.string.live_student) : getString(R.string.avatar_initials);
-        if (remote) {
-            String label = name == null || name.trim().isEmpty() ? initials : name.trim();
-            initials = label.substring(0, label.offsetByCodePoints(0, 1)).toUpperCase(Locale.getDefault());
-        }
-        binding.profileInitials.setText(initials);
-        LifecycleOwner owner = getViewLifecycleOwner();
-        if (session != null && session.photoUrl() != null) {
-            Handler main = new Handler(Looper.getMainLooper());
-            CompletableFuture.supplyAsync(() -> loadProfilePhoto(session.photoUrl())).thenAccept(photo -> {
-                if (photo != null) {
-                    main.post(() -> {
-                        if (owner.getLifecycle().getCurrentState() != Lifecycle.State.DESTROYED
-                                && RemoteSession.active() == session) {
-                            binding.profilePhoto.setImageBitmap(photo);
-                            binding.profilePhoto.setVisibility(View.VISIBLE);
-                            binding.profileInitials.setVisibility(View.GONE);
-                        }
-                    });
-                }
-            });
-        }
-        activity.bindNotificationBell(binding.notifications, owner);
-        binding.profile.setOnClickListener(avatar -> activity.openProfile());
-    }
-
-    private static Bitmap loadProfilePhoto(String rawUrl) {
-        HttpUrl url = HttpUrl.parse(rawUrl);
-        if (url == null || !url.isHttps() || !url.host().endsWith(".googleusercontent.com")
-                || !url.username().isEmpty() || !url.password().isEmpty()) {
-            return null;
-        }
-        try (Response response = PHOTO_CLIENT.newCall(new Request.Builder().url(url).build()).execute()) {
-            if (!response.isSuccessful() || response.body() == null) {
-                return null;
-            }
-            int limit = 512 * 1024;
-            byte[] data = response.peekBody(limit + 1L).bytes();
-            return data.length > limit ? null : BitmapFactory.decodeByteArray(data, 0, data.length);
-        } catch (IOException ignored) {
-            return null;
-        }
+        ProfileAvatar.bind(binding.profile, binding.profileInitials, binding.profilePhoto, initials,
+                getViewLifecycleOwner());
+        activity.bindNotificationBell(binding.notifications, getViewLifecycleOwner());
     }
 
     private void bindChips(FragmentAssignmentsBinding binding, DashboardViewModel.Filters filters, Runnable render) {
@@ -180,7 +125,6 @@ public final class AssignmentsFragment extends Fragment {
             DashboardViewModel.Filters filters, Runnable render) {
         Set<String> courses = new LinkedHashSet<>(model.activeCourses());
         if (snapshot != null) {
-            snapshot.assignments.forEach(item -> courses.add(item.course));
             if (!courses.contains(filters.course)) {
                 filters.course = "";
             }
@@ -196,9 +140,12 @@ public final class AssignmentsFragment extends Fragment {
         });
     }
 
-    private void render(FragmentAssignmentsBinding binding, MainActivity activity, DashboardSnapshot snapshot,
+    private void render(FragmentAssignmentsBinding binding, MainActivity activity, DashboardViewModel model,
+            DashboardSnapshot snapshot,
             DashboardViewModel.Filters filters) {
+        Set<String> enrolledCourses = new LinkedHashSet<>(model.activeCourses());
         List<Assignment> assignments = snapshot == null ? new ArrayList<>() : snapshot.assignments.stream()
+                .filter(item -> enrolledCourses.contains(item.course))
                 .filter(item -> AgentFilters.matchesCourse(filters.course, item.course))
                 .sorted(Comparator.comparing(item -> item.dueAt, Comparator.nullsLast(Comparator.naturalOrder())))
                 .collect(Collectors.toList());

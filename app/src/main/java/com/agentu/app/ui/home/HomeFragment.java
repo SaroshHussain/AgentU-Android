@@ -29,6 +29,7 @@ import com.agentu.app.ui.jobs.JobDetailsFragment;
 import com.agentu.app.ui.notes.GenerateNotesFragment;
 import com.agentu.app.ui.notes.NotesViewerFragment;
 import com.agentu.app.utils.AgentUi;
+import com.agentu.app.utils.ProfileAvatar;
 import com.agentu.app.viewmodel.DashboardViewModel;
 
 import java.text.NumberFormat;
@@ -58,10 +59,10 @@ public final class HomeFragment extends Fragment {
                 : now.getHour() < 18 ? R.string.home_afternoon : R.string.home_evening;
         binding.greeting.setText(getString(R.string.home_greeting,
                 now.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())), getString(period), student));
-        binding.profile.setText(model.isRemote() ? student.substring(0, 1) : getString(R.string.avatar_initials));
+        ProfileAvatar.bind(binding.profile, binding.profileInitials, binding.profilePhoto,
+                getString(model.isRemote() ? R.string.live_student : R.string.avatar_initials), getViewLifecycleOwner());
         ViewCompat.setAccessibilityHeading(binding.homeHeadline, true);
         activity.bindNotificationBell(binding.notifications, getViewLifecycleOwner());
-        binding.profile.setOnClickListener(avatar -> activity.openProfile());
         action(binding.generateFromHome, () -> activity.openDetail(new GenerateNotesFragment()));
         action(binding.pendingCard, () -> activity.openTab(R.id.tab_assignments));
         action(binding.jobsCard, () -> activity.openTab(R.id.tab_jobs));

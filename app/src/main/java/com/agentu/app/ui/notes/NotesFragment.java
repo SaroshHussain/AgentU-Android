@@ -20,6 +20,7 @@ import com.agentu.app.databinding.FragmentNotesLibraryBinding;
 import com.agentu.app.databinding.RowLibraryNoteBinding;
 import com.agentu.app.utils.AgentFilters;
 import com.agentu.app.utils.AgentUi;
+import com.agentu.app.utils.ProfileAvatar;
 import com.agentu.app.viewmodel.DashboardViewModel;
 
 import java.util.ArrayList;
@@ -61,8 +62,8 @@ public final class NotesFragment extends Fragment {
         }
         ViewCompat.setAccessibilityHeading(binding.libraryHeading, true);
         String student = getString(model.isRemote() ? R.string.live_student : R.string.demo_student);
-        binding.profile.setText(model.isRemote() ? student.substring(0, 1) : getString(R.string.avatar_initials));
-        binding.profile.setOnClickListener(button -> activity.openProfile());
+        ProfileAvatar.bind(binding.profile, binding.profileInitials, binding.profilePhoto,
+                student, getViewLifecycleOwner());
         activity.bindNotificationBell(binding.notifications, getViewLifecycleOwner());
         binding.folderBack.setVisibility(courseId == null ? View.GONE : View.VISIBLE);
         binding.folderBack.setOnClickListener(button -> activity.getOnBackPressedDispatcher().onBackPressed());

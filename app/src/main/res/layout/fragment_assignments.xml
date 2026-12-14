@@ -16,6 +16,7 @@
                 android:layout_height="@dimen/touch_target" android:contentDescription="@string/notifications"/>
             <FrameLayout android:id="@+id/profile" android:layout_width="@dimen/touch_target"
                 android:layout_height="@dimen/touch_target" android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:layout_marginStart="@dimen/home_gap"
                 android:contentDescription="@string/profile" android:clickable="true" android:focusable="true">
                 <TextView android:id="@+id/profileInitials" android:layout_width="@dimen/assignment_header_control_size"
                     android:layout_height="@dimen/assignment_header_control_size" android:layout_gravity="center"

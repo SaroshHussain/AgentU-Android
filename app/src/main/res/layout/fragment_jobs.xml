@@ -13,11 +13,14 @@
             <com.google.android.material.button.MaterialButton android:id="@+id/notifications"
                 style="@style/AgentU.Home.Notification" android:layout_width="@dimen/touch_target"
                 android:layout_height="@dimen/touch_target" android:contentDescription="@string/notifications"/>
-            <TextView android:id="@+id/profile" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
-                android:layout_marginStart="@dimen/home_gap" android:background="@drawable/bg_home_avatar"
-                android:foreground="?attr/selectableItemBackgroundBorderless" android:gravity="center"
-                android:contentDescription="@string/profile" android:textAppearance="@style/AgentU.Home.Section"
-                android:clickable="true" android:focusable="true" />
+            <FrameLayout android:id="@+id/profile" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
+                android:layout_marginStart="@dimen/home_gap" android:foreground="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/profile" android:clickable="true" android:focusable="true">
+                <TextView android:id="@+id/profileInitials" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center"
+                    android:background="@drawable/bg_home_avatar" android:gravity="center" android:textAppearance="@style/AgentU.Home.Section" />
+                <ImageView android:id="@+id/profilePhoto" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center"
+                    android:background="@drawable/bg_home_avatar" android:clipToOutline="true" android:scaleType="centerCrop" android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
         <com.google.android.material.button.MaterialButton android:id="@+id/refreshJobs"
             style="@style/AgentU.Jobs.Sync" android:layout_width="wrap_content" android:layout_height="wrap_content"
