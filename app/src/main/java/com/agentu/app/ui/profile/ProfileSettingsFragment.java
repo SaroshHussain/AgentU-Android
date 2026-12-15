@@ -26,9 +26,9 @@ import com.agentu.app.notifications.DeviceRegistration;
 import com.agentu.app.notifications.ReminderNotifications;
 import com.agentu.app.utils.AgentUi;
 import com.agentu.app.utils.HoverAlertDialogBuilder;
+import com.agentu.app.utils.ProfileAvatar;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.function.Predicate;
 
 public final class ProfileSettingsFragment extends Fragment {
@@ -53,11 +53,12 @@ public final class ProfileSettingsFragment extends Fragment {
         UserPreferences preferences = new UserPreferences(activity);
         RemoteSession remote = RemoteSession.active();
 
-        ViewCompat.setAccessibilityHeading(binding.profileHeading, true);
         ViewCompat.setAccessibilityHeading(binding.servicesHeading, true);
         ViewCompat.setAccessibilityHeading(binding.preferencesHeading, true);
-        binding.profileBack.setOnClickListener(button -> activity.getOnBackPressedDispatcher().onBackPressed());
         bindIdentity(binding, remote);
+        ProfileAvatar.bind(binding.profileAvatar, binding.profilePhoto,
+                getString(remote == null ? R.string.avatar_initials : R.string.live_student),
+                getViewLifecycleOwner());
         bindConnections(binding, remote);
 
         binding.autoSyncSwitch.setEnabled(false);
@@ -92,7 +93,6 @@ public final class ProfileSettingsFragment extends Fragment {
     private void bindIdentity(FragmentProfileSettingsBinding binding, @Nullable RemoteSession remote) {
         if (remote == null) {
             binding.profileName.setText(R.string.demo_student);
-            binding.profileAvatar.setText(R.string.avatar_initials);
             binding.profileUniversity.setText(R.string.profile_demo_identity);
             return;
         }
@@ -101,19 +101,7 @@ public final class ProfileSettingsFragment extends Fragment {
         binding.profileName.setText(name == null || name.trim().isEmpty() ? getString(R.string.live_student) : name);
         binding.profileEmail.setText(email == null || email.trim().isEmpty()
                 ? getString(R.string.profile_email_unknown) : email);
-        binding.profileUniversity.setText(R.string.profile_university_unknown);
-        String avatarSource = name != null && !name.trim().isEmpty() ? name
-                : email != null && !email.trim().isEmpty() ? email : getString(R.string.live_student);
-        String[] words = avatarSource.trim().split("\\s+");
-        String initials = initial(words[0]);
-        if (words.length > 1) {
-            initials += initial(words[words.length - 1]);
-        }
-        binding.profileAvatar.setText(initials.toUpperCase(Locale.getDefault()));
-    }
-
-    private static String initial(String word) {
-        return word.substring(0, Character.charCount(word.codePointAt(0)));
+        binding.profileUniversity.setText(R.string.workspace_university);
     }
 
     private void bindConnections(FragmentProfileSettingsBinding binding, @Nullable RemoteSession remote) {

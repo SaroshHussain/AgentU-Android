@@ -47,6 +47,7 @@ public final class ApiDtos {
         @SerializedName("skills") public String skills;
         @SerializedName("originalEmail") public String originalEmail;
         @SerializedName("applyUrl") public String applyUrl;
+        @SerializedName("recordType") public String recordType;
     }
 
     public static final class Course {

@@ -30,6 +30,10 @@ public interface DashboardRepository {
         courses().forEach(name -> folders.put(name, name));
         return folders;
     }
+    default Map<String, String> enrolledCourseFolders() {
+        return courseFolders();
+    }
+
     List<LectureMaterial> materials();
     String generateNote(String materialId);
     boolean retryDriveSave(String noteId);

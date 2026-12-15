@@ -8,7 +8,6 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.ViewCompat;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -64,8 +63,6 @@ public final class GenerateNotesFragment extends Fragment {
         if (savedState == null && course.isEmpty()) {
             model.clearGenerationResult();
         }
-        ViewCompat.setAccessibilityHeading(binding.headline, true);
-        binding.generationBack.setOnClickListener(button -> activity.getOnBackPressedDispatcher().onBackPressed());
         binding.materialSource.setText(model.isRemote() ? R.string.generator_from_classroom : R.string.generator_from_demo);
 
         bindCourses(binding);

@@ -2,11 +2,8 @@ package com.agentu.app;
 
 import android.app.NotificationManager;
 import android.content.Intent;
-import android.content.res.ColorStateList;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
 import android.widget.Toast;
 
 import androidx.activity.OnBackPressedCallback;
@@ -20,17 +17,19 @@ import androidx.fragment.app.FragmentManager;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.agentu.app.databinding.ActivityMainBinding;
+import com.agentu.app.ui.assignments.AssignmentDetailsFragment;
 import com.agentu.app.ui.assignments.AssignmentsFragment;
 import com.agentu.app.ui.auth.LoginActivity;
 import com.agentu.app.ui.home.HomeFragment;
+import com.agentu.app.ui.jobs.JobDetailsFragment;
 import com.agentu.app.ui.jobs.JobsFragment;
+import com.agentu.app.ui.notes.GenerateNotesFragment;
 import com.agentu.app.ui.notes.NotesFragment;
+import com.agentu.app.ui.notes.NotesViewerFragment;
 import com.agentu.app.notifications.DeviceRegistration;
 import com.agentu.app.notifications.ReminderSettings;
 import com.agentu.app.ui.notifications.NotificationsFragment;
 import com.agentu.app.viewmodel.NotificationsViewModel;
-import com.google.android.material.button.MaterialButton;
-import androidx.lifecycle.LifecycleOwner;
 import com.agentu.app.ui.profile.ProfileSettingsFragment;
 import com.agentu.app.utils.MouseHoverFeedback;
 import com.agentu.app.utils.SystemBars;
@@ -52,13 +51,6 @@ public final class MainActivity extends AppCompatActivity {
     private boolean offline;
     private ConnectivityStatus connectivity;
     private ReminderSettings reminders;
-    private boolean workspaceNavigation;
-    private Drawable defaultNavigationBackground;
-    private Drawable defaultMainBackground;
-    private ColorStateList defaultNavigationIcons;
-    private ColorStateList defaultNavigationText;
-    private ColorStateList defaultNavigationIndicator;
-    private int defaultNavigationMargin;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,16 +59,19 @@ public final class MainActivity extends AppCompatActivity {
         reminders = new ReminderSettings(this);
         binding = ActivityMainBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        defaultNavigationBackground = binding.navigation.getBackground();
-        defaultMainBackground = binding.getRoot().getBackground();
-        defaultNavigationIcons = binding.navigation.getItemIconTintList();
-        defaultNavigationText = binding.navigation.getItemTextColor();
-        defaultNavigationIndicator = binding.navigation.getItemActiveIndicatorColor();
-        defaultNavigationMargin = ((ViewGroup.MarginLayoutParams) binding.navigation.getLayoutParams()).leftMargin;
+        binding.navigation.setItemActiveIndicatorColor(ContextCompat.getColorStateList(this, R.color.home_sage));
         SystemBars.apply(getWindow(), binding.getRoot(), binding.navigation);
         dashboard = new ViewModelProvider(this).get(DashboardViewModel.class);
         notificationFeed = new ViewModelProvider(this).get(NotificationsViewModel.class);
         notificationFeed.attach(dashboard.dashboard());
+        binding.appHeader.bindWorkspaceActions(this,
+                getString(dashboard.isRemote() ? R.string.live_student : R.string.avatar_initials),
+                view -> openProfile(), view -> openDetail(new NotificationsFragment()), view -> {
+                    openReminderSettings();
+                    return true;
+                });
+        notificationFeed.entries().observe(this, entries ->
+                binding.appHeader.setNotificationsUnread(entries.stream().anyMatch(entry -> entry.unread)));
         if (savedInstanceState != null) {
             restoreFilters(savedInstanceState);
         }
@@ -189,21 +184,27 @@ public final class MainActivity extends AppCompatActivity {
     }
 
     private void renderCacheStatus() {
-        if ((selectedTab == R.id.tab_assignments || selectedTab == R.id.tab_jobs)
-                && getSupportFragmentManager().getBackStackEntryCount() == 0) {
-            binding.cacheStatus.setVisibility(View.GONE);
-            return;
-        }
         CacheState state = dashboard.cacheState().getValue();
-        boolean error = state == CacheState.ERROR;
+        boolean hasSnapshot = dashboard.dashboard().getValue() != null;
+        boolean loading = !hasSnapshot && (state == CacheState.LOADING || state == CacheState.REFRESHING);
+        binding.startupLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
+        binding.destination.setVisibility(loading ? View.INVISIBLE : View.VISIBLE);
+        boolean ownsRefreshStatus = hasSnapshot
+                && (selectedTab == R.id.tab_assignments || selectedTab == R.id.tab_jobs)
+                && getSupportFragmentManager().getBackStackEntryCount() == 0;
+        boolean refreshing = !loading && !ownsRefreshStatus && state == CacheState.REFRESHING;
+        binding.refreshProgress.setVisibility(refreshing ? View.VISIBLE : View.GONE);
+
+        boolean error = !ownsRefreshStatus && state == CacheState.ERROR;
         int text = 0;
-        if (state == CacheState.LOADING) {
-            text = R.string.loading_cache;
-        } else if (state == CacheState.REFRESHING) {
+        if (loading) {
+            binding.startupLoadingLabel.setText(dashboard.isRemote()
+                    ? R.string.loading_workspace : R.string.loading_cache);
+        } else if (refreshing) {
             text = dashboard.isRemote() ? R.string.refreshing_backend : R.string.refreshing_cache;
         } else if (error) {
             text = dashboard.isRemote() ? R.string.backend_error_retry : R.string.cache_error_retry;
-        } else if (offline) {
+        } else if (offline && !ownsRefreshStatus) {
             text = dashboard.isRemote() ? R.string.offline_backend : R.string.offline_cache;
         }
         binding.cacheStatus.setVisibility(text == 0 ? View.GONE : View.VISIBLE);
@@ -234,39 +235,23 @@ public final class MainActivity extends AppCompatActivity {
     private void updateNavigation() {
         boolean detail = getSupportFragmentManager().getBackStackEntryCount() > 0;
         binding.navigation.setVisibility(detail ? View.GONE : View.VISIBLE);
-        styleWorkspaceNavigation(!detail && (selectedTab == R.id.tab_home || selectedTab == R.id.tab_assignments
-                || selectedTab == R.id.tab_notes || selectedTab == R.id.tab_jobs));
+        Fragment current = getSupportFragmentManager().findFragmentById(R.id.destination);
+        binding.appHeader.show(detail ? detailTitle(current) : R.string.welcome_wordmark, !detail,
+                detail ? view -> getOnBackPressedDispatcher().onBackPressed() : null);
         renderCacheStatus();
         backToHome.setEnabled(detail || selectedTab != R.id.tab_home);
         ViewCompat.requestApplyInsets(binding.getRoot());
     }
 
-    private void styleWorkspaceNavigation(boolean home) {
-        if (workspaceNavigation == home) {
-            return;
-        }
-        workspaceNavigation = home;
-        if (home) {
-            ColorStateList forest = ColorStateList.valueOf(ContextCompat.getColor(this, R.color.home_forest));
-            binding.navigation.setBackgroundColor(ContextCompat.getColor(this, R.color.white));
-            binding.navigation.setItemIconTintList(forest);
-            binding.navigation.setItemTextColor(forest);
-            binding.navigation.setItemActiveIndicatorColor(
-                    ColorStateList.valueOf(ContextCompat.getColor(this, R.color.home_sage)));
-            binding.getRoot().setBackgroundColor(ContextCompat.getColor(this, R.color.home_ivory));
-        } else {
-            binding.navigation.setBackground(defaultNavigationBackground);
-            binding.navigation.setItemIconTintList(defaultNavigationIcons);
-            binding.navigation.setItemTextColor(defaultNavigationText);
-            binding.navigation.setItemActiveIndicatorColor(defaultNavigationIndicator);
-            binding.getRoot().setBackground(defaultMainBackground);
-        }
-        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) binding.navigation.getLayoutParams();
-        int margin = home ? 0 : defaultNavigationMargin;
-        params.setMargins(margin, params.topMargin, margin, params.bottomMargin);
-        params.setMarginStart(margin);
-        params.setMarginEnd(margin);
-        binding.navigation.setLayoutParams(params);
+    private int detailTitle(Fragment destination) {
+        if (destination instanceof AssignmentDetailsFragment) return R.string.detail_header;
+        if (destination instanceof JobDetailsFragment) return R.string.opportunity_header;
+        if (destination instanceof GenerateNotesFragment) return R.string.generator_header;
+        if (destination instanceof NotesViewerFragment) return R.string.header_note;
+        if (destination instanceof NotesFragment) return R.string.library_course_folder;
+        if (destination instanceof NotificationsFragment) return R.string.notifications;
+        if (destination instanceof ProfileSettingsFragment) return R.string.profile_screen_title;
+        return R.string.app_name;
     }
 
     public ConnectivityStatus connectivity() {
@@ -279,20 +264,6 @@ public final class MainActivity extends AppCompatActivity {
 
     public void setDeadlineRemindersEnabled(boolean enabled) {
         reminders.setEnabled(enabled);
-    }
-
-    public void bindNotificationBell(MaterialButton bell, LifecycleOwner owner) {
-        bell.setOnClickListener(view -> openDetail(new NotificationsFragment()));
-        bell.setOnLongClickListener(view -> {
-            openReminderSettings();
-            return true;
-        });
-        notificationFeed.entries().observe(owner, entries -> {
-            boolean unread = entries.stream().anyMatch(entry -> entry.unread);
-            bell.setIconResource(unread ? R.drawable.ic_bell_unread : R.drawable.ic_bell);
-            bell.setIconTint(unread ? null : androidx.core.content.ContextCompat.getColorStateList(this, R.color.home_forest));
-            bell.setContentDescription(getString(unread ? R.string.inbox_bell_unread : R.string.notifications));
-        });
     }
 
     public void openReminderSettings() {

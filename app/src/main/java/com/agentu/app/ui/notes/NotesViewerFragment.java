@@ -42,7 +42,6 @@ import java.util.regex.Pattern;
 public final class NotesViewerFragment extends Fragment {
     private static final String SECTION = "viewer_section";
     private static final String RETRY_REQUESTED = "viewer_retry_requested";
-    private static final Pattern COURSE_CODE = Pattern.compile("^([A-Z]{2,10}[ -]?\\d{2,5}[A-Z]?)\\b");
     private static final Pattern LIST_MARKER = Pattern.compile("^(?:[•*–-]\\s+|\\d+[.)]\\s+)");
 
     private int selectedSection;
@@ -77,7 +76,6 @@ public final class NotesViewerFragment extends Fragment {
         FragmentNotesViewerBinding binding = FragmentNotesViewerBinding.bind(view);
         DashboardViewModel model = new ViewModelProvider(requireActivity()).get(DashboardViewModel.class);
         Markwon markdown = markdownRenderer();
-        binding.viewerBack.setOnClickListener(button -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
         bindSections(binding);
         String noteId = AgentDetails.id(this);
         model.dashboard().observe(getViewLifecycleOwner(), snapshot -> {
@@ -146,10 +144,7 @@ public final class NotesViewerFragment extends Fragment {
     }
 
     private void renderContent(FragmentNotesViewerBinding binding, Note note, Markwon markdown) {
-        String course = value(note.course);
-        Matcher code = COURSE_CODE.matcher(course);
-        binding.viewerCourse.setText(code.find() ? code.group(1) : course);
-        binding.viewerCourse.setContentDescription(course);
+        binding.viewerCourse.setText(value(note.course));
         String date = note.createdAt.atZone(ZoneId.systemDefault())
                 .format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM));
         String readTime = readingTime(note.content);

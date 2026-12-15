@@ -1,0 +1,83 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/home_ivory">
+
+    <com.agentu.app.ui.home.HomeScrollContent
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:minHeight="@dimen/app_header_min_height"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/home_margin"
+        android:paddingVertical="@dimen/app_header_inset">
+
+        <ImageView
+            android:id="@+id/brand"
+            android:layout_width="@dimen/app_header_brand_size"
+            android:layout_height="@dimen/app_header_brand_size"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_home_brand" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/back"
+            style="@style/AgentU.Connect.Back"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:contentDescription="@string/back"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/headerTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/home_gap"
+            android:layout_weight="1"
+            android:text="@string/welcome_wordmark"
+            android:textAppearance="@style/AgentU.Home.Section" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/notifications"
+            style="@style/AgentU.Home.Notification"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_marginStart="@dimen/home_gap"
+            android:contentDescription="@string/notifications"
+            android:visibility="gone" />
+
+        <FrameLayout
+            android:id="@+id/profile"
+            android:layout_width="@dimen/touch_target"
+            android:layout_height="@dimen/touch_target"
+            android:layout_marginStart="@dimen/home_gap"
+            android:clickable="true"
+            android:contentDescription="@string/profile"
+            android:focusable="true"
+            android:foreground="?attr/selectableItemBackgroundBorderless"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/profileInitials"
+                android:layout_width="@dimen/app_header_avatar_size"
+                android:layout_height="@dimen/app_header_avatar_size"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_home_avatar"
+                android:gravity="center"
+                android:importantForAccessibility="no"
+                android:textAppearance="@style/AgentU.Home.Title" />
+
+            <ImageView
+                android:id="@+id/profilePhoto"
+                android:layout_width="@dimen/app_header_avatar_size"
+                android:layout_height="@dimen/app_header_avatar_size"
+                android:layout_gravity="center"
+                android:background="@drawable/bg_home_avatar"
+                android:clipToOutline="true"
+                android:importantForAccessibility="no"
+                android:scaleType="centerCrop"
+                android:visibility="gone" />
+        </FrameLayout>
+    </com.agentu.app.ui.home.HomeScrollContent>
+</FrameLayout>

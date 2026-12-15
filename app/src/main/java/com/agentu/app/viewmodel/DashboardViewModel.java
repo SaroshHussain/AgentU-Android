@@ -131,6 +131,10 @@ public final class DashboardViewModel extends AndroidViewModel {
         return repository.courseFolders();
     }
 
+    public Map<String, String> enrolledCourseFolders() {
+        return repository.enrolledCourseFolders();
+    }
+
     public List<LectureMaterial> materials() {
         return repository.materials();
     }

@@ -42,7 +42,11 @@
     <string name="library_courses_hint">Browse your course folders</string>
     <string name="library_lectures_hint">Open a lecture to find its study notes</string>
     <string name="library_lecture_notes_hint">Study notes and lecture materials</string>
-    <string name="library_no_courses">Sync Classroom to load your course folders.</string>
+    <string name="library_no_courses">No active course folders. Sync Classroom to check your enrollment.</string>
+    <string name="library_no_course_matches">No enrolled courses match your search.</string>
+    <string name="library_course_unavailable">This course is unavailable in your current enrollment.</string>
+    <string name="library_loading_courses">Checking Classroom enrollment…</string>
+    <string name="library_course_load_failed">Couldn’t load your enrolled courses. Try syncing Classroom again.</string>
     <string name="library_no_lectures">This course has no available lectures yet.</string>
     <string name="library_no_lecture_notes">This lecture has no notes or supported materials yet.</string>
     <string name="library_course_folder">Course folder</string>

@@ -62,9 +62,7 @@ public final class AssignmentDetailsFragment extends Fragment {
         detailsModel = new ViewModelProvider(this).get(AssignmentDetailsViewModel.class);
         detailsModel.connect(RemoteSession.active(), AgentDetails.id(this));
         FragmentAssignmentDetailsBinding binding = FragmentAssignmentDetailsBinding.bind(view);
-        ViewCompat.setAccessibilityHeading(binding.detailHeading, true);
         ViewCompat.setAccessibilityHeading(binding.detailTitle, true);
-        binding.detailBack.setOnClickListener(button -> activity.getOnBackPressedDispatcher().onBackPressed());
         binding.retryDetails.setOnClickListener(button -> detailsModel.retryDetails());
         binding.generateSolution.setOnClickListener(button -> detailsModel.generateOrSave());
         binding.openClassroom.setOnClickListener(button -> openClassroom(detailsModel.details().getValue()));

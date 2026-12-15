@@ -13,12 +13,11 @@ import com.agentu.app.viewmodel.SessionViewModel.State;
 
 /** Draws the launch artwork while the session is checked. */
 final class StartupOverlay {
-    private static final long SPLASH_VISIBLE_MILLIS = 2000L;
-    private boolean splashElapsed;
+    private boolean artworkReady;
     private Runnable pending;
 
     StartupOverlay(AppCompatActivity activity, SplashScreen splash, boolean coldStart) {
-        splashElapsed = !coldStart;
+        artworkReady = !coldStart;
         if (!coldStart) {
             return;
         }
@@ -33,7 +32,7 @@ final class StartupOverlay {
             if (!artwork.isAttachedToWindow() || activity.isDestroyed() || activity.isFinishing()) {
                 return;
             }
-            splashElapsed = true;
+            artworkReady = true;
             if (pending != null) {
                 Runnable action = pending;
                 pending = null;
@@ -49,16 +48,14 @@ final class StartupOverlay {
                 }
             });
         });
-        // Count the hold once, from the frame after the first artwork draw.
-        OneShotPreDrawListener.add(artwork, () -> artwork.postOnAnimation(
-                () -> artwork.postDelayed(releaseNavigation, SPLASH_VISIBLE_MILLIS)));
+        OneShotPreDrawListener.add(artwork, () -> artwork.postOnAnimation(releaseNavigation));
     }
 
     void whenReady(State state, Runnable action) {
         if (state == State.CHECKING) {
             return;
         }
-        if (splashElapsed) {
+        if (artworkReady) {
             action.run();
         } else {
             pending = action;

@@ -36,12 +36,12 @@ final class ConnectAccountsScreen {
         configuredScopes = backend == null ? Collections.emptyList() : backend.googleScopes();
         binding = ActivityConnectionsBinding.inflate(activity.getLayoutInflater());
         activity.setContentView(binding.getRoot());
-        activity.getWindow().setBackgroundDrawableResource(R.color.welcome_ivory);
+        activity.getWindow().setBackgroundDrawableResource(R.color.home_ivory);
         SystemBars.apply(activity.getWindow(), binding.getRoot(), null);
         WindowCompat.getInsetsController(activity.getWindow(), binding.getRoot()).setAppearanceLightStatusBars(true);
         ViewCompat.setAccessibilityHeading(binding.connectionHeading, true);
         binding.previewNotice.setVisibility(preview ? View.VISIBLE : View.GONE);
-        binding.back.setOnClickListener(view -> back.run());
+        binding.appHeader.show(R.string.header_connect_accounts, false, view -> back.run());
         binding.proceed.setOnClickListener(view -> continueToDashboard.run());
         setup(binding.classroom, R.drawable.ic_connection_classroom, R.string.connect_classroom, R.string.connect_classroom_detail);
         setup(binding.gmail, R.drawable.ic_connection_mail, R.string.connect_gmail, R.string.connect_gmail_detail);
@@ -70,7 +70,7 @@ final class ConnectAccountsScreen {
                 || scope.equals(GOOGLE_SCOPE + "gmail.modify") || scope.equals("https://mail.google.com/"), true, busy);
         renderService(binding.drive, grantedScopes, scope -> scope.equals(GOOGLE_SCOPE + "drive")
                 || scope.equals(GOOGLE_SCOPE + "drive.file"), false, busy);
-        binding.back.setEnabled(!busy);
+        binding.appHeader.setBackEnabled(!busy);
         binding.proceed.setEnabled(!busy);
         binding.connectionFeedback.setVisibility(busy || failed ? View.VISIBLE : View.GONE);
         binding.connectionFeedback.setText(busy ? R.string.opening_google

@@ -30,9 +30,19 @@ final class RemoteMapper {
         return Collections.unmodifiableMap(result);
     }
 
+    static Map<String, String> enrolledCourses(List<ApiDtos.Course> courses) {
+        Map<String, String> result = new LinkedHashMap<>();
+        for (ApiDtos.Course course : requiredList(courses)) {
+            if (Boolean.TRUE.equals(course.active)) {
+                result.put(required(course.id), required(course.name));
+            }
+        }
+        return Collections.unmodifiableMap(result);
+    }
+
     static DashboardSnapshot dashboard(ApiDtos.DashboardResponse wire, Map<String, String> courses) {
         return new DashboardSnapshot(
-                requiredList(wire.jobs).stream().map(RemoteMapper::job).collect(Collectors.toList()),
+                jobs(wire.jobs),
                 requiredList(wire.assignments).stream().map(item -> assignment(item, courses)).collect(Collectors.toList()),
                 requiredList(wire.notes).stream().map(item -> note(item, courses)).collect(Collectors.toList()),
                 instantOrNull(wire.refreshedAt));
@@ -58,10 +68,24 @@ final class RemoteMapper {
         }).collect(Collectors.toList());
     }
 
-    private static Job job(ApiDtos.Job item) {
-        return new Job(required(item.id), required(item.title), required(item.company), optional(item.location),
-                optional(item.type), instant(item.receivedAt), optional(item.summary), optional(item.skills),
-                optional(item.originalEmail), item.applyUrl);
+    private static List<Job> jobs(List<ApiDtos.Job> jobs) {
+        if (jobs == null) {
+            throw malformed();
+        }
+        return jobs.stream().filter(Objects::nonNull)
+                // Older dashboard servers omit the marker but still return a dedicated Jobs collection.
+                .filter(item -> item.recordType == null || "JOB_LISTING".equals(item.recordType))
+                .map(RemoteMapper::jobOrNull).filter(Objects::nonNull).collect(Collectors.toList());
+    }
+
+    private static Job jobOrNull(ApiDtos.Job item) {
+        try {
+            return new Job(required(item.id), required(item.title), required(item.company), optional(item.location),
+                    optional(item.type), instant(item.receivedAt), optional(item.summary), optional(item.skills),
+                    optional(item.originalEmail), item.applyUrl);
+        } catch (BackendFailure invalidRecord) {
+            return null;
+        }
     }
 
     private static Assignment assignment(ApiDtos.Assignment item, Map<String, String> courses) {

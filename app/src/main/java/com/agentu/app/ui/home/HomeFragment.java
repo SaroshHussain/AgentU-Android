@@ -22,6 +22,7 @@ import com.agentu.app.data.model.DashboardSnapshot.Job;
 import com.agentu.app.data.model.DashboardSnapshot.Note;
 import com.agentu.app.data.model.DeadlineStatus;
 import com.agentu.app.databinding.FragmentHomeBinding;
+import com.agentu.app.data.remote.RemoteSession;
 import com.agentu.app.databinding.RowHomeDeadlineBinding;
 import com.agentu.app.databinding.RowHomeEntryBinding;
 import com.agentu.app.ui.assignments.AssignmentDetailsFragment;
@@ -29,7 +30,6 @@ import com.agentu.app.ui.jobs.JobDetailsFragment;
 import com.agentu.app.ui.notes.GenerateNotesFragment;
 import com.agentu.app.ui.notes.NotesViewerFragment;
 import com.agentu.app.utils.AgentUi;
-import com.agentu.app.utils.ProfileAvatar;
 import com.agentu.app.viewmodel.DashboardViewModel;
 
 import java.text.NumberFormat;
@@ -52,17 +52,16 @@ public final class HomeFragment extends Fragment {
         FragmentHomeBinding binding = FragmentHomeBinding.bind(view);
         MainActivity activity = (MainActivity) requireActivity();
         DashboardViewModel model = new ViewModelProvider(activity).get(DashboardViewModel.class);
-        int studentLabel = model.isRemote() ? R.string.live_student : R.string.demo_student;
-        String student = getString(studentLabel);
+        RemoteSession account = RemoteSession.active();
+        String name = account == null ? null : account.displayName();
+        String student = name == null || name.trim().isEmpty()
+                ? getString(model.isRemote() ? R.string.live_student : R.string.demo_student) : name.trim();
         ZonedDateTime now = ZonedDateTime.now();
         int period = now.getHour() < 12 ? R.string.home_morning
                 : now.getHour() < 18 ? R.string.home_afternoon : R.string.home_evening;
         binding.greeting.setText(getString(R.string.home_greeting,
                 now.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())), getString(period), student));
-        ProfileAvatar.bind(binding.profile, binding.profileInitials, binding.profilePhoto,
-                getString(model.isRemote() ? R.string.live_student : R.string.avatar_initials), getViewLifecycleOwner());
         ViewCompat.setAccessibilityHeading(binding.homeHeadline, true);
-        activity.bindNotificationBell(binding.notifications, getViewLifecycleOwner());
         action(binding.generateFromHome, () -> activity.openDetail(new GenerateNotesFragment()));
         action(binding.pendingCard, () -> activity.openTab(R.id.tab_assignments));
         action(binding.jobsCard, () -> activity.openTab(R.id.tab_jobs));

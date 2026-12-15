@@ -1,24 +1,8 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/home_ivory">
-    <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/profileHeader"
-        android:layout_width="0dp" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/home_margin"
-        android:layout_marginTop="@dimen/home_gap"
-        app:layout_constraintWidth_max="@dimen/content_max" app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
-        <com.google.android.material.button.MaterialButton android:id="@+id/profileBack" style="@style/AgentU.Connect.Back"
-            android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target" android:contentDescription="@string/back"
-            app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent"/>
-        <TextView android:id="@+id/profileHeading" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/touch_target" android:gravity="center" android:text="@string/profile_screen_title"
-            android:textAppearance="@style/AgentU.Home.Section"
-            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent"/>
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
     <androidx.core.widget.NestedScrollView android:id="@+id/profileScroll" android:layout_width="0dp"
         android:layout_height="0dp" android:fillViewport="true"
-        app:layout_constraintTop_toBottomOf="@id/profileHeader" app:layout_constraintBottom_toTopOf="@id/profileFooter"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/profileFooter"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
         <com.agentu.app.ui.home.HomeScrollContent android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal" android:orientation="vertical" android:paddingHorizontal="@dimen/home_margin"
@@ -26,9 +10,20 @@
             <com.google.android.material.card.MaterialCardView style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content"
                 app:cardCornerRadius="22dp">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:padding="@dimen/home_inset">
-                    <TextView android:id="@+id/profileAvatar" android:layout_width="56dp" android:layout_height="56dp"
-                        android:gravity="center" android:background="@drawable/bg_home_avatar"
-                        android:textAppearance="@style/AgentU.Home.Section" android:importantForAccessibility="no"/>
+                    <FrameLayout
+                        android:layout_width="@dimen/profile_avatar_size"
+                        android:layout_height="@dimen/profile_avatar_size"
+                        android:importantForAccessibility="no">
+                        <TextView android:id="@+id/profileAvatar"
+                            android:layout_width="match_parent" android:layout_height="match_parent"
+                            android:background="@drawable/bg_home_avatar" android:gravity="center"
+                            android:importantForAccessibility="no" android:textAppearance="@style/AgentU.Home.Section" />
+                        <ImageView android:id="@+id/profilePhoto"
+                            android:layout_width="match_parent" android:layout_height="match_parent"
+                            android:background="@drawable/bg_home_avatar" android:clipToOutline="true"
+                            android:importantForAccessibility="no" android:scaleType="centerCrop"
+                            android:visibility="gone" />
+                    </FrameLayout>
                     <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/home_inset" android:orientation="vertical">
                         <TextView android:id="@+id/profileName" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Section"  />

@@ -58,12 +58,10 @@ public final class JobDetailsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedState) {
         FragmentOpportunityDetailsBinding binding = FragmentOpportunityDetailsBinding.bind(view);
         DashboardViewModel model = new ViewModelProvider(requireActivity()).get(DashboardViewModel.class);
-        ViewCompat.setAccessibilityHeading(binding.detailHeading, true);
         ViewCompat.setAccessibilityHeading(binding.opportunityTitle, true);
         ViewCompat.setAccessibilityHeading(binding.opportunityOverviewHeading, true);
         ViewCompat.setAccessibilityHeading(binding.opportunityRequirementsHeading, true);
         ViewCompat.setAccessibilityHeading(binding.opportunitySkillsHeading, true);
-        binding.detailBack.setOnClickListener(button -> requireActivity().getOnBackPressedDispatcher().onBackPressed());
 
         String jobId = AgentDetails.id(this);
         model.dashboard().observe(getViewLifecycleOwner(), snapshot -> {

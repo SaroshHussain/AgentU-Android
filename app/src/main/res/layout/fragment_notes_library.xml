@@ -5,23 +5,6 @@
         android:layout_gravity="center_horizontal" android:orientation="vertical"
         android:paddingHorizontal="@dimen/home_margin" android:paddingBottom="@dimen/home_section_gap"
         android:focusableInTouchMode="true" android:descendantFocusability="beforeDescendants">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-            <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_home_brand" android:importantForAccessibility="no"  />
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/home_gap" android:text="@string/welcome_wordmark"
-                android:textAppearance="@style/AgentU.Home.Section" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/notifications"
-                style="@style/AgentU.Home.Notification" android:layout_width="@dimen/touch_target"
-                android:layout_height="@dimen/touch_target" android:contentDescription="@string/notifications"/>
-            <FrameLayout android:id="@+id/profile" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
-                android:layout_marginStart="@dimen/home_gap" android:foreground="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/profile" android:clickable="true" android:focusable="true">
-                <TextView android:id="@+id/profileInitials" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center"
-                    android:background="@drawable/bg_home_avatar" android:gravity="center" android:textAppearance="@style/AgentU.Home.Section" />
-                <ImageView android:id="@+id/profilePhoto" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center"
-                    android:background="@drawable/bg_home_avatar" android:clipToOutline="true" android:scaleType="centerCrop" android:visibility="gone" />
-            </FrameLayout>
-        </LinearLayout>
         <TextView android:id="@+id/libraryHeading" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/home_section_gap" android:text="@string/library_heading"
             android:textAppearance="@style/AgentU.Home.Headline"/>
@@ -47,9 +30,6 @@
                 android:textAppearance="@style/AgentU.Home.Body"/>
         </com.google.android.material.textfield.TextInputLayout>
 
-        <com.google.android.material.button.MaterialButton android:id="@+id/folderBack"
-            style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/library_back_to_folders" android:visibility="gone"/>
         <com.google.android.material.button.MaterialButton android:id="@+id/folderSync"
             style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="wrap_content"
             android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_gap"

@@ -25,7 +25,9 @@ public final class AgentUi {
     }
 
     public static void dropdown(AutoCompleteTextView view, List<String> options) {
-        view.setAdapter(new ArrayAdapter<>(view.getContext(), android.R.layout.simple_dropdown_item_1line, options));
+        view.setSingleLine(false);
+        view.setHorizontallyScrolling(false);
+        view.setAdapter(new ArrayAdapter<>(view.getContext(), R.layout.row_dropdown_option, options));
     }
 
     public static String dateTime(Instant instant) {

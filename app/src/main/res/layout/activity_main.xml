@@ -2,7 +2,16 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
-    android:layout_height="match_parent">
+    android:layout_height="match_parent"
+    android:background="@color/home_ivory">
+
+    <com.agentu.app.ui.main.AppHeader
+        android:id="@+id/appHeader"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <TextView
         android:id="@+id/cacheStatus"
@@ -16,7 +25,18 @@
         android:visibility="gone"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@id/appHeader" />
+
+    <com.google.android.material.progressindicator.LinearProgressIndicator
+        android:id="@+id/refreshProgress"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:importantForAccessibility="no"
+        android:indeterminate="true"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/cacheStatus" />
 
     <androidx.fragment.app.FragmentContainerView
         android:id="@+id/destination"
@@ -25,17 +45,45 @@
         app:layout_constraintBottom_toTopOf="@id/navigation"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/cacheStatus" />
+        app:layout_constraintTop_toBottomOf="@id/refreshProgress" />
+
+    <LinearLayout
+        android:id="@+id/startupLoading"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="@dimen/home_margin"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/destination"
+        app:layout_constraintEnd_toEndOf="@id/destination"
+        app:layout_constraintStart_toStartOf="@id/destination"
+        app:layout_constraintTop_toTopOf="@id/destination">
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no"
+            android:indeterminate="true" />
+
+        <TextView
+            android:id="@+id/startupLoadingLabel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_gap"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textAppearance="@style/AgentU.Text.Body" />
+    </LinearLayout>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/navigation"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         style="@style/Widget.Material3.BottomNavigationView"
-        android:background="@drawable/bg_nav_surface"
-        android:layout_marginHorizontal="@dimen/space_small"
-        app:itemIconTint="@color/nav_item"
-        app:itemTextColor="@color/nav_item"
+        android:background="@color/white"
+        app:itemIconTint="@color/home_forest"
+        app:itemTextColor="@color/home_forest"
         app:itemTextAppearanceActive="@style/AgentU.NavLabel"
         app:itemTextAppearanceInactive="@style/AgentU.NavLabel"
         app:labelVisibilityMode="labeled"

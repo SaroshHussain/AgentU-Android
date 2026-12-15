@@ -40,8 +40,6 @@ public final class NotificationsFragment extends Fragment {
         FragmentNotificationsBinding binding = FragmentNotificationsBinding.bind(view);
         MainActivity activity = (MainActivity) requireActivity();
         NotificationsViewModel model = new ViewModelProvider(activity).get(NotificationsViewModel.class);
-        ViewCompat.setAccessibilityHeading(binding.inboxTitle, true);
-        binding.inboxBack.setOnClickListener(button -> activity.getOnBackPressedDispatcher().onBackPressed());
         binding.markAllRead.setOnClickListener(button -> model.markAllRead());
         model.entries().observe(getViewLifecycleOwner(), entries -> render(binding, activity, model, entries));
     }

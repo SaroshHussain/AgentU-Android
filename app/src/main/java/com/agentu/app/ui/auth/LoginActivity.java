@@ -79,7 +79,7 @@ public final class LoginActivity extends AppCompatActivity {
         connectionsBack.setEnabled(false);
         binding = ActivityLoginBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
-        getWindow().setBackgroundDrawableResource(R.color.welcome_ivory);
+        getWindow().setBackgroundDrawableResource(R.color.home_ivory);
         ViewCompat.setAccessibilityHeading(binding.loginTitle, true);
         SystemBars.apply(getWindow(), binding.getRoot(), null);
         androidx.core.view.WindowCompat.getInsetsController(getWindow(), binding.getRoot())

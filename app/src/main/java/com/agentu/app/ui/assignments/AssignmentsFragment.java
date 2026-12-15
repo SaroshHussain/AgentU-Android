@@ -3,6 +3,8 @@ package com.agentu.app.ui.assignments;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.TextView;
 
@@ -25,7 +27,6 @@ import com.agentu.app.databinding.RowAssignmentGroupedBinding;
 import com.agentu.app.ui.auth.LoginActivity;
 import com.agentu.app.utils.AgentFilters;
 import com.agentu.app.utils.AgentUi;
-import com.agentu.app.utils.ProfileAvatar;
 import com.agentu.app.viewmodel.DashboardViewModel;
 import com.agentu.app.viewmodel.DashboardViewModel.CacheState;
 import com.google.android.material.chip.Chip;
@@ -34,7 +35,6 @@ import java.text.NumberFormat;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.FormatStyle;
@@ -43,18 +43,14 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-
 
 public final class AssignmentsFragment extends Fragment {
     private static final DeadlineStatus[] FILTERS = {
-            DeadlineStatus.ALL, DeadlineStatus.PENDING, DeadlineStatus.OVERDUE, DeadlineStatus.SUBMITTED
+            DeadlineStatus.ALL, DeadlineStatus.PENDING, DeadlineStatus.DUE_SOON,
+            DeadlineStatus.OVERDUE, DeadlineStatus.SUBMITTED
     };
-    private static final Pattern COURSE_CODE = Pattern.compile("^([A-Z]{2,10}[ -]?\\d{2,5}[A-Z]?)\\b");
 
     public AssignmentsFragment() {
         super(R.layout.fragment_assignments);
@@ -66,8 +62,6 @@ public final class AssignmentsFragment extends Fragment {
         MainActivity activity = (MainActivity) requireActivity();
         DashboardViewModel model = new ViewModelProvider(activity).get(DashboardViewModel.class);
         DashboardViewModel.Filters filters = model.assignmentFilters;
-        ViewCompat.setAccessibilityHeading(binding.assignmentsHeading, true);
-        setupHeader(binding, activity, model.isRemote());
         RemoteSession session = RemoteSession.active();
         boolean missingCoursework = session != null && !BackendConfig.hasClassroomAccess(session.grantedScopes());
         binding.classroomPermission.setVisibility(missingCoursework ? View.VISIBLE : View.GONE);
@@ -77,37 +71,63 @@ public final class AssignmentsFragment extends Fragment {
         binding.assignmentSync.setOnClickListener(button -> model.retryCache());
 
         Runnable render = () -> render(binding, activity, model, model.dashboard().getValue(), filters);
-        bindChips(binding, filters, render);
-        bindCourses(binding, model, null, filters, render);
+        int allStatuses = bindChips(binding, filters, render);
+        bindSearch(binding, filters, render);
+        bindCourses(binding, model, model.dashboard().getValue(), filters, render);
+        binding.assignmentClearFilters.setOnClickListener(button -> {
+            filters.course = "";
+            filters.query = "";
+            filters.status = DeadlineStatus.ALL;
+            binding.course.setText(getString(R.string.all_courses), false);
+            binding.assignmentSearch.setText("");
+            binding.statusChips.check(allStatuses);
+            render.run();
+        });
         model.dashboard().observe(getViewLifecycleOwner(), snapshot -> {
             bindCourses(binding, model, snapshot, filters, render);
             render.run();
             renderSync(binding, activity, model);
         });
-        model.cacheState().observe(getViewLifecycleOwner(), state -> renderSync(binding, activity, model));
-        activity.connectivity().observe(getViewLifecycleOwner(), connected -> renderSync(binding, activity, model));
+        model.cacheState().observe(getViewLifecycleOwner(), state -> {
+            renderSync(binding, activity, model);
+            render.run();
+        });
+        activity.connectivity().observe(getViewLifecycleOwner(), connected -> {
+            renderSync(binding, activity, model);
+            render.run();
+        });
         render.run();
     }
 
-    private void setupHeader(FragmentAssignmentsBinding binding, MainActivity activity, boolean remote) {
-        RemoteSession session = remote ? RemoteSession.active() : null;
-        String initials = remote ? getString(R.string.live_student) : getString(R.string.avatar_initials);
-        ProfileAvatar.bind(binding.profile, binding.profileInitials, binding.profilePhoto, initials,
-                getViewLifecycleOwner());
-        activity.bindNotificationBell(binding.notifications, getViewLifecycleOwner());
+    private void bindSearch(FragmentAssignmentsBinding binding, DashboardViewModel.Filters filters, Runnable render) {
+        binding.assignmentSearch.setText(filters.query);
+        binding.assignmentSearch.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence text, int start, int count, int after) {}
+
+            @Override
+            public void onTextChanged(CharSequence text, int start, int before, int count) {
+                filters.query = text.toString();
+                render.run();
+            }
+
+            @Override
+            public void afterTextChanged(Editable text) {}
+        });
     }
 
-    private void bindChips(FragmentAssignmentsBinding binding, DashboardViewModel.Filters filters, Runnable render) {
+    private int bindChips(FragmentAssignmentsBinding binding, DashboardViewModel.Filters filters, Runnable render) {
         int selected = View.NO_ID;
-        if (filters.status == DeadlineStatus.DUE_SOON) {
-            filters.status = DeadlineStatus.PENDING;
-        }
+        int allStatuses = View.NO_ID;
         for (DeadlineStatus filter : FILTERS) {
             Chip chip = (Chip) getLayoutInflater().inflate(R.layout.view_assignment_chip, binding.statusChips, false);
             chip.setId(View.generateViewId());
             chip.setTag(filter);
             chip.setText(filter == DeadlineStatus.ALL ? R.string.assignment_filter_all : AgentUi.statusLabel(filter));
             binding.statusChips.addView(chip);
+            if (filter == DeadlineStatus.ALL) {
+                allStatuses = chip.getId();
+            }
             if (filter == filters.status) {
                 selected = chip.getId();
             }
@@ -119,23 +139,24 @@ public final class AssignmentsFragment extends Fragment {
                 render.run();
             }
         });
+        return allStatuses;
     }
 
     private void bindCourses(FragmentAssignmentsBinding binding, DashboardViewModel model, DashboardSnapshot snapshot,
             DashboardViewModel.Filters filters, Runnable render) {
         Set<String> courses = new LinkedHashSet<>(model.activeCourses());
-        if (snapshot != null) {
-            if (!courses.contains(filters.course)) {
-                filters.course = "";
-            }
+        if (snapshot != null && !courses.contains(filters.course)) {
+            filters.course = "";
         }
         List<String> options = new ArrayList<>();
         options.add(getString(R.string.all_courses));
         options.addAll(courses);
+        binding.course.setEnabled(!courses.isEmpty());
         AgentUi.dropdown(binding.course, options);
         binding.course.setText(filters.course.isEmpty() ? options.get(0) : filters.course, false);
         binding.course.setOnItemClickListener((parent, view, position, rowId) -> {
             filters.course = position == 0 ? "" : options.get(position);
+            binding.course.setText(options.get(position), false);
             render.run();
         });
     }
@@ -144,7 +165,7 @@ public final class AssignmentsFragment extends Fragment {
             DashboardSnapshot snapshot,
             DashboardViewModel.Filters filters) {
         Set<String> enrolledCourses = new LinkedHashSet<>(model.activeCourses());
-        List<Assignment> assignments = snapshot == null ? new ArrayList<>() : snapshot.assignments.stream()
+        List<Assignment> assignments = snapshot == null ? java.util.Collections.emptyList() : snapshot.assignments.stream()
                 .filter(item -> enrolledCourses.contains(item.course))
                 .filter(item -> AgentFilters.matchesCourse(filters.course, item.course))
                 .sorted(Comparator.comparing(item -> item.dueAt, Comparator.nullsLast(Comparator.naturalOrder())))
@@ -152,7 +173,8 @@ public final class AssignmentsFragment extends Fragment {
         ZonedDateTime now = ZonedDateTime.now();
         boolean unknownCounts = binding.classroomPermission.getVisibility() == View.VISIBLE
                 && (snapshot == null || snapshot.assignments.isEmpty());
-        renderCounts(binding, assignments, now, unknownCounts);
+        binding.assignmentOverview.setVisibility(snapshot != null && !unknownCounts ? View.VISIBLE : View.GONE);
+        renderCounts(binding, assignments, now);
 
         List<Assignment> overdue = new ArrayList<>();
         List<Assignment> today = new ArrayList<>();
@@ -161,7 +183,8 @@ public final class AssignmentsFragment extends Fragment {
         List<Assignment> undated = new ArrayList<>();
         for (Assignment assignment : assignments) {
             DeadlineStatus status = DeadlineStatus.forAssignment(assignment, now.toInstant());
-            if (!matchesStatus(filters.status, status)) {
+            if (!matchesStatus(filters.status, status)
+                    || !AgentFilters.containsQuery(filters.query, assignment.title, assignment.course)) {
                 continue;
             }
             LocalDate due = assignment.dueAt == null ? null : assignment.dueAt.atZone(now.getZone()).toLocalDate();
@@ -183,8 +206,27 @@ public final class AssignmentsFragment extends Fragment {
         addGroup(binding, activity, upcoming, R.string.assignment_upcoming, R.color.home_border, now);
         addGroup(binding, activity, undated, R.string.assignment_no_due, R.color.home_border, now);
         addGroup(binding, activity, submitted, R.string.submitted, R.color.home_border, now);
-        binding.assignmentEmpty.setVisibility(!unknownCounts && snapshot != null && binding.assignmentGroups.getChildCount() == 0
-                ? View.VISIBLE : View.GONE);
+        renderEmpty(binding, model.cacheState().getValue(), snapshot, unknownCounts, filters);
+    }
+
+    private void renderEmpty(FragmentAssignmentsBinding binding, CacheState state,
+            DashboardSnapshot snapshot, boolean permissionMissing, DashboardViewModel.Filters filters) {
+        boolean noSnapshot = snapshot == null;
+        boolean loading = noSnapshot && (state == null || state == CacheState.LOADING || state == CacheState.REFRESHING);
+        boolean error = state == CacheState.ERROR && (noSnapshot || snapshot.assignments.isEmpty());
+        boolean filtered = !filters.course.isEmpty() || !filters.query.trim().isEmpty()
+                || filters.status != DeadlineStatus.ALL;
+        boolean showEmpty = !loading && !permissionMissing && state != CacheState.SIGN_IN_REQUIRED
+                && binding.assignmentGroups.getChildCount() == 0;
+        binding.assignmentLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
+        binding.assignmentEmpty.setVisibility(showEmpty ? View.VISIBLE : View.GONE);
+        binding.assignmentClearFilters.setVisibility(filtered && !error ? View.VISIBLE : View.GONE);
+        if (showEmpty) {
+            binding.assignmentEmptyTitle.setText(error ? R.string.assignment_empty_error
+                    : filtered ? R.string.assignment_empty_filter_title : R.string.assignment_empty_title);
+            binding.assignmentEmptyDetail.setText(error ? R.string.assignment_empty_error_detail
+                    : filtered ? R.string.assignment_empty_filter_detail : R.string.assignment_empty_detail);
+        }
     }
 
     private boolean matchesStatus(DeadlineStatus selected, DeadlineStatus status) {
@@ -192,20 +234,16 @@ public final class AssignmentsFragment extends Fragment {
                 || (selected == DeadlineStatus.PENDING && status == DeadlineStatus.DUE_SOON);
     }
 
-    private void renderCounts(FragmentAssignmentsBinding binding, List<Assignment> assignments, ZonedDateTime now, boolean unknownCounts) {
+    private void renderCounts(FragmentAssignmentsBinding binding, List<Assignment> assignments, ZonedDateTime now) {
         EnumMap<DeadlineStatus, Integer> counts = new EnumMap<>(DeadlineStatus.class);
         for (Assignment assignment : assignments) {
             counts.merge(DeadlineStatus.forAssignment(assignment, now.toInstant()), 1, Integer::sum);
         }
         NumberFormat number = NumberFormat.getIntegerInstance();
-        binding.pendingCount.setText(unknownCounts ? getString(R.string.assignment_count_unavailable)
-                : number.format(counts.getOrDefault(DeadlineStatus.PENDING, 0)));
-        binding.soonCount.setText(unknownCounts ? getString(R.string.assignment_count_unavailable)
-                : number.format(counts.getOrDefault(DeadlineStatus.DUE_SOON, 0)));
-        binding.overdueCount.setText(unknownCounts ? getString(R.string.assignment_count_unavailable)
-                : number.format(counts.getOrDefault(DeadlineStatus.OVERDUE, 0)));
-        binding.submittedCount.setText(unknownCounts ? getString(R.string.assignment_count_unavailable)
-                : number.format(counts.getOrDefault(DeadlineStatus.SUBMITTED, 0)));
+        binding.pendingCount.setText(number.format(counts.getOrDefault(DeadlineStatus.PENDING, 0)));
+        binding.soonCount.setText(number.format(counts.getOrDefault(DeadlineStatus.DUE_SOON, 0)));
+        binding.overdueCount.setText(number.format(counts.getOrDefault(DeadlineStatus.OVERDUE, 0)));
+        binding.submittedCount.setText(number.format(counts.getOrDefault(DeadlineStatus.SUBMITTED, 0)));
     }
 
     private void addGroup(FragmentAssignmentsBinding binding, MainActivity activity, List<Assignment> group,
@@ -214,7 +252,9 @@ public final class AssignmentsFragment extends Fragment {
             return;
         }
         TextView label = new TextView(requireContext());
-        label.setTextAppearance(R.style.AgentU_Assignments_Group);
+        label.setTextAppearance(R.style.AgentU_Home_Section);
+        label.setPadding(0, getResources().getDimensionPixelSize(R.dimen.home_section_gap), 0,
+                getResources().getDimensionPixelSize(R.dimen.home_gap));
         label.setText(getString(R.string.assignment_group_count, getString(title), group.size()));
         if (title == R.string.overdue) {
             label.setTextColor(color(R.color.home_red_ink));
@@ -225,15 +265,13 @@ public final class AssignmentsFragment extends Fragment {
         for (Assignment assignment : group) {
             RowAssignmentGroupedBinding row = RowAssignmentGroupedBinding.inflate(getLayoutInflater(), binding.assignmentGroups, false);
             DeadlineStatus status = DeadlineStatus.forAssignment(assignment, now.toInstant());
-            Matcher code = COURSE_CODE.matcher(assignment.course);
-            row.rowCourse.setText(code.find() ? code.group(1) : assignment.course);
-            row.rowCourse.setContentDescription(assignment.course);
+            row.rowCourse.setText(assignment.course);
             row.rowTitle.setText(assignment.title);
             row.rowDue.setText(deadlineText(assignment.dueAt, now, status));
             boolean late = status == DeadlineStatus.OVERDUE;
             boolean soon = status == DeadlineStatus.DUE_SOON;
             boolean done = status == DeadlineStatus.SUBMITTED;
-            row.rowStatus.setText(late ? getString(R.string.assignment_missing)
+            row.rowStatus.setText(late ? getString(R.string.overdue)
                     : soon ? dueSoonLabel(assignment.dueAt, now)
                     : getString(done ? R.string.submitted : R.string.assignment_assigned));
             row.rowStatus.setBackgroundTintList(ColorStateList.valueOf(color(late ? R.color.home_red
@@ -257,7 +295,7 @@ public final class AssignmentsFragment extends Fragment {
         String time = due.format(DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT));
         if (status == DeadlineStatus.OVERDUE) {
             int days = (int) Math.min(Integer.MAX_VALUE, Duration.between(dueAt, now.toInstant()).toDays());
-            String deadline = getString(R.string.assignment_due, due.format(DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())));
+            String deadline = getString(R.string.assignment_due, AgentUi.dateTime(dueAt));
             return days == 0 ? deadline : getString(R.string.preview_detail, deadline,
                     getResources().getQuantityString(R.plurals.assignment_days_late, days, days));
         }
@@ -267,7 +305,8 @@ public final class AssignmentsFragment extends Fragment {
         if (due.toLocalDate().equals(today.plusDays(1))) {
             return getString(R.string.assignment_tomorrow_due, time);
         }
-        return AgentUi.dateTime(dueAt);
+        return getString(status == DeadlineStatus.SUBMITTED ? R.string.assignment_was_due
+                : R.string.assignment_due, AgentUi.dateTime(dueAt));
     }
 
     private String dueSoonLabel(Instant due, ZonedDateTime now) {

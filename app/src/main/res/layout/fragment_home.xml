@@ -8,23 +8,6 @@
         android:orientation="vertical"
         android:paddingHorizontal="@dimen/home_margin"
         android:paddingBottom="@dimen/home_section_gap">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-            <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_home_brand" android:importantForAccessibility="no"  />
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/home_gap" android:text="@string/welcome_wordmark"
-                android:textAppearance="@style/AgentU.Home.Section" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/notifications"
-                style="@style/AgentU.Home.Notification" android:layout_width="@dimen/touch_target"
-                android:layout_height="@dimen/touch_target" android:contentDescription="@string/notifications"/>
-            <FrameLayout android:id="@+id/profile" android:layout_width="@dimen/touch_target" android:layout_height="@dimen/touch_target"
-                android:layout_marginStart="@dimen/home_gap" android:foreground="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/profile" android:clickable="true" android:focusable="true">
-                <TextView android:id="@+id/profileInitials" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center"
-                    android:background="@drawable/bg_home_avatar" android:gravity="center" android:textAppearance="@style/AgentU.Home.Section" />
-                <ImageView android:id="@+id/profilePhoto" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center"
-                    android:background="@drawable/bg_home_avatar" android:clipToOutline="true" android:scaleType="centerCrop" android:visibility="gone" />
-            </FrameLayout>
-        </LinearLayout>
         <TextView android:id="@+id/greeting" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Meta" android:layout_marginTop="@dimen/home_gap" />
         <TextView android:id="@+id/homeHeadline" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Headline" android:text="@string/home_headline" android:layout_marginTop="3dp" />
 
@@ -65,12 +48,13 @@
 
         <com.google.android.material.card.MaterialCardView android:id="@+id/urgentCard" style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_gap" android:visibility="gone" app:cardBackgroundColor="@color/home_forest" app:cardCornerRadius="22dp" app:strokeWidth="0dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="@dimen/home_urgent_inset">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-                    <TextView android:id="@+id/urgentLabel" android:layout_width="0dp" android:layout_weight="1"
-                        android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.UrgentLabel"/>
-                    <TextView android:id="@+id/urgentTime" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:maxWidth="124dp" android:gravity="end" android:textAppearance="@style/AgentU.Home.UrgentLabel"/>
-                </LinearLayout>
+                <TextView android:id="@+id/urgentLabel"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:textAppearance="@style/AgentU.Home.UrgentLabel"/>
+                <TextView android:id="@+id/urgentTime"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/assignment_gap"
+                    android:textAppearance="@style/AgentU.Home.UrgentLabel"/>
                 <TextView android:id="@+id/urgentTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.UrgentTitle" android:layout_marginTop="@dimen/home_gap" />
                 <TextView android:id="@+id/urgentDetails" android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.UrgentBody" android:layout_marginTop="@dimen/home_gap" />
                 <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_gap">

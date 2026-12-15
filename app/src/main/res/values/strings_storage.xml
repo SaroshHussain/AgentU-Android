@@ -1,4 +1,5 @@
 <resources>
+    <string name="loading_workspace">Loading your workspace…</string>
     <string name="loading_cache">Loading saved data…</string>
     <string name="refreshing_cache">Refreshing demo data…</string>
     <string name="cache_error_retry">Couldn’t update local data. Tap to retry.</string>

@@ -1,105 +1,231 @@
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/assignmentScroll"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/home_ivory" android:fillViewport="true">
-    <com.agentu.app.ui.home.HomeScrollContent android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_gravity="center_horizontal" android:orientation="vertical"
-        android:paddingHorizontal="@dimen/home_margin" android:paddingBottom="@dimen/home_gap">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-            <ImageView android:layout_width="@dimen/assignment_brand_size" android:layout_height="@dimen/assignment_brand_size"
-                android:layout_marginEnd="@dimen/home_gap" android:src="@drawable/ic_home_brand"
-                android:importantForAccessibility="no"/>
-            <TextView android:id="@+id/assignmentsHeading" android:layout_width="0dp"
-                android:layout_height="wrap_content" android:layout_weight="1"
-                android:text="@string/assignment_screen_title" android:textAppearance="@style/AgentU.Home.Section"/>
-            <com.google.android.material.button.MaterialButton android:id="@+id/notifications"
-                style="@style/AgentU.Assignments.Bell" android:layout_width="@dimen/touch_target"
-                android:layout_height="@dimen/touch_target" android:contentDescription="@string/notifications"/>
-            <FrameLayout android:id="@+id/profile" android:layout_width="@dimen/touch_target"
-                android:layout_height="@dimen/touch_target" android:foreground="?attr/selectableItemBackgroundBorderless"
-                android:layout_marginStart="@dimen/home_gap"
-                android:contentDescription="@string/profile" android:clickable="true" android:focusable="true">
-                <TextView android:id="@+id/profileInitials" android:layout_width="@dimen/assignment_header_control_size"
-                    android:layout_height="@dimen/assignment_header_control_size" android:layout_gravity="center"
-                    android:background="@drawable/bg_home_avatar" android:gravity="center"
-                    android:textAppearance="@style/AgentU.Home.Title" android:importantForAccessibility="no"/>
-                <ImageView android:id="@+id/profilePhoto" android:layout_width="@dimen/assignment_header_control_size"
-                    android:layout_height="@dimen/assignment_header_control_size" android:layout_gravity="center"
-                    android:background="@drawable/bg_home_avatar" android:clipToOutline="true" android:scaleType="centerCrop"
-                    android:importantForAccessibility="no" android:visibility="gone"/>
-            </FrameLayout>
-        </LinearLayout>
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginTop="2dp">
-            <TextView android:id="@+id/syncSubtitle" android:layout_width="0dp" android:layout_weight="1"
-                android:layout_height="wrap_content" android:layout_marginEnd="@dimen/home_gap"
-                android:textAppearance="@style/AgentU.Home.Meta" android:accessibilityLiveRegion="polite"/>
-            <com.google.android.material.textfield.TextInputLayout style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
-                android:layout_width="@dimen/assignment_course_width" android:layout_height="wrap_content"
-                app:boxBackgroundColor="@color/white" app:boxStrokeColor="@color/home_border"
-                app:boxCornerRadiusTopStart="20dp" app:boxCornerRadiusTopEnd="20dp"
-                app:boxCornerRadiusBottomStart="20dp" app:boxCornerRadiusBottomEnd="20dp"
-                app:hintEnabled="false" app:endIconTint="@color/home_forest">
-                <com.google.android.material.textfield.MaterialAutoCompleteTextView android:id="@+id/course"
-                    android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:minHeight="@dimen/touch_target" android:inputType="none"
-                    android:saveEnabled="false" android:ellipsize="end" android:singleLine="true"
-                    android:paddingVertical="0dp" android:text="@string/all_courses"
-                    android:textAppearance="@style/AgentU.Home.Title" />
-            </com.google.android.material.textfield.TextInputLayout>
-            <com.google.android.material.button.MaterialButton android:id="@+id/assignmentSync"
-                style="@style/AgentU.Home.Notification" android:layout_width="@dimen/touch_target"
-                android:layout_height="@dimen/touch_target" android:layout_marginStart="@dimen/assignment_gap"
-                android:contentDescription="@string/assignment_refresh" app:icon="@drawable/ic_refresh"/>
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/assignmentScroll"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/home_ivory"
+    android:fillViewport="true">
+
+    <com.agentu.app.ui.home.HomeScrollContent
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingHorizontal="@dimen/home_margin"
+        android:paddingVertical="@dimen/home_section_gap"
+        android:focusableInTouchMode="true"
+        android:descendantFocusability="beforeDescendants">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/touch_target"
+            android:gravity="center_vertical">
+
+            <TextView
+                android:id="@+id/syncSubtitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="@dimen/home_gap"
+                android:textAppearance="@style/AgentU.Home.Meta"
+                android:accessibilityLiveRegion="polite" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/assignmentSync"
+                style="@style/AgentU.Home.Notification"
+                android:layout_width="@dimen/touch_target"
+                android:layout_height="@dimen/touch_target"
+                android:contentDescription="@string/assignment_refresh"
+                app:icon="@drawable/ic_refresh" />
         </LinearLayout>
 
-        <TextView android:id="@+id/classroomPermission" android:layout_width="match_parent"
-            android:layout_height="wrap_content" android:layout_marginTop="@dimen/assignment_gap"
-            android:visibility="gone" android:text="@string/assignment_coursework_permission"
-            android:textAppearance="@style/AgentU.Home.Meta"/>
-        <com.google.android.material.button.MaterialButton android:id="@+id/connectCoursework"
-            style="?attr/materialButtonOutlinedStyle" android:layout_width="wrap_content"
-            android:layout_height="wrap_content" android:text="@string/connect_classroom"
-            android:visibility="gone"/>
+        <TextView
+            android:id="@+id/classroomPermission"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_gap"
+            android:text="@string/assignment_coursework_permission"
+            android:textAppearance="@style/AgentU.Home.Body"
+            android:visibility="gone" />
 
-        <com.google.android.material.card.MaterialCardView style="@style/AgentU.Home.Card" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/assignment_gap">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:paddingHorizontal="@dimen/home_inset" android:paddingVertical="@dimen/assignment_gap"
-                android:baselineAligned="false">
-                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                    android:paddingEnd="4dp" android:orientation="vertical">
-                    <TextView android:id="@+id/pendingCount" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:textAppearance="@style/AgentU.Assignments.Count" android:textColor="@color/home_ink"/>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Badge" android:text="@string/pending"/>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/connectCoursework"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/connect_classroom"
+            android:visibility="gone" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/assignmentOverview"
+            style="@style/AgentU.Home.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_gap">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/home_inset">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false">
+
+                    <LinearLayout style="@style/AgentU.Assignments.Metric">
+                        <TextView android:id="@+id/pendingCount" style="@style/AgentU.Assignments.MetricCount" />
+                        <TextView style="@style/AgentU.Assignments.MetricLabel" android:text="@string/pending" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/AgentU.Assignments.Metric">
+                        <TextView android:id="@+id/soonCount" style="@style/AgentU.Assignments.MetricCount"
+                            android:textColor="@color/home_amber_ink" />
+                        <TextView style="@style/AgentU.Assignments.MetricLabel" android:text="@string/due_soon" />
+                    </LinearLayout>
                 </LinearLayout>
-                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                    android:paddingEnd="4dp" android:orientation="vertical">
-                    <TextView android:id="@+id/soonCount" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:textAppearance="@style/AgentU.Assignments.Count" android:textColor="@color/home_amber_ink"/>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Badge" android:text="@string/due_soon"/>
-                </LinearLayout>
-                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                    android:paddingEnd="4dp" android:orientation="vertical">
-                    <TextView android:id="@+id/overdueCount" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:textAppearance="@style/AgentU.Assignments.Count" android:textColor="@color/home_red_ink"/>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Badge" android:text="@string/overdue"/>
-                </LinearLayout>
-                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
-                    android:paddingEnd="4dp" android:orientation="vertical">
-                    <TextView android:id="@+id/submittedCount" android:layout_width="match_parent" android:layout_height="wrap_content"
-                        android:textAppearance="@style/AgentU.Assignments.Count" android:textColor="@color/home_forest"/>
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:textAppearance="@style/AgentU.Home.Badge" android:text="@string/submitted"/>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/assignment_divider"
+                    android:layout_marginVertical="@dimen/home_gap"
+                    android:background="@color/home_border"
+                    android:importantForAccessibility="no" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false">
+
+                    <LinearLayout style="@style/AgentU.Assignments.Metric">
+                        <TextView android:id="@+id/overdueCount" style="@style/AgentU.Assignments.MetricCount"
+                            android:textColor="@color/home_red_ink" />
+                        <TextView style="@style/AgentU.Assignments.MetricLabel" android:text="@string/overdue" />
+                    </LinearLayout>
+
+                    <LinearLayout style="@style/AgentU.Assignments.Metric">
+                        <TextView android:id="@+id/submittedCount" style="@style/AgentU.Assignments.MetricCount"
+                            android:textColor="@color/home_forest" />
+                        <TextView style="@style/AgentU.Assignments.MetricLabel" android:text="@string/submitted" />
+                    </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none" android:layout_marginTop="@dimen/assignment_gap">
-            <com.google.android.material.chip.ChipGroup android:id="@+id/statusChips"
-                android:layout_width="wrap_content" android:layout_height="wrap_content"
-                app:singleLine="true" app:singleSelection="true" app:selectionRequired="true" app:chipSpacingHorizontal="6dp"/>
-        </HorizontalScrollView>
-        <LinearLayout android:id="@+id/assignmentGroups" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"
-            android:layout_marginTop="@dimen/assignment_gap"/>
-        <TextView android:id="@+id/assignmentEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:layout_marginTop="@dimen/assignment_gap"
-            android:textAppearance="@style/AgentU.Home.Body" android:text="@string/no_assignments"/>
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_section_gap"
+            android:hint="@string/course_filter"
+            app:boxBackgroundColor="@color/white"
+            app:boxStrokeColor="@color/home_border"
+            app:endIconTint="@color/home_forest">
+
+            <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                android:id="@+id/course"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target"
+                android:inputType="none"
+                android:saveEnabled="false"
+                android:scrollHorizontally="false"
+                android:textAppearance="@style/AgentU.Home.Body" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_gap"
+            android:hint="@string/assignment_search"
+            app:boxBackgroundColor="@color/white"
+            app:boxStrokeColor="@color/home_border"
+            app:endIconMode="clear_text"
+            app:endIconTint="@color/home_forest">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/assignmentSearch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target"
+                android:inputType="text"
+                android:imeOptions="actionDone|flagNoExtractUi"
+                android:saveEnabled="false"
+                android:textAppearance="@style/AgentU.Home.Body" />
+        </com.google.android.material.textfield.TextInputLayout>
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/statusChips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_gap"
+            app:chipSpacingHorizontal="@dimen/home_gap"
+            app:chipSpacingVertical="@dimen/assignment_gap"
+            app:singleSelection="true"
+            app:selectionRequired="true" />
+
+        <LinearLayout
+            android:id="@+id/assignmentGroups"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_gap"
+            android:orientation="vertical" />
+
+        <FrameLayout
+            android:id="@+id/assignmentLoading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingVertical="@dimen/home_section_gap"
+            android:visibility="gone">
+
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:contentDescription="@string/assignment_loading"
+                android:indeterminate="true"
+                app:indicatorColor="@color/home_forest" />
+        </FrameLayout>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/assignmentEmpty"
+            style="@style/AgentU.Home.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/home_gap"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/home_section_gap">
+
+                <TextView
+                    android:id="@+id/assignmentEmptyTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="@style/AgentU.Home.Section" />
+
+                <TextView
+                    android:id="@+id/assignmentEmptyDetail"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/assignment_gap"
+                    android:textAppearance="@style/AgentU.Home.Body" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/assignmentClearFilters"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/home_gap"
+                    android:text="@string/assignment_clear_filters"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
     </com.agentu.app.ui.home.HomeScrollContent>
 </androidx.core.widget.NestedScrollView>

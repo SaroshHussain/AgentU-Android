@@ -20,13 +20,11 @@ import com.agentu.app.databinding.FragmentNotesLibraryBinding;
 import com.agentu.app.databinding.RowLibraryNoteBinding;
 import com.agentu.app.utils.AgentFilters;
 import com.agentu.app.utils.AgentUi;
-import com.agentu.app.utils.ProfileAvatar;
 import com.agentu.app.viewmodel.DashboardViewModel;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 
 public final class NotesFragment extends Fragment {
@@ -61,12 +59,6 @@ public final class NotesFragment extends Fragment {
             lectureKey = getArguments().getString(LECTURE);
         }
         ViewCompat.setAccessibilityHeading(binding.libraryHeading, true);
-        String student = getString(model.isRemote() ? R.string.live_student : R.string.demo_student);
-        ProfileAvatar.bind(binding.profile, binding.profileInitials, binding.profilePhoto,
-                student, getViewLifecycleOwner());
-        activity.bindNotificationBell(binding.notifications, getViewLifecycleOwner());
-        binding.folderBack.setVisibility(courseId == null ? View.GONE : View.VISIBLE);
-        binding.folderBack.setOnClickListener(button -> activity.getOnBackPressedDispatcher().onBackPressed());
         binding.folderSync.setVisibility(model.isRemote() ? View.VISIBLE : View.GONE);
         binding.folderSync.setText(courseId == null ? R.string.library_sync_classroom : R.string.library_refresh_notes);
         binding.folderSync.setOnClickListener(button -> {
@@ -90,6 +82,7 @@ public final class NotesFragment extends Fragment {
         });
         model.dashboard().observe(getViewLifecycleOwner(), value -> render.run());
         model.generation().observe(getViewLifecycleOwner(), value -> render.run());
+        model.cacheState().observe(getViewLifecycleOwner(), value -> render.run());
         render.run();
     }
 
@@ -102,11 +95,12 @@ public final class NotesFragment extends Fragment {
         binding.folderStatus.setVisibility(running || failed ? View.VISIBLE : View.GONE);
         binding.folderStatus.setText(failed ? R.string.library_generation_failed : R.string.generating_notes_live);
 
-        var folders = new LinkedHashMap<>(model.courseFolders());
-        List<Note> notes = snapshot == null ? java.util.Collections.emptyList() : snapshot.notes;
-        notes.forEach(note -> folders.putIfAbsent(note.courseId, note.course));
-        List<LectureMaterial> materials = model.materials();
-        materials.forEach(material -> folders.putIfAbsent(material.courseId, material.course));
+        var folders = model.enrolledCourseFolders();
+        var cache = model.cacheState().getValue();
+        boolean loading = cache == DashboardViewModel.CacheState.LOADING
+                || cache == DashboardViewModel.CacheState.REFRESHING;
+        binding.folderSync.setEnabled(!loading);
+        binding.createNote.setEnabled(snapshot != null);
 
         if (courseId == null) {
             binding.libraryHeading.setText(R.string.library_heading);
@@ -117,11 +111,21 @@ public final class NotesFragment extends Fragment {
                             () -> activity.openDetail(folder(id, null)));
                 }
             });
-            showEmpty(binding, R.string.library_no_courses);
+            showEmpty(binding, folders.isEmpty()
+                    ? emptyFolderMessage(cache, R.string.library_no_courses) : R.string.library_no_course_matches);
             return;
         }
 
-        String name = folders.getOrDefault(courseId, courseId);
+        String name = folders.get(courseId);
+        if (name == null) {
+            binding.libraryHeading.setText(R.string.library_heading);
+            binding.librarySummary.setText(R.string.library_courses_hint);
+            showEmpty(binding, emptyFolderMessage(cache, R.string.library_course_unavailable));
+            return;
+        }
+
+        List<Note> notes = snapshot == null ? java.util.Collections.emptyList() : snapshot.notes;
+        List<LectureMaterial> materials = model.materials();
         var lectures = new LinkedHashMap<String, Lecture>();
         for (LectureMaterial material : materials) {
             if (courseId.equals(material.courseId)) {
@@ -188,6 +192,16 @@ public final class NotesFragment extends Fragment {
             }
         }
         showEmpty(binding, R.string.library_no_lecture_notes);
+    }
+
+    private static int emptyFolderMessage(@Nullable DashboardViewModel.CacheState state, int fallback) {
+        if (state == DashboardViewModel.CacheState.LOADING || state == DashboardViewModel.CacheState.REFRESHING) {
+            return R.string.library_loading_courses;
+        }
+        if (state == DashboardViewModel.CacheState.ERROR) {
+            return R.string.library_course_load_failed;
+        }
+        return fallback;
     }
 
     private static boolean matchesSource(Note note, LectureMaterial material) {

@@ -19,7 +19,6 @@ import com.agentu.app.data.model.DashboardSnapshot;
 import com.agentu.app.data.model.DashboardSnapshot.Job;
 import com.agentu.app.databinding.FragmentJobsBinding;
 import com.agentu.app.utils.AgentFilters;
-import com.agentu.app.utils.ProfileAvatar;
 import com.agentu.app.viewmodel.DashboardViewModel;
 import com.agentu.app.viewmodel.DashboardViewModel.CacheState;
 import com.google.android.material.chip.Chip;
@@ -49,7 +48,13 @@ public final class JobsFragment extends Fragment {
         binding.results.setLayoutManager(new LinearLayoutManager(requireContext()));
         binding.results.setAdapter(adapter);
         ViewCompat.setAccessibilityHeading(binding.matchesTitle, true);
-        bindHeader(binding, activity, model);
+        binding.refreshJobs.setOnClickListener(button -> {
+            if (model.dashboard().getValue() == null) {
+                model.retryCache();
+            } else {
+                model.refreshJobs();
+            }
+        });
 
         // Normalize selections saved by the previous version's dropdown.
         String savedCategory = normalize(filters.category);
@@ -105,20 +110,6 @@ public final class JobsFragment extends Fragment {
         model.cacheState().observe(getViewLifecycleOwner(), state -> renderSync(binding, activity, model));
         activity.connectivity().observe(getViewLifecycleOwner(), online -> renderSync(binding, activity, model));
         renderSync(binding, activity, model);
-    }
-
-    private void bindHeader(FragmentJobsBinding binding, MainActivity activity, DashboardViewModel model) {
-        int student = model.isRemote() ? R.string.live_student : R.string.demo_student;
-        ProfileAvatar.bind(binding.profile, binding.profileInitials, binding.profilePhoto,
-                getString(student), getViewLifecycleOwner());
-        activity.bindNotificationBell(binding.notifications, getViewLifecycleOwner());
-        binding.refreshJobs.setOnClickListener(button -> {
-            if (model.dashboard().getValue() == null) {
-                model.retryCache();
-            } else {
-                model.refreshJobs();
-            }
-        });
     }
 
     private void renderSync(FragmentJobsBinding binding, MainActivity activity, DashboardViewModel model) {

@@ -1,26 +1,8 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/home_ivory">
-    <androidx.constraintlayout.widget.ConstraintLayout android:id="@+id/generationHeader"
-        android:layout_width="0dp" android:layout_height="wrap_content" android:paddingHorizontal="@dimen/home_margin"
-        android:layout_marginTop="@dimen/home_gap"
-        app:layout_constraintWidth_max="@dimen/content_max"
-        app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
-        <com.google.android.material.button.MaterialButton android:id="@+id/generationBack"
-            style="@style/AgentU.Connect.Back" android:layout_width="@dimen/touch_target"
-            android:layout_height="@dimen/touch_target" android:contentDescription="@string/back"
-            app:layout_constraintStart_toStartOf="parent" app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintBottom_toBottomOf="parent" />
-        <TextView android:id="@+id/headline" android:layout_width="0dp" android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/touch_target" android:gravity="center"
-            android:text="@string/generator_header" android:textAppearance="@style/AgentU.Home.Title"
-            app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toBottomOf="parent" />
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
     <androidx.core.widget.NestedScrollView android:id="@+id/generationScroll"
         android:layout_width="0dp" android:layout_height="0dp" android:fillViewport="true"
-        app:layout_constraintTop_toBottomOf="@id/generationHeader" app:layout_constraintBottom_toTopOf="@id/generationFooter"
+        app:layout_constraintTop_toTopOf="parent" app:layout_constraintBottom_toTopOf="@id/generationFooter"
         app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toEndOf="parent">
         <com.agentu.app.ui.home.HomeScrollContent android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal" android:orientation="vertical"

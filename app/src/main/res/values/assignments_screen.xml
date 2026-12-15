@@ -1,25 +1,29 @@
 <resources>
-    <dimen name="assignment_brand_size">28dp</dimen>
-    <dimen name="assignment_header_control_size">40dp</dimen>
-    <dimen name="assignment_header_control_inset">7dp</dimen>
     <dimen name="assignment_gap">4dp</dimen>
-    <dimen name="assignment_row_padding">6dp</dimen>
     <dimen name="assignment_badge_padding">2dp</dimen>
-    <dimen name="assignment_course_width">132dp</dimen>
+    <dimen name="assignment_divider">1dp</dimen>
     <color name="assignment_overdue_border">#EFC6C3</color>
     <color name="assignment_today_border">#E8D6AA</color>
     <string name="assignment_screen_title">Assignments</string>
     <string name="assignment_classroom_subtitle">Google Classroom</string>
     <string name="assignment_refresh">Refresh assignments</string>
     <string name="assignment_sample_subtitle">Sample coursework</string>
-    <string name="assignment_count_unavailable">—</string>
     <string name="assignment_coursework_permission">Assignment access is missing. Connect Google Classroom and grant “View your coursework and grades.”</string>
     <string name="assignment_filter_all">All</string>
     <string name="assignment_group_count">%1$s · %2$d</string>
     <string name="assignment_today">Today</string>
     <string name="assignment_upcoming">Upcoming</string>
-    <string name="assignment_missing">Missing</string>
     <string name="assignment_assigned">Assigned</string>
+    <string name="assignment_search">Search assignments</string>
+    <string name="assignment_clear_filters">Clear filters</string>
+    <string name="assignment_loading">Loading assignments</string>
+    <string name="assignment_was_due">Was due %1$s</string>
+    <string name="assignment_empty_title">No assignments yet</string>
+    <string name="assignment_empty_filter_title">No matching assignments</string>
+    <string name="assignment_empty_filter_detail">Try another search, course, or status.</string>
+    <string name="assignment_empty_detail">Coursework will appear here after it becomes available.</string>
+    <string name="assignment_empty_error">Assignments unavailable</string>
+    <string name="assignment_empty_error_detail">Refresh when your connection is available.</string>
     <string name="assignment_today_due">Today, %1$s</string>
     <string name="assignment_tomorrow_due">Tomorrow, %1$s</string>
     <string name="assignment_no_due">No deadline</string>
@@ -30,18 +34,21 @@
     <plurals name="assignment_days_late"><item quantity="one">%d day late</item><item quantity="other">%d days late</item></plurals>
     <plurals name="assignment_hours_left"><item quantity="one">Due in %d hour</item><item quantity="other">Due in %d hours</item></plurals>
     <string name="assignment_under_hour">Due in under an hour</string>
-    <style name="AgentU.Assignments.Count" parent="AgentU.Home.Count">
-        <item name="android:textSize">16sp</item>
+    <style name="AgentU.Assignments.Metric" parent="">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingEnd">@dimen/home_gap</item>
     </style>
-    <style name="AgentU.Assignments.Bell" parent="AgentU.Home.Notification">
-        <item name="android:insetLeft">@dimen/assignment_header_control_inset</item>
-        <item name="android:insetRight">@dimen/assignment_header_control_inset</item>
-        <item name="android:insetTop">@dimen/assignment_header_control_inset</item>
-        <item name="android:insetBottom">@dimen/assignment_header_control_inset</item>
+    <style name="AgentU.Assignments.MetricCount" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/AgentU.Home.Count</item>
     </style>
-    <style name="AgentU.Assignments.Group" parent="AgentU.Home.Badge">
-        <item name="android:textAllCaps">true</item>
-        <item name="android:paddingTop">@dimen/home_gap</item>
-        <item name="android:paddingBottom">@dimen/assignment_gap</item>
+    <style name="AgentU.Assignments.MetricLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textAppearance">@style/AgentU.Home.Meta</item>
     </style>
 </resources>

@@ -13,6 +13,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import okhttp3.MediaType;
 import okhttp3.OkHttpClient;
@@ -77,6 +78,42 @@ public class RemoteDashboardRepositoryTest {
         DashboardSnapshot snapshot = repository(transport).load();
 
         assertEquals("", snapshot.jobs.get(0).type);
+        assertEquals("a", snapshot.assignments.get(0).id);
+    }
+
+    @Test
+    public void notesFoldersRequireActiveEnrollmentButHistoricalNotesStayAvailable() {
+        String dashboard = DASHBOARD.replace("\"id\":\"c\",\"name\":\"Networks\"",
+                "\"id\":\"c\",\"name\":\"Networks\",\"active\":false},"
+                        + "{\"id\":\"enrolled\",\"name\":\"Computer Architecture and Organization\",\"active\":true},"
+                        + "{\"id\":\"unknown\",\"name\":\"Enrollment Unknown\"")
+                .replace("\"notes\":[]", "\"notes\":[" + NOTE + "]");
+        OkHttpClient transport = new OkHttpClient.Builder()
+                .addInterceptor(chain -> response(chain.request(), 200, dashboard)).build();
+        RemoteDashboardRepository repository = repository(transport);
+
+        DashboardSnapshot snapshot = repository.load();
+
+        assertEquals(Map.of("enrolled", "Computer Architecture and Organization"), repository.enrolledCourseFolders());
+        assertEquals("Networks", repository.courseFolders().get("c"));
+        assertEquals("n", snapshot.notes.get(0).id);
+        assertEquals("Networks", snapshot.notes.get(0).course);
+    }
+
+    @Test
+    public void jobsRejectConversationRecordsAndInvalidListings() {
+        String conversation = "{\"id\":\"chat\",\"title\":\"Developer\",\"company\":\"Example\","
+                + "\"recordType\":\"AI_RESPONSE\",\"receivedAt\":\"2026-12-11T09:00:00Z\"}";
+        String invalid = "{\"id\":\"invalid\",\"title\":\"Developer\",\"recordType\":\"JOB_LISTING\"}";
+        String job = conversation.replace("AI_RESPONSE", "JOB_LISTING").replace("chat", "listing");
+        String dashboard = DASHBOARD.replace("\"jobs\":[]", "\"jobs\":[" + conversation + "," + invalid + "," + job + "]");
+        OkHttpClient transport = new OkHttpClient.Builder()
+                .addInterceptor(chain -> response(chain.request(), 200, dashboard)).build();
+
+        DashboardSnapshot snapshot = repository(transport).load();
+
+        assertEquals(1, snapshot.jobs.size());
+        assertEquals("listing", snapshot.jobs.get(0).id);
         assertEquals("a", snapshot.assignments.get(0).id);
     }
 

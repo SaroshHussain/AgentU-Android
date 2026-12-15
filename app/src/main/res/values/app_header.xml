@@ -1,0 +1,8 @@
+<resources>
+    <dimen name="app_header_min_height">64dp</dimen>
+    <dimen name="app_header_inset">8dp</dimen>
+    <dimen name="app_header_brand_size">32dp</dimen>
+    <dimen name="app_header_avatar_size">40dp</dimen>
+    <string name="header_connect_accounts">Connect accounts</string>
+    <string name="header_note">Study note</string>
+</resources>

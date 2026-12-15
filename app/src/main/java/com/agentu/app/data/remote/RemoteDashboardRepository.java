@@ -18,6 +18,7 @@ public final class RemoteDashboardRepository implements DashboardRepository {
     private final Supplier<String> authorization;
     private final boolean classroomAuthorized;
     private volatile Map<String, String> courseIndex = Collections.emptyMap();
+    private volatile Map<String, String> enrolledCourses = Collections.emptyMap();
     private volatile List<LectureMaterial> materials = Collections.emptyList();
     private volatile List<String> courses = Collections.emptyList();
     private volatile List<String> activeCourses = Collections.emptyList();
@@ -57,6 +58,7 @@ public final class RemoteDashboardRepository implements DashboardRepository {
         DashboardSnapshot updated = RemoteMapper.dashboard(wire, mappedCourses);
         List<LectureMaterial> updatedMaterials = RemoteMapper.materials(wire.materials, mappedCourses);
 
+        enrolledCourses = RemoteMapper.enrolledCourses(wire.courses);
         courseIndex = mappedCourses;
         courses = Collections.unmodifiableList(new ArrayList<>(mappedCourses.values()));
         var enrolled = new ArrayList<String>();
@@ -79,6 +81,11 @@ public final class RemoteDashboardRepository implements DashboardRepository {
     @Override
     public Map<String, String> courseFolders() {
         return courseIndex;
+    }
+
+    @Override
+    public Map<String, String> enrolledCourseFolders() {
+        return enrolledCourses;
     }
 
     @Override

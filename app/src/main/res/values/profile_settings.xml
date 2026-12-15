@@ -16,7 +16,8 @@
     <string name="profile_sign_out_message">Sign out of your AgentU workspace?</string>
     <string name="profile_version">AgentU v%1$s · Android</string>
     <string name="profile_email_unknown">Email unavailable</string>
-    <string name="profile_university_unknown">University not provided</string>
+    <string name="workspace_university">Air University</string>
+    <dimen name="profile_avatar_size">56dp</dimen>
     <string name="profile_demo_identity">Demo profile</string>
     <style name="AgentU.Profile.SignOut" parent="AgentU.Home.Primary">
         <item name="android:insetTop">0dp</item>

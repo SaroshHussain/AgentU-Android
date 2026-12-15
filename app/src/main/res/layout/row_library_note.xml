@@ -6,21 +6,19 @@
             android:src="@drawable/ic_library_document" android:importantForAccessibility="no"/>
         <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
             android:orientation="vertical" android:layout_marginStart="@dimen/home_inset">
-            <androidx.constraintlayout.widget.ConstraintLayout android:layout_width="match_parent" android:layout_height="wrap_content">
-                <TextView android:id="@+id/noteMetadata" android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_marginEnd="5dp" android:textAppearance="@style/AgentU.Home.Badge"
-                    app:layout_constraintStart_toStartOf="parent" app:layout_constraintEnd_toStartOf="@id/driveStatus"
-                    app:layout_constraintTop_toTopOf="parent"/>
-                <TextView android:id="@+id/driveStatus" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:maxWidth="102dp" android:paddingHorizontal="6dp" android:paddingVertical="2dp"
-                    android:drawablePadding="4dp" android:gravity="center_vertical"
-                    android:textAppearance="@style/AgentU.Home.Badge"
-                    app:layout_constraintEnd_toEndOf="parent" app:layout_constraintTop_toTopOf="parent"/>
-            </androidx.constraintlayout.widget.ConstraintLayout>
+            <TextView android:id="@+id/noteMetadata"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textAppearance="@style/AgentU.Home.Meta"/>
             <TextView android:id="@+id/noteTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
                 android:textAppearance="@style/AgentU.Home.Title"/>
             <TextView android:id="@+id/noteSource" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp"
                 android:textAppearance="@style/AgentU.Home.Meta"/>
+            <TextView android:id="@+id/driveStatus"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/assignment_gap"
+                android:paddingHorizontal="@dimen/home_gap" android:paddingVertical="@dimen/assignment_badge_padding"
+                android:drawablePadding="@dimen/assignment_gap" android:gravity="center_vertical"
+                android:textAppearance="@style/AgentU.Home.Badge"/>
             <com.google.android.material.button.MaterialButton android:id="@+id/generateNotes"
                 style="@style/AgentU.Library.Generate" android:layout_width="wrap_content"
                 android:layout_height="wrap_content" android:layout_marginTop="4dp"
