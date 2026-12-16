@@ -36,6 +36,16 @@ public class BackendConfigTest {
                 "public-test-client.apps.googleusercontent.com", "openid profile").googleReady());
     }
 
+    @Test
+    public void savedDemoCannotOverrideConfiguredGoogleSignIn() {
+        BackendConfig live = BackendConfig.parse("https://agentu.test/", routes(),
+                "public-test-client.apps.googleusercontent.com", "openid profile");
+        assertFalse(BackendConfig.allowsDemo(true, live));
+        assertFalse(BackendConfig.allowsDemo(false, null));
+        assertTrue(BackendConfig.allowsDemo(true, null));
+        assertTrue(BackendConfig.allowsDemo(true, parse("https://agentu.test/", routes())));
+    }
+
     static String routes() {
         return Arrays.stream(BackendConfig.Route.values())
                 .map(route -> route.name() + "=" + route.name().toLowerCase(Locale.ROOT))

@@ -82,6 +82,10 @@ public final class BackendConfig {
         return COURSEWORK_SCOPE.equals(scope) || SUBMISSIONS_SCOPE.equals(scope);
     }
 
+    public static boolean allowsDemo(boolean debug, BackendConfig config) {
+        return debug && (config == null || !config.googleReady());
+    }
+
     public boolean googleReady() {
         return googleClientId.matches("[A-Za-z0-9-]+\\.apps\\.googleusercontent\\.com")
                 && googleScopes.contains("openid");

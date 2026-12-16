@@ -107,3 +107,9 @@ Final Phase 5 verification:
 
 - Transport tests cover scoped attachment metadata, solution start and polling routes, and validation of the DOCX download response.
 - The live file picker and solution generation on a signed-in Android device require a backend with the assignment solution routes and a configured model.
+
+### Live dashboard session selection (2026-12-16)
+
+- A Google-ready build ignores saved demo sessions. Unconfigured debug builds label the sample dashboard before entry.
+- Debug assembly and 24 JVM tests passed. On a Pixel 8 work profile, an in-place update from a demo session opened Google sign-in. The installed APK hash matched the build.
+- Live verification remains open. The dashboard endpoint returned HTTP 530 (Cloudflare 1033). Once the tunnel is online, verify the new debug certificate registration, Google authorization, Classroom deadlines, Gmail jobs and saved notes. Lint still reports 13 existing API 28 font attribute errors with minSdk 26.

@@ -39,10 +39,11 @@ public final class LoginActivity extends AppCompatActivity {
         MouseHoverFeedback.install(getWindow());
         StartupOverlay startup = new StartupOverlay(this, splash, savedInstanceState == null);
         SessionViewModel session = new ViewModelProvider(this).get(SessionViewModel.class);
-        preview = BuildConfig.DEBUG && savedInstanceState != null && savedInstanceState.getBoolean("connect_preview");
+        backend = BackendConfig.configured();
+        preview = BackendConfig.allowsDemo(BuildConfig.DEBUG, backend)
+                && savedInstanceState != null && savedInstanceState.getBoolean("connect_preview");
         reviewing = getIntent().getBooleanExtra(REVIEW_CONNECTIONS, false)
                 || (savedInstanceState != null && savedInstanceState.getBoolean(REVIEW_CONNECTIONS));
-        backend = BackendConfig.configured();
         if (backend != null && backend.googleReady()) {
             google = new GoogleAuthorization(this, backend,
                     (code, scopes, name, email) -> session.exchangeGoogleCode(backend, code, scopes, name, email),
@@ -84,6 +85,11 @@ public final class LoginActivity extends AppCompatActivity {
         SystemBars.apply(getWindow(), binding.getRoot(), null);
         androidx.core.view.WindowCompat.getInsetsController(getWindow(), binding.getRoot())
                 .setAppearanceLightStatusBars(true);
+        if (google == null && BuildConfig.DEBUG) {
+            binding.googleLogin.setText(R.string.demo_login);
+            binding.googleLogin.setIcon(null);
+            binding.loginPrivacy.setText(R.string.connect_preview);
+        }
         binding.googleLogin.setOnClickListener(view -> {
             if (!session.canStartSignIn()) {
                 return;

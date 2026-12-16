@@ -10,6 +10,7 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 
+import com.agentu.app.BuildConfig;
 import com.agentu.app.data.local.DemoSession;
 import com.agentu.app.data.remote.BackendConfig;
 import com.agentu.app.data.remote.BackendFailure;
@@ -34,15 +35,20 @@ public final class SessionViewModel extends AndroidViewModel {
     public SessionViewModel(@NonNull Application application) {
         super(application);
         executor.execute(() -> {
-            if (RemoteSession.active() != null || demoSession().isActive()) {
+            if (RemoteSession.active() != null) {
                 state.postValue(State.ACTIVE);
                 return;
             }
-            restoreSavedSession(application);
+            BackendConfig config = BackendConfig.configured();
+            if (BackendConfig.allowsDemo(BuildConfig.DEBUG, config) && demoSession().isActive()) {
+                state.postValue(State.ACTIVE);
+                return;
+            }
+            restoreSavedSession(application, config);
         });
     }
 
-    private void restoreSavedSession(Application application) {
+    private void restoreSavedSession(Application application, BackendConfig config) {
         String token;
         try {
             token = RemoteSessionStorage.load(application);
@@ -61,7 +67,7 @@ public final class SessionViewModel extends AndroidViewModel {
             return;
         }
         try {
-            RemoteSession restored = RemoteSession.restore(BackendConfig.configured(), token);
+            RemoteSession restored = RemoteSession.restore(config, token);
             if (cleared) {
                 return;
             }
@@ -96,6 +102,9 @@ public final class SessionViewModel extends AndroidViewModel {
     }
 
     public void signIn() {
+        if (!BackendConfig.allowsDemo(BuildConfig.DEBUG, BackendConfig.configured())) {
+            return;
+        }
         State current = state.getValue();
         if (current == State.SIGNED_OUT || current == State.LOGIN_ERROR || current == State.OAUTH_ERROR) {
             state.setValue(State.OPENING);
