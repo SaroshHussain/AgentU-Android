@@ -97,19 +97,19 @@
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.UrgentTitle" parent="AgentU.Home.Title">
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textColor">@color/home_ink</item>
         <item name="android:textSize">17sp</item>
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.UrgentLabel" parent="AgentU.Home.Meta">
-        <item name="android:textColor">@color/home_lime</item>
+        <item name="android:textColor">@color/home_forest</item>
         <item name="android:textSize">11sp</item>
         <item name="android:fontFamily">@font/instrument_sans</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.UrgentBody" parent="AgentU.Home.Body">
-        <item name="android:textColor">@color/white</item>
+        <item name="android:textColor">@color/home_muted</item>
         <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">@font/instrument_sans</item>
         <item name="android:letterSpacing">0</item>
@@ -146,8 +146,8 @@
         <item name="rippleColor">@color/connect_ripple</item>
     </style>
     <style name="AgentU.Home.Secondary" parent="AgentU.Home.Primary">
-        <item name="backgroundTint">@color/home_urgent_secondary</item>
-        <item name="android:textColor">@color/white</item>
+        <item name="backgroundTint">@color/home_forest</item>
+        <item name="android:textColor">@color/home_lime</item>
     </style>
     <style name="AgentU.Home.Notification" parent="AgentU.Connect.Back">
         <item name="icon">@drawable/ic_bell</item>
