@@ -1,5 +1,7 @@
 package com.agentu.app.data.remote;
 
+import android.util.Log;
+
 import com.agentu.app.data.model.AssignmentDetails;
 import com.agentu.app.data.model.AssignmentDetails.SolutionStatus;
 import com.agentu.app.data.remote.BackendConfig.Route;
@@ -30,6 +32,18 @@ public final class BackendClient {
                 .connectTimeout(10, TimeUnit.SECONDS)
                 .readTimeout(90, TimeUnit.SECONDS)
                 .callTimeout(90, TimeUnit.SECONDS)
+                .addInterceptor(chain -> {
+                    okhttp3.Request request = chain.request();
+                    Log.d("AgentUApi", "--> " + request.method() + " " + request.url());
+                    try (okhttp3.Response response = chain.proceed(request)) {
+                        okhttp3.ResponseBody body = response.body();
+                        String bodyString = body != null ? body.string() : "";
+                        Log.d("agentu.mudasarmajeed5.tech", "<-- " + response.code() + " " + request.url() + "\nBody: " + bodyString);
+                        return response.newBuilder()
+                                .body(okhttp3.ResponseBody.create(bodyString, body != null ? body.contentType() : null))
+                                .build();
+                    }
+                })
                 .build());
     }
 
