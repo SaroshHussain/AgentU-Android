@@ -54,6 +54,7 @@ public final class RemoteDashboardRepository implements DashboardRepository {
 
     private DashboardSnapshot fetchSnapshot() {
         ApiDtos.DashboardResponse wire = client.dashboard(authorization.get());
+        RemoteMapper.excludeClassroomCourses(wire);
         Map<String, String> mappedCourses = RemoteMapper.courses(wire.courses);
         DashboardSnapshot updated = RemoteMapper.dashboard(wire, mappedCourses);
         List<LectureMaterial> updatedMaterials = RemoteMapper.materials(wire.materials, mappedCourses);

@@ -14,10 +14,33 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 final class RemoteMapper {
     private RemoteMapper() {
+    }
+
+    static void excludeClassroomCourses(ApiDtos.DashboardResponse wire) {
+        Set<String> excludedIds = requiredList(wire.courses).stream()
+                .filter(course -> {
+                    String name = required(course.name).trim().replace('’', '\'');
+                    return "Quran Seerah Fest (Fall 2025)".equalsIgnoreCase(name)
+                            || "Qur'anic Studies (Quiz) & Seerah (Quiz)".equalsIgnoreCase(name);
+                })
+                .map(course -> required(course.id))
+                .collect(Collectors.toSet());
+        if (excludedIds.isEmpty()) {
+            return;
+        }
+        wire.courses = wire.courses.stream().filter(course -> !excludedIds.contains(course.id))
+                .collect(Collectors.toList());
+        wire.assignments = requiredList(wire.assignments).stream()
+                .filter(item -> !excludedIds.contains(item.courseId)).collect(Collectors.toList());
+        wire.materials = requiredList(wire.materials).stream()
+                .filter(item -> !excludedIds.contains(item.courseId)).collect(Collectors.toList());
+        wire.notes = requiredList(wire.notes).stream()
+                .filter(item -> !excludedIds.contains(item.courseId)).collect(Collectors.toList());
     }
 
     static Map<String, String> courses(List<ApiDtos.Course> courses) {

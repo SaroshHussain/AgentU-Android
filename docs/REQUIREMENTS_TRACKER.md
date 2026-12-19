@@ -113,3 +113,10 @@ Final Phase 5 verification:
 - A Google-ready build ignores saved demo sessions. Unconfigured debug builds label the sample dashboard before entry.
 - Debug assembly and 24 JVM tests passed. On a Pixel 8 work profile, an in-place update from a demo session opened Google sign-in. The installed APK hash matched the build.
 - Live verification remains open. The dashboard endpoint returned HTTP 530 (Cloudflare 1033). Once the tunnel is online, verify the new debug certificate registration, Google authorization, Classroom deadlines, Gmail jobs and saved notes. Lint still reports 13 existing API 28 font attribute errors with minSdk 26.
+
+### Excluded Classroom courses (2026-12-19)
+
+- The remote dashboard omits Quran Seerah Fest (Fall 2025) and Qur’anic Studies (Quiz) & Seerah (Quiz), including assignments, materials and notes linked by course ID.
+- The backend change skips per-course Google Classroom requests for these titles and filters older dashboard records. Debug assembly, JVM tests, lint and backend verification passed.
+- Installed the updated APK on the Pixel work profile after wireless ADB reconnected. Verified that both courses are absent from the Assignments course picker and Notes folder list. Home showed 10 open tasks, matching 3 pending, 2 due soon and 5 overdue in Assignments.
+- Live backend deployment remains pending.

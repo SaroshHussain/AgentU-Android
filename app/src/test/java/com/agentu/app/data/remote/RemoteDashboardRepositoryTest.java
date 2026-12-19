@@ -82,6 +82,38 @@ public class RemoteDashboardRepositoryTest {
     }
 
     @Test
+    public void dashboardExcludesBothCoursesAndTheirRelatedRecords() {
+        String dashboard = "{\"jobs\":[],\"courses\":["
+                + "{\"id\":\"fest\",\"name\":\"Quran Seerah Fest (fall 2025)\",\"active\":true},"
+                + "{\"id\":\"quiz\",\"name\":\"Qur’anic Studies (Quiz) & Seerah (Quiz)\",\"active\":true},"
+                + "{\"id\":\"c\",\"name\":\"Seerah\",\"active\":true}],"
+                + "\"assignments\":[{\"id\":\"fest-work\",\"courseId\":\"fest\",\"title\":\"Past assignment\","
+                + "\"submitted\":false,\"dueAt\":\"2025-12-01T00:00:00Z\"},"
+                + "{\"id\":\"quiz-work\",\"courseId\":\"quiz\",\"title\":\"Past quiz\","
+                + "\"submitted\":false,\"dueAt\":\"2025-12-02T00:00:00Z\"},"
+                + "{\"id\":\"a\",\"courseId\":\"c\",\"title\":\"Worksheet\",\"submitted\":false}],"
+                + "\"materials\":[{\"courseId\":\"fest\"},{\"courseId\":\"quiz\"},"
+                + "{\"id\":\"m\",\"courseId\":\"c\",\"title\":\"Lecture\",\"fileName\":\"lecture.pdf\"}],"
+                + "\"notes\":[{\"courseId\":\"fest\"},{\"courseId\":\"quiz\"}," + NOTE + "]}";
+        OkHttpClient transport = new OkHttpClient.Builder()
+                .addInterceptor(chain -> response(chain.request(), 200, dashboard)).build();
+        RemoteDashboardRepository repository = repository(transport);
+
+        DashboardSnapshot snapshot = repository.load();
+
+        assertEquals(Map.of("c", "Seerah"), repository.courseFolders());
+        assertEquals(Map.of("c", "Seerah"), repository.enrolledCourseFolders());
+        assertEquals(List.of("Seerah"), repository.activeCourses());
+        assertEquals(1, snapshot.assignments.size());
+        assertEquals(1, snapshot.pendingCount());
+        assertEquals("a", snapshot.assignments.get(0).id);
+        assertEquals(1, repository.materials().size());
+        assertEquals("m", repository.materials().get(0).id);
+        assertEquals(1, snapshot.notes.size());
+        assertEquals("n", snapshot.notes.get(0).id);
+    }
+
+    @Test
     public void notesFoldersRequireActiveEnrollmentButHistoricalNotesStayAvailable() {
         String dashboard = DASHBOARD.replace("\"id\":\"c\",\"name\":\"Networks\"",
                 "\"id\":\"c\",\"name\":\"Networks\",\"active\":false},"
