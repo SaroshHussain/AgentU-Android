@@ -1,0 +1,41 @@
+<resources>
+    <style name="AgentU.Home.Body" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:fontVariationSettings">&quot;'wght' 400&quot;</item>
+    </style>
+    <style name="AgentU.Home.Meta" parent="AgentU.Home.Body">
+        <item name="android:fontVariationSettings">&quot;'wght' 400&quot;</item>
+    </style>
+    <style name="AgentU.Home.Badge" parent="AgentU.Home.Meta">
+        <item name="android:fontVariationSettings">&quot;'wght' 600&quot;</item>
+    </style>
+    <style name="AgentU.Home.Title" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontVariationSettings">&quot;'wght' 700&quot;</item>
+    </style>
+    <style name="AgentU.Home.Section" parent="AgentU.Home.Title">
+        <item name="android:fontVariationSettings">&quot;'wght' 700&quot;</item>
+    </style>
+    <style name="AgentU.Home.Headline" parent="AgentU.Home.Title">
+        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
+    </style>
+    <style name="AgentU.Home.Count" parent="AgentU.Home.Title">
+        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
+    </style>
+    <style name="AgentU.Home.BigCount" parent="AgentU.Home.Count">
+        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
+    </style>
+    <style name="AgentU.Home.UrgentTitle" parent="AgentU.Home.Title">
+        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
+    </style>
+    <style name="AgentU.Home.UrgentLabel" parent="AgentU.Home.Meta">
+        <item name="android:fontVariationSettings">&quot;'wght' 700&quot;</item>
+    </style>
+    <style name="AgentU.Home.UrgentBody" parent="AgentU.Home.Body">
+        <item name="android:fontVariationSettings">&quot;'wght' 400&quot;</item>
+    </style>
+    <style name="AgentU.Home.Link" parent="Widget.Material3.Button.TextButton">
+        <item name="android:fontVariationSettings">&quot;'wght' 650&quot;</item>
+    </style>
+    <style name="AgentU.Home.Primary" parent="Widget.Material3.Button">
+        <item name="android:fontVariationSettings">&quot;'wght' 650&quot;</item>
+    </style>
+</resources>

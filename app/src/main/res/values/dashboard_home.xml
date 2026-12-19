@@ -52,77 +52,66 @@
         <item name="android:textColor">@color/home_muted</item>
         <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">@font/instrument_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 400&quot;</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.Meta" parent="AgentU.Home.Body">
         <item name="android:textColor">@color/home_muted</item>
         <item name="android:textSize">11sp</item>
         <item name="android:fontFamily">@font/instrument_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 400&quot;</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.Badge" parent="AgentU.Home.Meta">
         <item name="android:textColor">@color/home_forest</item>
         <item name="android:textSize">10sp</item>
         <item name="android:fontFamily">@font/instrument_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 600&quot;</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.Title" parent="TextAppearance.Material3.TitleSmall">
         <item name="android:textColor">@color/home_ink</item>
         <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 700&quot;</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.Section" parent="AgentU.Home.Title">
         <item name="android:textColor">@color/home_ink</item>
         <item name="android:textSize">15sp</item>
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 700&quot;</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.Headline" parent="AgentU.Home.Title">
         <item name="android:textColor">@color/home_ink</item>
         <item name="android:textSize">25sp</item>
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.Count" parent="AgentU.Home.Title">
         <item name="android:textColor">@color/home_ink</item>
         <item name="android:textSize">19sp</item>
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.BigCount" parent="AgentU.Home.Count">
         <item name="android:textColor">@color/home_ink</item>
         <item name="android:textSize">29sp</item>
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.UrgentTitle" parent="AgentU.Home.Title">
         <item name="android:textColor">@color/white</item>
         <item name="android:textSize">17sp</item>
         <item name="android:fontFamily">@font/plus_jakarta_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 800&quot;</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.UrgentLabel" parent="AgentU.Home.Meta">
         <item name="android:textColor">@color/home_lime</item>
         <item name="android:textSize">11sp</item>
         <item name="android:fontFamily">@font/instrument_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 700&quot;</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.UrgentBody" parent="AgentU.Home.Body">
         <item name="android:textColor">@color/white</item>
         <item name="android:textSize">13sp</item>
         <item name="android:fontFamily">@font/instrument_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 400&quot;</item>
         <item name="android:letterSpacing">0</item>
     </style>
     <style name="AgentU.Home.Card" parent="Widget.Material3.CardView.Outlined">
@@ -136,7 +125,6 @@
     <style name="AgentU.Home.Link" parent="Widget.Material3.Button.TextButton">
         <item name="android:minHeight">@dimen/touch_target</item>
         <item name="android:fontFamily">@font/instrument_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 650&quot;</item>
         <item name="android:textSize">11sp</item>
         <item name="android:textColor">@color/home_forest</item>
         <item name="android:paddingHorizontal">6dp</item>
@@ -148,7 +136,6 @@
     <style name="AgentU.Home.Primary" parent="Widget.Material3.Button">
         <item name="android:minHeight">@dimen/touch_target</item>
         <item name="android:fontFamily">@font/instrument_sans</item>
-        <item name="android:fontVariationSettings">&quot;'wght' 650&quot;</item>
         <item name="android:textSize">11sp</item>
         <item name="android:textColor">@color/home_forest</item>
         <item name="backgroundTint">@color/home_lime</item>
