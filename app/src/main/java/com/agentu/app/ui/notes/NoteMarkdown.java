@@ -39,12 +39,17 @@ final class NoteMarkdown {
     static void render(LinearLayout section, Markwon markdown, Node document) {
         section.removeAllViews();
         Document prose = new Document();
+        Markwon cellRenderer = null;
         for (Node block = document.getFirstChild(); block != null; ) {
             Node next = block.getNext();
             if (block instanceof TableBlock) {
                 addProse(section, markdown, prose);
                 prose = new Document();
-                addTable(section, Table.parse(markdown, (TableBlock) block));
+                if (cellRenderer == null) {
+                    // TablePlugin moves cell text into its row spans. Standalone cells need inline rendering.
+                    cellRenderer = Markwon.create(section.getContext());
+                }
+                addTable(section, Table.parse(cellRenderer, (TableBlock) block));
             } else {
                 prose.appendChild(block);
             }
@@ -67,6 +72,7 @@ final class NoteMarkdown {
         String[] lines = text.split("\\R", -1);
         StringBuilder result = new StringBuilder(text.length());
         String fence = "";
+        boolean inPipeTable = false;
         for (int i = 0; i < lines.length; i++) {
             String line = lines[i];
             var marker = FENCE.matcher(line);
@@ -78,13 +84,20 @@ final class NoteMarkdown {
                     fence = "";
                 }
             }
+            boolean startsTable = fence.isEmpty() && i + 1 < lines.length && line.trim().contains("|")
+                    && lines[i + 1].contains("|") && DELIMITER.matcher(lines[i + 1].trim()).matches();
             if (i > 0) {
                 result.append('\n');
-                if (fence.isEmpty() && i + 1 < lines.length && line.trim().contains("|")
-                        && lines[i + 1].contains("|") && DELIMITER.matcher(lines[i + 1].trim()).matches()
-                        && !lines[i - 1].isBlank()) {
+                if ((startsTable && !lines[i - 1].isBlank())
+                        || (inPipeTable && !line.isBlank() && !line.contains("|"))) {
                     result.append('\n');
                 }
+            }
+            if (startsTable) {
+                String header = line.trim();
+                inPipeTable = header.startsWith("|") && header.endsWith("|");
+            } else if (!line.contains("|") || !fence.isEmpty()) {
+                inPipeTable = false;
             }
             result.append(line);
         }
@@ -133,7 +146,7 @@ final class NoteMarkdown {
                 }
                 cell.setText(column.content());
                 TableRow.LayoutParams params = new TableRow.LayoutParams(
-                        LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+                        LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT);
                 params.setMargins(0, 0, border, border);
                 cells.addView(cell, params);
             }

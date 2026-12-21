@@ -17,7 +17,7 @@ public final class BackendConfig {
     private static final String COURSEWORK_SCOPE = "https://www.googleapis.com/auth/classroom.coursework.me.readonly";
     public enum Route {
         AUTH_EXCHANGE, SESSION, SIGN_OUT, DASHBOARD, JOBS, REFRESH_JOBS, COURSES, ASSIGNMENTS, MATERIALS, NOTES,
-        GENERATE_NOTES, GENERATION_STATUS, RETRY_DRIVE, REGISTER_DEVICE, REFRESH_CLASSROOM
+        GENERATE_NOTES, GENERATION_STATUS, RETRY_DRIVE, REGISTER_DEVICE, REFRESH_CLASSROOM, NOTIFICATIONS
     }
 
     private final HttpUrl baseUrl;

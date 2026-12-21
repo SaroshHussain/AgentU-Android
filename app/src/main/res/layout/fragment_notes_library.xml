@@ -37,6 +37,19 @@
         <TextView android:id="@+id/folderStatus" android:layout_width="match_parent"
             android:layout_height="wrap_content" android:visibility="gone" android:accessibilityLiveRegion="polite"
             android:textAppearance="@style/AgentU.Home.Meta"/>
+        <LinearLayout android:id="@+id/automaticNotesPanel" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_gap"
+            android:orientation="vertical" android:visibility="gone">
+            <com.google.android.material.materialswitch.MaterialSwitch android:id="@+id/automaticNotesSwitch"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target" android:text="@string/automatic_notes_title"
+                android:textAppearance="@style/AgentU.Home.Body"/>
+            <TextView android:id="@+id/automaticNotesStatus" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/AgentU.Home.Meta"/>
+            <LinearLayout android:id="@+id/automaticNotesRuns" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical"/>
+        </LinearLayout>
         <LinearLayout android:id="@+id/noteRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical"/>
         <TextView android:id="@+id/libraryEmpty" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"
             android:layout_marginTop="@dimen/home_section_gap" android:accessibilityLiveRegion="polite"

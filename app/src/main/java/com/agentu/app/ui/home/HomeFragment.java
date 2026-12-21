@@ -28,6 +28,7 @@ import com.agentu.app.databinding.RowHomeEntryBinding;
 import com.agentu.app.ui.assignments.AssignmentDetailsFragment;
 import com.agentu.app.ui.jobs.JobDetailsFragment;
 import com.agentu.app.ui.notes.GenerateNotesFragment;
+import com.agentu.app.ui.notes.NotesFragment;
 import com.agentu.app.ui.notes.NotesViewerFragment;
 import com.agentu.app.utils.AgentUi;
 import com.agentu.app.viewmodel.DashboardViewModel;
@@ -62,6 +63,7 @@ public final class HomeFragment extends Fragment {
         binding.greeting.setText(getString(R.string.home_greeting,
                 now.format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())), getString(period), student));
         ViewCompat.setAccessibilityHeading(binding.homeHeadline, true);
+        ViewCompat.setAccessibilityHeading(binding.automationHeading, true);
         action(binding.generateFromHome, () -> activity.openDetail(new GenerateNotesFragment()));
         action(binding.pendingCard, () -> activity.openTab(R.id.tab_assignments));
         action(binding.jobsCard, () -> activity.openTab(R.id.tab_jobs));
@@ -119,6 +121,13 @@ public final class HomeFragment extends Fragment {
                 join(note.course, getString(AgentUi.driveLabel(note.driveState, remote))), true,
                 () -> activity.openDetail(NotesViewerFragment.create(note.id))));
         showEmpty(binding.noteRows, R.string.home_no_notes);
+
+        binding.automationActivity.setVisibility(data.automationRuns.isEmpty() ? View.GONE : View.VISIBLE);
+        binding.automationRows.removeAllViews();
+        data.automationRuns.forEach(run -> addEntry(binding.automationRows, R.drawable.ic_notes, run.title,
+                join(run.course, getString(AgentUi.automaticNotesStatus(run.status))), false,
+                () -> activity.openDetail(run.noteId == null ? NotesFragment.course(run.courseId)
+                        : NotesViewerFragment.create(run.noteId))));
     }
 
     private void renderUrgent(FragmentHomeBinding binding, MainActivity activity, DashboardSnapshot data,

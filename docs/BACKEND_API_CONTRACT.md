@@ -91,6 +91,12 @@ A Generation object has `status` of `QUEUED`, `RUNNING`, `SUCCEEDED`, or `FAILED
 
 Keep FCM auto-initialization off for demo mode. Supply the approved Firebase Android configuration through the normal Google Services build setup when enabling live push. The Android app requests and sends a token only during a live session with reminders enabled and OS permission granted. Use data-only messages containing `type=assignment_reminder` and `userId=<recipient id>`. Android checks the active user and opt-in before posting a generic reminder. Spring Boot owns the FCM sending credentials, device association, retries and notification scheduling.
 
+## Automatic study notes
+
+`GET /api/courses/{courseId}/automatic-notes` returns the active student's rule and 10 most recent runs for that course. `PUT` to the same path sets the rule with `{"enabled":true}` or `{"enabled":false}`. Both methods require the AgentU bearer and return `enabled`, `googleConnected`, and `runs`. A run returns `courseId`, `title`, `status`, `noteId` when available, and `queuedAt`. The dashboard also returns up to five recent runs as `automationRuns`. Older servers can omit the field.
+
+Enabling applies to supported lecture materials discovered on subsequent Classroom syncs. Existing files and assignment attachments stay on the manual workflow. Disabling skips queued work. Work already started may finish. The notes generation and Drive services reuse the existing note and file when the same material is processed twice. Background sync uses the existing Classroom freshness window. Google grants stay server-side and must be reconnected after server restarts.
+
 ## Errors and contract approvals
 
 Proposed error envelope: `{"code":"<stable machine code>","message":"<human-readable message>","requestId":"<correlation id>"}`. Use 400 or 422 for invalid inputs, 401 for absent or expired auth, 403 for missing access, 404 for missing resources, 409 for conflicting operations, 429 for throttling, and 5xx for transient server errors. Android currently treats the HTTP status as authoritative and does not display raw error bodies.

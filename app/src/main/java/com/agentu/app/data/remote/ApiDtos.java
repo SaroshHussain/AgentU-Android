@@ -34,6 +34,7 @@ public final class ApiDtos {
         @SerializedName("assignments") public List<Assignment> assignments;
         @SerializedName("materials") public List<Material> materials;
         @SerializedName("notes") public List<Note> notes;
+        @SerializedName("automationRuns") public List<AutomaticNotesRun> automationRuns;
     }
 
     public static final class Job {
@@ -54,6 +55,36 @@ public final class ApiDtos {
         @SerializedName("id") public String id;
         @SerializedName("name") public String name;
         @SerializedName("active") public Boolean active;
+    }
+
+    public static final class InboxEntry {
+        @SerializedName("id") public String id;
+        @SerializedName("type") public String type;
+        @SerializedName("subjectId") public String subjectId;
+        @SerializedName("message") public String message;
+        @SerializedName("createdAt") public String createdAt;
+        @SerializedName("read") public boolean read;
+    }
+
+    static final class AutomaticNotesUpdate {
+        @SerializedName("enabled") final boolean enabled;
+
+        AutomaticNotesUpdate(boolean enabled) {
+            this.enabled = enabled;
+        }
+    }
+
+    public static final class AutomaticNotesState {
+        @SerializedName("enabled") public boolean enabled;
+        @SerializedName("googleConnected") public boolean googleConnected;
+        @SerializedName("runs") public List<AutomaticNotesRun> runs;
+    }
+
+    public static final class AutomaticNotesRun {
+        @SerializedName("courseId") public String courseId;
+        @SerializedName("title") public String title;
+        @SerializedName("status") public String status;
+        @SerializedName("noteId") public String noteId;
     }
 
     public static final class Assignment {

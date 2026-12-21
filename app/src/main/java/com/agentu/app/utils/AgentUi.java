@@ -24,6 +24,20 @@ public final class AgentUi {
     private AgentUi() {
     }
 
+    @StringRes
+    public static int automaticNotesStatus(String status) {
+        switch (status) {
+            case "SAVED": return R.string.automatic_notes_saved;
+            case "NOTE_READY": return R.string.automatic_notes_ready;
+            case "DRIVE_FAILED": return R.string.automatic_notes_drive_failed;
+            case "FAILED": return R.string.automatic_notes_failed;
+            case "SKIPPED": return R.string.automatic_notes_skipped;
+            case "RECONNECT": return R.string.automatic_notes_reconnect;
+            case "RUNNING": return R.string.automatic_notes_running;
+            default: return R.string.automatic_notes_queued;
+        }
+    }
+
     public static void dropdown(AutoCompleteTextView view, List<String> options) {
         view.setSingleLine(false);
         view.setHorizontallyScrolling(false);

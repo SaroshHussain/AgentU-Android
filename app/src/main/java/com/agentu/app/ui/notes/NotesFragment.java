@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -20,6 +21,7 @@ import com.agentu.app.databinding.FragmentNotesLibraryBinding;
 import com.agentu.app.databinding.RowLibraryNoteBinding;
 import com.agentu.app.utils.AgentFilters;
 import com.agentu.app.utils.AgentUi;
+import com.agentu.app.viewmodel.AutomaticNotesViewModel;
 import com.agentu.app.viewmodel.DashboardViewModel;
 
 import java.util.ArrayList;
@@ -38,6 +40,10 @@ public final class NotesFragment extends Fragment {
 
     public NotesFragment() {
         super(R.layout.fragment_notes_library);
+    }
+
+    public static NotesFragment course(String courseId) {
+        return folder(courseId, null);
     }
 
     private static NotesFragment folder(String course, @Nullable String lecture) {
@@ -61,11 +67,23 @@ public final class NotesFragment extends Fragment {
         ViewCompat.setAccessibilityHeading(binding.libraryHeading, true);
         binding.folderSync.setVisibility(model.isRemote() ? View.VISIBLE : View.GONE);
         binding.folderSync.setText(courseId == null ? R.string.library_sync_classroom : R.string.library_refresh_notes);
+        AutomaticNotesViewModel automation = model.isRemote() && courseId != null && lectureKey == null
+                ? new ViewModelProvider(this).get(AutomaticNotesViewModel.class) : null;
+        if (automation != null) {
+            binding.automaticNotesPanel.setVisibility(View.VISIBLE);
+            binding.automaticNotesSwitch.setEnabled(false);
+            automation.state().observe(getViewLifecycleOwner(),
+                    state -> renderAutomaticNotes(binding, activity, model, automation, state));
+            automation.load(courseId);
+        }
         binding.folderSync.setOnClickListener(button -> {
             if (courseId == null) {
                 model.refresh();
             } else {
                 model.reloadSnapshot();
+                if (automation != null) {
+                    automation.load(courseId);
+                }
             }
         });
         binding.createNote.setVisibility(courseId == null ? View.VISIBLE : View.GONE);
@@ -84,6 +102,35 @@ public final class NotesFragment extends Fragment {
         model.generation().observe(getViewLifecycleOwner(), value -> render.run());
         model.cacheState().observe(getViewLifecycleOwner(), value -> render.run());
         render.run();
+    }
+
+    private void renderAutomaticNotes(FragmentNotesLibraryBinding binding, MainActivity activity,
+            DashboardViewModel dashboard, AutomaticNotesViewModel automation, AutomaticNotesViewModel.State state) {
+        var data = state.data;
+        binding.automaticNotesSwitch.setOnCheckedChangeListener(null);
+        binding.automaticNotesSwitch.setChecked(data != null && data.enabled);
+        binding.automaticNotesSwitch.setEnabled(data != null && !state.loading);
+        binding.automaticNotesSwitch.setOnCheckedChangeListener(
+                (button, checked) -> automation.setEnabled(courseId, checked));
+        binding.automaticNotesStatus.setText(state.loading ? R.string.automatic_notes_loading
+                : state.failed ? R.string.automatic_notes_error
+                : data != null && data.enabled && !data.googleConnected ? R.string.automatic_notes_reconnect
+                : R.string.automatic_notes_description);
+
+        binding.automaticNotesRuns.removeAllViews();
+        if (data == null || data.runs == null) {
+            return;
+        }
+        for (var run : data.runs) {
+            if (run == null || run.status == null) {
+                continue;
+            }
+            addRow(binding.automaticNotesRuns, run.title, getString(AgentUi.automaticNotesStatus(run.status)), "",
+                    run.noteId == null ? null : () -> {
+                        dashboard.reloadSnapshot();
+                        activity.openDetail(NotesViewerFragment.create(run.noteId));
+                    });
+        }
     }
 
     private void render(FragmentNotesLibraryBinding binding, MainActivity activity, DashboardViewModel model,
@@ -166,11 +213,8 @@ public final class NotesFragment extends Fragment {
                 if (!AgentFilters.containsQuery(query, note.title, note.sourceFile)) {
                     continue;
                 }
-                boolean saved = note.driveState == Note.DriveState.SAVED && note.driveUrl != null;
-                addRow(binding, note.title, note.sourceFile, getString(saved
-                        ? R.string.library_open_in_drive_action : R.string.view_notes),
-                        saved ? () -> AgentUi.openHttps(requireContext(), note.driveUrl, R.string.drive_unavailable)
-                                : () -> activity.openDetail(NotesViewerFragment.create(note.id)));
+                addRow(binding, note.title, note.sourceFile, getString(R.string.view_notes),
+                        () -> activity.openDetail(NotesViewerFragment.create(note.id)));
             }
             for (LectureMaterial material : lecture.materials) {
                 if (lecture.notes.stream().anyMatch(note -> matchesSource(note, material))
@@ -211,7 +255,12 @@ public final class NotesFragment extends Fragment {
 
     private RowLibraryNoteBinding addRow(FragmentNotesLibraryBinding binding, String title, String info,
             String action, @Nullable Runnable click) {
-        var row = RowLibraryNoteBinding.inflate(getLayoutInflater(), binding.noteRows, false);
+        return addRow(binding.noteRows, title, info, action, click);
+    }
+
+    private RowLibraryNoteBinding addRow(LinearLayout container, String title, String info,
+            String action, @Nullable Runnable click) {
+        var row = RowLibraryNoteBinding.inflate(getLayoutInflater(), container, false);
         row.noteTitle.setText(title);
         row.noteMetadata.setText(info);
         row.noteSource.setText(action);
@@ -222,7 +271,7 @@ public final class NotesFragment extends Fragment {
         }
         row.getRoot().setClickable(click != null);
         row.getRoot().setFocusable(click != null);
-        binding.noteRows.addView(row.getRoot());
+        container.addView(row.getRoot());
         return row;
     }
 

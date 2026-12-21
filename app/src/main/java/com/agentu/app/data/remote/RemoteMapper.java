@@ -14,10 +14,33 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 final class RemoteMapper {
     private RemoteMapper() {
+    }
+
+    static void excludeClassroomCourses(ApiDtos.DashboardResponse wire) {
+        Set<String> excludedIds = requiredList(wire.courses).stream()
+                .filter(course -> {
+                    String name = required(course.name).trim().replace('’', '\'');
+                    return "Quran Seerah Fest (Fall 2025)".equalsIgnoreCase(name)
+                            || "Qur'anic Studies (Quiz) & Seerah (Quiz)".equalsIgnoreCase(name);
+                })
+                .map(course -> required(course.id))
+                .collect(Collectors.toSet());
+        if (excludedIds.isEmpty()) {
+            return;
+        }
+        wire.courses = wire.courses.stream().filter(course -> !excludedIds.contains(course.id))
+                .collect(Collectors.toList());
+        wire.assignments = requiredList(wire.assignments).stream()
+                .filter(item -> !excludedIds.contains(item.courseId)).collect(Collectors.toList());
+        wire.materials = requiredList(wire.materials).stream()
+                .filter(item -> !excludedIds.contains(item.courseId)).collect(Collectors.toList());
+        wire.notes = requiredList(wire.notes).stream()
+                .filter(item -> !excludedIds.contains(item.courseId)).collect(Collectors.toList());
     }
 
     static Map<String, String> courses(List<ApiDtos.Course> courses) {
@@ -45,7 +68,13 @@ final class RemoteMapper {
                 jobs(wire.jobs),
                 requiredList(wire.assignments).stream().map(item -> assignment(item, courses)).collect(Collectors.toList()),
                 requiredList(wire.notes).stream().map(item -> note(item, courses)).collect(Collectors.toList()),
-                instantOrNull(wire.refreshedAt));
+                instantOrNull(wire.refreshedAt),
+                wire.automationRuns == null ? Collections.emptyList() : wire.automationRuns.stream()
+                        .filter(Objects::nonNull)
+                        .filter(run -> courses.containsKey(run.courseId) && run.title != null && run.status != null)
+                        .map(run -> new DashboardSnapshot.AutomationRun(run.courseId, courses.get(run.courseId),
+                                run.title, run.status, run.noteId))
+                        .collect(Collectors.toList()));
     }
 
     static List<LectureMaterial> materials(List<ApiDtos.Material> wire, Map<String, String> courses) {
@@ -75,6 +104,9 @@ final class RemoteMapper {
         return jobs.stream().filter(Objects::nonNull)
                 // Older dashboard servers omit the marker but still return a dedicated Jobs collection.
                 .filter(item -> item.recordType == null || "JOB_LISTING".equals(item.recordType))
+                // Older servers stored this ChatGPT advice email as a listing.
+                .filter(item -> !("ChatGPT".equalsIgnoreCase(optional(item.company))
+                        && "Tailor your application to the job".equalsIgnoreCase(optional(item.title))))
                 .map(RemoteMapper::jobOrNull).filter(Objects::nonNull).collect(Collectors.toList());
     }
 
@@ -150,6 +182,6 @@ final class RemoteMapper {
     }
 
     static BackendFailure malformed() {
-        return new BackendFailure("The backend returned data that does not match the contract", 0);
+        return new BackendFailure("The backend data does not match the contract", 0);
     }
 }

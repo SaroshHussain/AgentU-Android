@@ -78,6 +78,9 @@ public final class NotesViewerFragment extends Fragment {
         Markwon markdown = markdownRenderer();
         bindSections(binding);
         String noteId = AgentDetails.id(this);
+        if (model.isRemote() && findNote(model.dashboard().getValue(), noteId) == null) {
+            model.reloadSnapshot();
+        }
         model.dashboard().observe(getViewLifecycleOwner(), snapshot -> {
             Note note = findNote(snapshot, noteId);
             binding.viewerMissing.setVisibility(note == null ? View.VISIBLE : View.GONE);

@@ -1,0 +1,15 @@
+<resources>
+    <string name="automatic_notes_title">Automatic study notes</string>
+    <string name="automatic_notes_activity">Automation activity</string>
+    <string name="automatic_notes_description">Generate notes from new Classroom files in this course and save a PDF to your Google Drive.</string>
+    <string name="automatic_notes_loading">Checking automatic notes…</string>
+    <string name="automatic_notes_error">Couldn’t update automatic notes. Tap Refresh notes to try again.</string>
+    <string name="automatic_notes_reconnect">Sign in with Google again to resume automatic notes.</string>
+    <string name="automatic_notes_queued">Queued</string>
+    <string name="automatic_notes_running">Generating notes</string>
+    <string name="automatic_notes_failed">Generation failed · open the source folder to retry</string>
+    <string name="automatic_notes_skipped">Skipped</string>
+    <string name="automatic_notes_ready">Notes ready</string>
+    <string name="automatic_notes_drive_failed">Drive save failed · open note to retry</string>
+    <string name="automatic_notes_saved">Saved to Google Drive</string>
+</resources>

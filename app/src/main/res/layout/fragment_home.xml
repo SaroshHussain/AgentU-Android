@@ -98,6 +98,15 @@
             <com.google.android.material.button.MaterialButton android:id="@+id/seeNotes" style="@style/AgentU.Home.Link" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/home_library" />
         </LinearLayout>
         <LinearLayout android:id="@+id/noteRows" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+        <LinearLayout android:id="@+id/automationActivity" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_section_gap"
+            android:orientation="vertical" android:visibility="gone">
+            <TextView android:id="@+id/automationHeading" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:text="@string/automatic_notes_activity"
+                android:textAppearance="@style/AgentU.Home.Section"/>
+            <LinearLayout android:id="@+id/automationRows" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:orientation="vertical"/>
+        </LinearLayout>
 
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/home_section_gap" android:gravity="center_vertical">
             <TextView android:id="@+id/lastSync" android:layout_width="0dp" android:layout_weight="1"

@@ -36,6 +36,49 @@ public class RemoteDashboardRepositoryTest {
             + "\"mimeType\":\"application/pdf\"}],\"notes\":[]}";
 
     @Test
+    public void fetchesNotesReadyNotificationsForTheSignedInAccount() {
+        OkHttpClient transport = new OkHttpClient.Builder().addInterceptor(chain -> {
+            Request request = chain.request();
+            assertEquals("GET", request.method());
+            assertEquals("/api/notifications", request.url().encodedPath());
+            assertEquals("Bearer test-session", request.header("Authorization"));
+            return response(request, 200, "[{\"id\":\"notice\",\"type\":\"NOTES_READY\","
+                    + "\"subjectId\":\"note\",\"message\":\"Your lecture notes are ready.\","
+                    + "\"createdAt\":\"2026-12-19T09:00:00Z\",\"read\":false}]");
+        }).build();
+
+        var entries = repository(transport).notifications();
+
+        assertEquals(1, entries.size());
+        assertEquals("NOTES_READY", entries.get(0).type);
+        assertEquals("note", entries.get(0).subjectId);
+        assertFalse(entries.get(0).read);
+    }
+
+    @Test
+    public void automaticNotesReadsAndSavesTheRuleForTheSelectedCourse() {
+        List<String> requests = new ArrayList<>();
+        OkHttpClient transport = new OkHttpClient.Builder().addInterceptor(chain -> {
+            Request request = chain.request();
+            assertEquals("Bearer test-session", request.header("Authorization"));
+            requests.add(request.method() + " " + request.url().encodedPath());
+            if ("PUT".equals(request.method())) {
+                Buffer body = new Buffer();
+                request.body().writeTo(body);
+                assertEquals("{\"enabled\":true}", body.readUtf8());
+                return response(request, 200, "{\"enabled\":true,\"googleConnected\":true,\"runs\":[]}");
+            }
+            return response(request, 200, "{\"enabled\":false,\"googleConnected\":true,\"runs\":[]}");
+        }).build();
+        var repository = repository(transport);
+
+        assertFalse(repository.automaticNotes("course-1", null).enabled);
+        assertTrue(repository.automaticNotes("course-1", true).enabled);
+        assertEquals(List.of("GET /api/courses/course-1/automatic-notes",
+                "PUT /api/courses/course-1/automatic-notes"), requests);
+    }
+
+    @Test
     public void configuredTransportMapsLiveDataAndKeepsLastSnapshotAfterAFailedRefresh() {
         List<String> requests = new ArrayList<>();
         OkHttpClient transport = new OkHttpClient.Builder().addInterceptor(chain -> {
@@ -82,6 +125,43 @@ public class RemoteDashboardRepositoryTest {
     }
 
     @Test
+    public void dashboardExcludesBothCoursesAndTheirRelatedRecords() {
+        String dashboard = "{\"jobs\":[],\"courses\":["
+                + "{\"id\":\"fest\",\"name\":\"Quran Seerah Fest (fall 2025)\",\"active\":true},"
+                + "{\"id\":\"quiz\",\"name\":\"Qur’anic Studies (Quiz) & Seerah (Quiz)\",\"active\":true},"
+                + "{\"id\":\"c\",\"name\":\"Seerah\",\"active\":true}],"
+                + "\"assignments\":[{\"id\":\"fest-work\",\"courseId\":\"fest\",\"title\":\"Past assignment\","
+                + "\"submitted\":false,\"dueAt\":\"2025-12-01T00:00:00Z\"},"
+                + "{\"id\":\"quiz-work\",\"courseId\":\"quiz\",\"title\":\"Past quiz\","
+                + "\"submitted\":false,\"dueAt\":\"2025-12-02T00:00:00Z\"},"
+                + "{\"id\":\"a\",\"courseId\":\"c\",\"title\":\"Worksheet\",\"submitted\":false}],"
+                + "\"materials\":[{\"courseId\":\"fest\"},{\"courseId\":\"quiz\"},"
+                + "{\"id\":\"m\",\"courseId\":\"c\",\"title\":\"Lecture\",\"fileName\":\"lecture.pdf\"}],"
+                + "\"notes\":[{\"courseId\":\"fest\"},{\"courseId\":\"quiz\"}," + NOTE + "],"
+                + "\"automationRuns\":[{\"courseId\":\"fest\",\"title\":\"Filtered\",\"status\":\"SAVED\"},"
+                + "{\"courseId\":\"c\",\"title\":\"Lecture\",\"status\":\"SAVED\",\"noteId\":\"n\"}]}";
+        OkHttpClient transport = new OkHttpClient.Builder()
+                .addInterceptor(chain -> response(chain.request(), 200, dashboard)).build();
+        RemoteDashboardRepository repository = repository(transport);
+
+        DashboardSnapshot snapshot = repository.load();
+
+        assertEquals(Map.of("c", "Seerah"), repository.courseFolders());
+        assertEquals(Map.of("c", "Seerah"), repository.enrolledCourseFolders());
+        assertEquals(List.of("Seerah"), repository.activeCourses());
+        assertEquals(1, snapshot.assignments.size());
+        assertEquals(1, snapshot.pendingCount());
+        assertEquals("a", snapshot.assignments.get(0).id);
+        assertEquals(1, repository.materials().size());
+        assertEquals("m", repository.materials().get(0).id);
+        assertEquals(1, snapshot.notes.size());
+        assertEquals("n", snapshot.notes.get(0).id);
+        assertEquals(1, snapshot.automationRuns.size());
+        assertEquals("Seerah", snapshot.automationRuns.get(0).course);
+        assertEquals("n", snapshot.automationRuns.get(0).noteId);
+    }
+
+    @Test
     public void notesFoldersRequireActiveEnrollmentButHistoricalNotesStayAvailable() {
         String dashboard = DASHBOARD.replace("\"id\":\"c\",\"name\":\"Networks\"",
                 "\"id\":\"c\",\"name\":\"Networks\",\"active\":false},"
@@ -98,6 +178,22 @@ public class RemoteDashboardRepositoryTest {
         assertEquals("Networks", repository.courseFolders().get("c"));
         assertEquals("n", snapshot.notes.get(0).id);
         assertEquals("Networks", snapshot.notes.get(0).course);
+    }
+
+    @Test
+    public void dashboardOmitsTheLegacyChatGptAdviceListing() {
+        String advice = "{\"id\":\"advice\",\"title\":\"Tailor your application to the job\","
+                + "\"company\":\"ChatGPT\",\"receivedAt\":\"2026-12-11T03:31:00Z\"}";
+        String hiring = advice.replace("advice", "hiring")
+                .replace("Tailor your application to the job", "Software Engineer");
+        String dashboard = DASHBOARD.replace("\"jobs\":[]", "\"jobs\":[" + advice + "," + hiring + "]");
+        OkHttpClient transport = new OkHttpClient.Builder()
+                .addInterceptor(chain -> response(chain.request(), 200, dashboard)).build();
+
+        DashboardSnapshot snapshot = repository(transport).load();
+
+        assertEquals(1, snapshot.jobs.size());
+        assertEquals("hiring", snapshot.jobs.get(0).id);
     }
 
     @Test

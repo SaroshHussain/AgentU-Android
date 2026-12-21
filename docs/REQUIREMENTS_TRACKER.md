@@ -113,3 +113,33 @@ Final Phase 5 verification:
 - A Google-ready build ignores saved demo sessions. Unconfigured debug builds label the sample dashboard before entry.
 - Debug assembly and 24 JVM tests passed. On a Pixel 8 work profile, an in-place update from a demo session opened Google sign-in. The installed APK hash matched the build.
 - Live verification remains open. The dashboard endpoint returned HTTP 530 (Cloudflare 1033). Once the tunnel is online, verify the new debug certificate registration, Google authorization, Classroom deadlines, Gmail jobs and saved notes. Lint still reports 13 existing API 28 font attribute errors with minSdk 26.
+
+### ChatGPT email in Jobs (2026-12-19)
+
+- Verified on the Pixel work profile that Home and Jobs omit the legacy ChatGPT application advice email. The opportunity count changed from 10 to 9 after the in-place update.
+- Debug assembly, 25 JVM tests and debug lint passed. The backend source fix passed 97 tests on the backend branch and on the deployed revision with the fix applied.
+- Live database removal and deployment remain pending because the backend restart invalidates active sessions. A live Gmail sync after deployment is still unverified.
+
+### Generated table rendering (2026-12-19)
+
+- Verified the saved Operating Systems “Assignment 1” note on the Pixel work profile. The table shows header and cell text, row backgrounds fill wrapped rows, wide tables scroll horizontally, and prose after the table appears outside the grid.
+- Debug assembly, JVM tests, lint and the focused on-device table regression test passed. The full instrumentation suite could not compile because the existing `AgentWorkflowsTest` references removed `material` and `viewNotes` resource IDs.
+
+### Excluded Classroom courses (2026-12-19)
+
+- The remote dashboard omits Quran Seerah Fest (Fall 2025) and Qur’anic Studies (Quiz) & Seerah (Quiz), including assignments, materials and notes linked by course ID.
+- The backend change skips per-course Google Classroom requests for these titles and filters older dashboard records. Debug assembly, JVM tests, lint and backend verification passed.
+- Installed the updated APK on the Pixel work profile after wireless ADB reconnected. Verified that both courses are absent from the Assignments course picker and Notes folder list. Home showed 10 open tasks, matching 3 pending, 2 due soon and 5 overdue in Assignments.
+- Live backend deployment remains pending.
+
+### Automatic study notes
+
+- Added a live-account setting in each course folder and recent automation activity on Home. The Spring Boot worker queues new supported lecture materials for opted-in courses and uses the existing note, PDF, Drive and notification flows.
+- The Android build, JVM checks and lint pass. The backend integration test exercises opt-in, account isolation, repeat sync, skipped assignment attachments and automatic PDF save using the mock Classroom and Drive adapters.
+- The automation APK is installed on the Pixel work profile. The live backend was restarted with the automation endpoints, and local and public health checks passed. Google requires the user to review its test-app warning before on-device automation and live Drive checks can finish.
+
+### Saved note navigation and live bell
+
+- Notes in a lecture folder open in the app viewer regardless of Drive save status. The viewer keeps its Open in Drive action.
+- The signed-in Android app fetches notes-ready events from the backend bell and checks every 30 seconds while open. Each event opens the relevant note. Closed-app FCM delivery still requires Android Firebase configuration and a backend sender.
+- Debug assembly, 29 JVM tests and lint passed. ADB verified that the updated APK is installed on the Pixel work profile. Interactive checks remain pending while the phone is locked.

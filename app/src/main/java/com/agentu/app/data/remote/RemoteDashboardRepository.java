@@ -54,6 +54,7 @@ public final class RemoteDashboardRepository implements DashboardRepository {
 
     private DashboardSnapshot fetchSnapshot() {
         ApiDtos.DashboardResponse wire = client.dashboard(authorization.get());
+        RemoteMapper.excludeClassroomCourses(wire);
         Map<String, String> mappedCourses = RemoteMapper.courses(wire.courses);
         DashboardSnapshot updated = RemoteMapper.dashboard(wire, mappedCourses);
         List<LectureMaterial> updatedMaterials = RemoteMapper.materials(wire.materials, mappedCourses);
@@ -103,6 +104,14 @@ public final class RemoteDashboardRepository implements DashboardRepository {
         return materials;
     }
 
+    public ApiDtos.AutomaticNotesState automaticNotes(String courseId, Boolean enabled) {
+        return client.automaticNotes(authorization.get(), courseId, enabled);
+    }
+
+    public List<ApiDtos.InboxEntry> notifications() {
+        return client.notifications(authorization.get());
+    }
+
     @Override
     public String generateNote(String materialId) {
         ApiDtos.GenerationResponse result = client.generate(authorization.get(), materialId);
@@ -143,6 +152,7 @@ public final class RemoteDashboardRepository implements DashboardRepository {
         List<Note> notes = new ArrayList<>(snapshot.notes);
         notes.removeIf(existing -> note.id.equals(existing.id));
         notes.add(note);
-        snapshot = new DashboardSnapshot(snapshot.jobs, snapshot.assignments, notes, snapshot.refreshedAt);
+        snapshot = new DashboardSnapshot(snapshot.jobs, snapshot.assignments, notes, snapshot.refreshedAt,
+                snapshot.automationRuns);
     }
 }

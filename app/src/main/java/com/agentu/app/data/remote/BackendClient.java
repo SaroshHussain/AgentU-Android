@@ -65,6 +65,21 @@ public final class BackendClient {
         return body(api.dashboard(config.url(Route.DASHBOARD), auth));
     }
 
+    java.util.List<ApiDtos.InboxEntry> notifications(String auth) {
+        HttpUrl url = config.url(Route.NOTIFICATIONS);
+        return body(api.notifications(url == null ? config.baseUrl().resolve("api/notifications") : url, auth));
+    }
+
+    ApiDtos.AutomaticNotesState automaticNotes(String auth, String courseId, Boolean enabled) {
+        HttpUrl courses = config.url(Route.COURSES);
+        if (courses == null) {
+            courses = config.baseUrl().resolve("api/courses");
+        }
+        var url = courses.newBuilder().addPathSegment(courseId).addPathSegment("automatic-notes").build();
+        return enabled == null ? body(api.automaticNotes(url, auth))
+                : body(api.setAutomaticNotes(url, auth, new ApiDtos.AutomaticNotesUpdate(enabled)));
+    }
+
     AssignmentDetails assignmentDetails(String auth, String id) {
         var details = body(api.assignmentDetails(assignmentUrl(id).build(), auth));
         if (!id.equals(details.id)) {

@@ -66,7 +66,10 @@ public final class MainActivity extends AppCompatActivity {
         notificationFeed.attach(dashboard.dashboard());
         binding.appHeader.bindWorkspaceActions(this,
                 getString(dashboard.isRemote() ? R.string.live_student : R.string.avatar_initials),
-                view -> openProfile(), view -> openDetail(new NotificationsFragment()), view -> {
+                view -> openProfile(), view -> {
+                    notificationFeed.refresh();
+                    openDetail(new NotificationsFragment());
+                }, view -> {
                     openReminderSettings();
                     return true;
                 });
@@ -136,6 +139,18 @@ public final class MainActivity extends AppCompatActivity {
         });
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        notificationFeed.setForeground(true);
+    }
+
+    @Override
+    protected void onStop() {
+        notificationFeed.setForeground(false);
+        super.onStop();
+    }
+
     public void openTab(int tab) {
         binding.navigation.setSelectedItemId(tab);
         showTab(tab);
@@ -186,7 +201,7 @@ public final class MainActivity extends AppCompatActivity {
     private void renderCacheStatus() {
         CacheState state = dashboard.cacheState().getValue();
         boolean hasSnapshot = dashboard.dashboard().getValue() != null;
-        boolean loading = !hasSnapshot && (state == CacheState.LOADING || state == CacheState.REFRESHING);
+        boolean loading = !hasSnapshot && (state == null || state == CacheState.LOADING || state == CacheState.REFRESHING);
         binding.startupLoading.setVisibility(loading ? View.VISIBLE : View.GONE);
         binding.destination.setVisibility(loading ? View.INVISIBLE : View.VISIBLE);
         boolean ownsRefreshStatus = hasSnapshot

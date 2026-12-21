@@ -2,6 +2,8 @@ package com.agentu.app.viewmodel;
 
 import android.app.Application;
 import android.content.SharedPreferences;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -12,18 +14,22 @@ import androidx.lifecycle.MediatorLiveData;
 import com.agentu.app.R;
 import com.agentu.app.data.model.DashboardSnapshot;
 import com.agentu.app.data.model.DashboardSnapshot.Assignment;
+import com.agentu.app.data.remote.ApiDtos.InboxEntry;
 import com.agentu.app.data.remote.RemoteSession;
 import com.agentu.app.notifications.NotificationInbox;
 
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.time.format.DateTimeParseException;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 public final class NotificationsViewModel extends AndroidViewModel {
@@ -52,6 +58,14 @@ public final class NotificationsViewModel extends AndroidViewModel {
 
     private final NotificationInbox inbox;
     private final boolean demo;
+    private final RemoteSession remote;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final Runnable poll = this::refresh;
+    private List<InboxEntry> remoteEntries = Collections.emptyList();
+    private boolean foreground;
+    private boolean loading;
+    private boolean cleared;
     private final MediatorLiveData<List<Entry>> entries = new MediatorLiveData<>(Collections.emptyList());
     private final SharedPreferences.OnSharedPreferenceChangeListener changes = (preferences, key) -> update();
     private LiveData<DashboardSnapshot> dashboard;
@@ -59,7 +73,7 @@ public final class NotificationsViewModel extends AndroidViewModel {
 
     public NotificationsViewModel(@NonNull Application app) {
         super(app);
-        RemoteSession remote = RemoteSession.active();
+        remote = RemoteSession.active();
         demo = remote == null;
         inbox = new NotificationInbox(app, remote);
         inbox.listen(changes);
@@ -91,6 +105,45 @@ public final class NotificationsViewModel extends AndroidViewModel {
         return demo;
     }
 
+    public void setForeground(boolean visible) {
+        foreground = visible;
+        if (visible) {
+            refresh();
+        } else {
+            main.removeCallbacks(poll);
+        }
+    }
+
+    public void refresh() {
+        main.removeCallbacks(poll);
+        if (!foreground || loading || remote == null || RemoteSession.active() != remote) {
+            return;
+        }
+        loading = true;
+        io.execute(() -> {
+            List<InboxEntry> fetched;
+            try {
+                fetched = remote.repository().notifications();
+            } catch (RuntimeException failure) {
+                fetched = null;
+            }
+            final List<InboxEntry> result = fetched;
+            main.post(() -> {
+                loading = false;
+                if (cleared || RemoteSession.active() != remote) {
+                    return;
+                }
+                if (result != null) {
+                    remoteEntries = result;
+                    update();
+                }
+                if (foreground) {
+                    main.postDelayed(poll, 30_000);
+                }
+            });
+        });
+    }
+
     public void markRead(Entry entry) {
         inbox.markRead(Collections.singletonList(entry.id));
     }
@@ -108,6 +161,20 @@ public final class NotificationsViewModel extends AndroidViewModel {
         Set<String> read = inbox.readIds();
         if (demo && snapshot != null) {
             addDemoEntries(result, read, snapshot);
+        }
+        for (InboxEntry entry : remoteEntries) {
+            if (entry == null || !"NOTES_READY".equals(entry.type) || entry.id == null
+                    || entry.subjectId == null || entry.createdAt == null) {
+                continue;
+            }
+            try {
+                String id = "server:" + entry.id;
+                result.add(new Entry(id, Kind.NOTE, entry.subjectId, text(R.string.automatic_notes_ready),
+                        entry.message == null ? "" : entry.message, Instant.parse(entry.createdAt),
+                        !entry.read && !read.contains(id)));
+            } catch (DateTimeParseException invalidDate) {
+                // A malformed row should not prevent the remaining notifications from appearing.
+            }
         }
         for (NotificationInbox.Reminder reminder : inbox.reminders()) {
             result.add(new Entry(reminder.id, Kind.DEADLINE, null, text(R.string.reminder_channel),
@@ -159,6 +226,9 @@ public final class NotificationsViewModel extends AndroidViewModel {
 
     @Override
     protected void onCleared() {
+        cleared = true;
+        main.removeCallbacksAndMessages(null);
+        io.shutdownNow();
         inbox.stopListening(changes);
     }
 }

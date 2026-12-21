@@ -9,6 +9,7 @@ import retrofit2.http.Body;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.POST;
+import retrofit2.http.PUT;
 import retrofit2.http.Query;
 import retrofit2.http.Streaming;
 import retrofit2.http.Url;
@@ -22,6 +23,8 @@ interface AgentApi {
 
     @GET Call<ApiDtos.DashboardResponse> dashboard(@Url HttpUrl url, @Header("Authorization") String auth);
 
+    @GET Call<List<ApiDtos.InboxEntry>> notifications(@Url HttpUrl url, @Header("Authorization") String auth);
+
     @GET Call<List<ApiDtos.Job>> jobs(@Url HttpUrl url, @Header("Authorization") String auth);
 
     @POST Call<Void> refreshClassroom(@Url HttpUrl url, @Header("Authorization") String auth);
@@ -29,6 +32,11 @@ interface AgentApi {
     @POST Call<Void> refreshJobs(@Url HttpUrl url, @Header("Authorization") String auth);
 
     @GET Call<List<ApiDtos.Course>> courses(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @GET Call<ApiDtos.AutomaticNotesState> automaticNotes(@Url HttpUrl url, @Header("Authorization") String auth);
+
+    @PUT Call<ApiDtos.AutomaticNotesState> setAutomaticNotes(@Url HttpUrl url, @Header("Authorization") String auth,
+            @Body ApiDtos.AutomaticNotesUpdate body);
 
     @GET Call<List<ApiDtos.Assignment>> assignments(@Url HttpUrl url, @Header("Authorization") String auth);
 

@@ -88,14 +88,37 @@ public final class DashboardSnapshot {
     public final List<Job> jobs;
     public final List<Assignment> assignments;
     public final List<Note> notes;
+    public final List<AutomationRun> automationRuns;
     public final Instant refreshedAt;
 
     public DashboardSnapshot(List<Job> jobs, List<Assignment> assignments, List<Note> notes,
             Instant refreshedAt) {
+        this(jobs, assignments, notes, refreshedAt, Collections.emptyList());
+    }
+
+    public DashboardSnapshot(List<Job> jobs, List<Assignment> assignments, List<Note> notes,
+            Instant refreshedAt, List<AutomationRun> automationRuns) {
         this.jobs = Collections.unmodifiableList(new ArrayList<>(jobs));
         this.assignments = Collections.unmodifiableList(new ArrayList<>(assignments));
         this.notes = Collections.unmodifiableList(new ArrayList<>(notes));
         this.refreshedAt = refreshedAt;
+        this.automationRuns = Collections.unmodifiableList(new ArrayList<>(automationRuns));
+    }
+
+    public static final class AutomationRun {
+        public final String courseId;
+        public final String course;
+        public final String title;
+        public final String status;
+        public final String noteId;
+
+        public AutomationRun(String courseId, String course, String title, String status, String noteId) {
+            this.courseId = courseId;
+            this.course = course;
+            this.title = title;
+            this.status = status;
+            this.noteId = noteId;
+        }
     }
 
     public long pendingCount() {
